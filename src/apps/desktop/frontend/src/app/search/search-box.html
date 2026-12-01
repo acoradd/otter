@@ -1,0 +1,62 @@
+<ng-container *transloco="let t">
+  <div class="field">
+    <svg class="icon" viewBox="0 0 12 12" aria-hidden="true">
+      <circle cx="5" cy="5" r="3.5" />
+      <path d="M7.6 7.6L11 11" />
+    </svg>
+    <input
+      #field
+      type="search"
+      class="input"
+      role="combobox"
+      [attr.aria-expanded]="active()"
+      aria-controls="search-results"
+      [attr.aria-activedescendant]="active() && hits().length ? 'hit-' + current() : null"
+      [placeholder]="t('search.placeholder')"
+      [attr.aria-label]="t('search.label')"
+      [value]="query()"
+      (input)="query.set($any($event.target).value)"
+      (keydown)="onKeydown($event)"
+    />
+  </div>
+
+  @if (active()) {
+    <ul id="search-results" class="results" role="listbox" [attr.aria-label]="t('search.results')">
+      @for (h of hits(); track h.kind + h.id; let i = $index) {
+        <li
+          [id]="'hit-' + i"
+          role="option"
+          [attr.aria-selected]="i === current()"
+          [class.current]="i === current()"
+          (mousemove)="current.set(i)"
+          (click)="open(h)"
+        >
+          <div class="line">
+            @if (isFolder(h)) {
+              <svg class="folder" viewBox="0 0 12 12" aria-hidden="true">
+                <path d="M1 3.5V10h10V4.5H5.5l-1-1.5H1z" />
+              </svg>
+            } @else {
+              <span [class]="'method method-' + h.method.toLowerCase()">{{ h.method }}</span>
+            }
+            <!-- prettier-ignore -->
+            <span class="name">@for (p of parts(h.name, searched()); track $index) {@if (p.match) {<mark>{{ p.text }}</mark>} @else {{{ p.text }}}}</span>
+          </div>
+          @if (h.path?.length && !isFolder(h)) {
+            <div class="path">{{ h.path!.join(' › ') }}</div>
+          } @else if (isFolder(h) && h.path!.length > 1) {
+            <div class="path">{{ h.path!.slice(0, -1).join(' › ') }}</div>
+          }
+          @if (!isFolder(h)) {
+            <!-- prettier-ignore -->
+            <div class="url">@for (p of parts(h.url, searched()); track $index) {@if (p.match) {<mark>{{ p.text }}</mark>} @else {{{ p.text }}}}</div>
+          }
+        </li>
+      } @empty {
+        @if (searched()) {
+          <li class="none" role="presentation">{{ t('search.none', { query: searched() }) }}</li>
+        }
+      }
+    </ul>
+  }
+</ng-container>

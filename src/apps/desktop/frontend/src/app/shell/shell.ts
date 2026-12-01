@@ -11,6 +11,7 @@ import { System, Window } from '@wailsio/runtime';
 import { AppService } from '@bindings/apps/desktop';
 
 import { errorKey } from '../core/error-key';
+import { SearchFocus } from '../core/search-focus';
 import { WorkspaceStore } from '../core/workspace.store';
 import { Environments } from '../environments/environments';
 import { SettingsMenu } from '../settings-menu/settings-menu';
@@ -56,6 +57,7 @@ export class Shell {
   protected readonly panel = signal<'home' | 'environments'>('home');
   protected readonly creating = signal(false);
   private readonly requestEditor = viewChild(RequestEditor);
+  private readonly searchFocus = inject(SearchFocus);
   /** The tab with unsaved changes the user asked to close. */
   protected readonly closing = signal<Tab | null>(null);
   protected readonly asRequest = (t: Tab) => t as RequestTab;
@@ -82,14 +84,17 @@ export class Shell {
     }
   }
 
-  /** Ctrl+Enter sends the active request, Ctrl+S saves the active editor, Ctrl+W closes it (Cmd on macOS). */
+  /** Ctrl+K or Ctrl+P searches, Ctrl+Enter sends the active request, Ctrl+S saves the active editor, Ctrl+W closes it (Cmd on macOS). */
   protected onKeydown(event: KeyboardEvent): void {
     if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) {
       return;
     }
     const key = event.key.toLowerCase();
     const active = this.tabs.active();
-    if (key === 'enter') {
+    if (key === 'k' || key === 'p') {
+      event.preventDefault();
+      this.searchFocus.focus();
+    } else if (key === 'enter') {
       event.preventDefault();
       this.requestEditor()?.send();
     } else if (key === 's') {

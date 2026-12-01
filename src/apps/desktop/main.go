@@ -65,6 +65,7 @@ func main() {
 			service(NewSendService(db, previews, emit, time.Now, nativeDialogs{})),
 			service(NewImportService()),
 			service(NewCodeService(previews, nativeDialogs{})),
+			service(NewSearchService(db)),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),

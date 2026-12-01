@@ -122,6 +122,6 @@
   color: var(--color-warning);
 }
 
-> .seg {
+:host > .seg {
   align-self: flex-start;
 }

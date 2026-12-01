@@ -5,8 +5,10 @@ import {
   DestroyRef,
   ElementRef,
   computed,
+  effect,
   inject,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -90,6 +92,18 @@ export class Tree {
   private justDragged = false;
 
   constructor() {
+    // A node to show (a search result): scroll to its row once it exists.
+    effect(() => {
+      const target = this.store.scrollTarget();
+      const index = target ? this.rows().findIndex((r) => sameNode(r.node, target)) : -1;
+      const viewport = this.viewport();
+      if (target && index >= 0 && viewport) {
+        untracked(() => {
+          viewport.scrollToIndex(Math.max(0, index - 3));
+          this.store.scrollTarget.set(null);
+        });
+      }
+    });
     const move = (e: PointerEvent) => this.onPointerMove(e);
     const up = (e: PointerEvent) => void this.onPointerUp(e);
     document.addEventListener('pointermove', move);

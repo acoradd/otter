@@ -280,6 +280,24 @@ export interface RuntimeVarRow {
 }
 
 /**
+ * SearchHit is a result of the search box.
+ */
+export interface SearchHit {
+    "kind": NodeKind;
+    "id": number;
+    "name": string;
+    "method": string;
+    "url": string;
+
+    /**
+     * PathIDs and Path are the folders from the root down to the request's
+     * folder, or to the folder itself: the tree opens them to show the hit.
+     */
+    "pathIds": number[] | null;
+    "path": string[] | null;
+}
+
+/**
  * Settings are the app's preferences, stored in otter.db.
  */
 export interface Settings {

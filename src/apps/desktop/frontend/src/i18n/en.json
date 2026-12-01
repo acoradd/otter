@@ -271,5 +271,11 @@
     "hint": "Set by post-request scripts, for the environment {env}. They win over every other definition and are kept between sessions.",
     "none": "No runtime variable. A script sets one with bru.setVar(name, value).",
     "clear": "Delete them all"
+  },
+  "search": {
+    "placeholder": "Search (Ctrl+K)",
+    "label": "Search requests and folders",
+    "results": "Search results",
+    "none": "Nothing matches “{query}”."
   }
 }

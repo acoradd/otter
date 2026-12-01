@@ -43,6 +43,8 @@ export class TreeStore {
   readonly selected = signal<NodeRef | null>(null);
   /** The node whose name is being edited in place. */
   readonly renaming = signal<NodeRef | null>(null);
+  /** A node to scroll into view, once its row exists. */
+  readonly scrollTarget = signal<NodeRef | null>(null);
 
   readonly workspaceId = this.workspaces.currentId;
 
@@ -156,6 +158,26 @@ export class TreeStore {
     if (open && !this.children().has(folderId)) {
       void this.load(folderId);
     }
+  }
+
+  /**
+   * Shows a node: opens the folders from the root down to it, one after the
+   * other (each loads its children), selects it and scrolls to it.
+   */
+  async reveal(pathIds: number[], node: NodeRef): Promise<void> {
+    for (const id of pathIds) {
+      if (node.kind === NodeKind.NodeFolder && id === node.id) {
+        break;
+      }
+      if (!this.expanded().has(id)) {
+        this.expanded.update((s) => new Set(s).add(id));
+      }
+      if (!this.children().has(id)) {
+        await this.load(id);
+      }
+    }
+    this.selected.set(node);
+    this.scrollTarget.set(node);
   }
 
   async createFolder(parentId: number, name: string): Promise<void> {

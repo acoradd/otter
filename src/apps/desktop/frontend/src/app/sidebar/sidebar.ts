@@ -11,13 +11,14 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { WorkspaceStore } from '../core/workspace.store';
 import { NameForm } from '../shared/name-form';
 import { Tree } from '../tree/tree';
+import { SearchBox } from '../search/search-box';
 
 type Mode = 'idle' | 'create' | 'rename' | 'delete';
 
 /** The sidebar: workspace selector, environment selector, then the tree. */
 @Component({
   selector: 'app-sidebar',
-  imports: [TranslocoDirective, NameForm, Tree],
+  imports: [TranslocoDirective, NameForm, Tree, SearchBox],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

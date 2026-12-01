@@ -1,0 +1,41 @@
+[
+  {
+    "kind": "folder",
+    "id": 1,
+    "name": "customers",
+    "method": "",
+    "url": "",
+    "pathIds": [
+      1
+    ],
+    "path": [
+      "customers"
+    ]
+  },
+  {
+    "kind": "request",
+    "id": 1,
+    "name": "List customers",
+    "method": "GET",
+    "url": "",
+    "pathIds": [
+      1
+    ],
+    "path": [
+      "customers"
+    ]
+  },
+  {
+    "kind": "request",
+    "id": 2,
+    "name": "Create customer",
+    "method": "POST",
+    "url": "{{baseUrl}}/v1/customers?expand=cards",
+    "pathIds": [
+      1
+    ],
+    "path": [
+      "customers"
+    ]
+  }
+]

@@ -6,6 +6,7 @@ import * as CodeService from "./codeservice.js";
 import * as EditorService from "./editorservice.js";
 import * as ImportService from "./importservice.js";
 import * as PreviewService from "./previewservice.js";
+import * as SearchService from "./searchservice.js";
 import * as SendService from "./sendservice.js";
 import * as SettingsService from "./settingsservice.js";
 import * as TreeService from "./treeservice.js";
@@ -16,6 +17,7 @@ export {
     EditorService,
     ImportService,
     PreviewService,
+    SearchService,
     SendService,
     SettingsService,
     TreeService,
@@ -44,6 +46,7 @@ export type {
     RequestView,
     ResponseView,
     RuntimeVarRow,
+    SearchHit,
     Settings,
     TreeChange,
     TreeNode,

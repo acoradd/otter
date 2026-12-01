@@ -114,7 +114,10 @@
         </div>
       </section>
 
-      <app-tree />
+      <app-search-box #search />
+      @if (!search.active()) {
+        <app-tree />
+      }
     }
   } @else if (store.loaded()) {
     <p class="empty">{{ t('sidebar.noWorkspace') }}</p>
