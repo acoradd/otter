@@ -37,6 +37,9 @@ import { Transfer } from '../transfer/transfer';
  * the workspace and environment pickers, the sidebar (search, tree) and the
  * content.
  */
+/** The longest pause between the two Shift presses that open the search, in ms. */
+export const DOUBLE_SHIFT_MS = 400;
+
 @Component({
   selector: 'app-shell',
   imports: [
@@ -111,12 +114,23 @@ export class Shell {
     }
   }
 
-  /** Ctrl+K or Ctrl+P searches, Ctrl+Enter sends the active request, Ctrl+S saves the active editor, Ctrl+W closes it (Cmd on macOS). */
+  /** Shift twice, Ctrl+Shift+F, Ctrl+K or Ctrl+P search, Ctrl+Enter sends the active request, Ctrl+S saves the active editor, Ctrl+W closes it (Cmd on macOS). */
   protected onKeydown(event: KeyboardEvent): void {
-    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) {
+    if (this.isDoubleShift(event)) {
+      this.searchFocus.focus();
       return;
     }
     const key = event.key.toLowerCase();
+    if (!(event.ctrlKey || event.metaKey) || event.altKey) {
+      return;
+    }
+    if (event.shiftKey) {
+      if (key === 'f') {
+        event.preventDefault();
+        this.searchFocus.focus();
+      }
+      return;
+    }
     const active = this.tabs.active();
     if (key === 'k' || key === 'p') {
       event.preventDefault();
@@ -135,6 +149,24 @@ export class Shell {
         this.requestClose(tabKey(active));
       }
     }
+  }
+
+  /** When Shift was last pressed alone, 0 once another key came. */
+  private lastShift = 0;
+
+  /** Shift pressed twice in a row, alone, within DOUBLE_SHIFT_MS. */
+  private isDoubleShift(event: KeyboardEvent): boolean {
+    if (event.key !== 'Shift' || event.ctrlKey || event.metaKey || event.altKey) {
+      this.lastShift = 0;
+      return false;
+    }
+    if (event.repeat) {
+      return false;
+    }
+    const now = Date.now();
+    const double = this.lastShift > 0 && now - this.lastShift <= DOUBLE_SHIFT_MS;
+    this.lastShift = double ? 0 : now;
+    return double;
   }
 
   /** Closes a tab, asking first when it has unsaved changes. */

@@ -12,13 +12,18 @@
     }
     <span class="spacer"></span>
     @if (store.view()) {
-      <button type="button" class="search-field" (click)="searchFocus.focus()">
+      <button
+        type="button"
+        class="search-field"
+        [attr.title]="t('search.shortcuts', { mod: isMac ? '⌘' : 'Ctrl' })"
+        (click)="searchFocus.focus()"
+      >
         <svg viewBox="0 0 12 12" aria-hidden="true">
           <circle cx="5" cy="5" r="3.5" />
           <path d="M7.6 7.6L11 11" />
         </svg>
         <span class="label">{{ t('search.open') }}</span>
-        <kbd>{{ isMac ? '⌘' : 'Ctrl' }} K</kbd>
+        <kbd>⇧ ⇧</kbd>
       </button>
     }
     <span class="spacer"></span>

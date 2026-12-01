@@ -363,7 +363,8 @@
       "esc": "Esc",
       "close": "close"
     },
-    "where": "Workspace {name} · {count, plural, one {# request} other {# requests}}"
+    "where": "Workspace {name} · {count, plural, one {# request} other {# requests}}",
+    "shortcuts": "Shift twice, or {mod}+Shift+F"
   },
   "network": {
     "proxy": "Proxy",
