@@ -4,6 +4,13 @@
       <img class="brand-logo" src="favicon.png" alt="" />
       <span class="brand-name">{{ t('app.name') }}</span>
     </div>
+    @if (store.workspaces().length) {
+      <div class="pickers">
+        <app-workspace-picker (workspaceSettings)="panel.set('workspace')" />
+        <app-environment-picker (manageEnvironments)="panel.set('environments')" />
+      </div>
+    }
+    <span class="spacer"></span>
 
     <div class="window-buttons">
       <app-settings-menu />
@@ -59,10 +66,7 @@
 
   <div class="body">
     <aside class="sidebar">
-      <app-sidebar
-        (manageEnvironments)="panel.set('environments')"
-        (workspaceSettings)="panel.set('workspace')"
-      />
+      <app-sidebar />
     </aside>
     <main class="content">
       @if (store.view() && panel() === 'workspace') {

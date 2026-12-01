@@ -18,6 +18,8 @@ import { WorkspaceSettingsPanel } from '../workspace-settings/workspace-settings
 import { SettingsMenu } from '../settings-menu/settings-menu';
 import { NameForm } from '../shared/name-form';
 import { Sidebar } from '../sidebar/sidebar';
+import { EnvironmentPicker } from '../topbar/environment-picker';
+import { WorkspacePicker } from '../topbar/workspace-picker';
 import { FolderTab, RequestTab, Tab, TabsStore, isDirty, tabKey } from '../core/tabs.store';
 import { FolderEditor } from '../editors/folder-editor';
 import { RequestEditor } from '../editors/request-editor';
@@ -28,8 +30,9 @@ import { ResyncDialog } from '../transfer/resync-dialog';
 import { Transfer } from '../transfer/transfer';
 
 /**
- * Main window: the top bar (it is the window's title bar, see main.go), the
- * sidebar (workspace, environment, tree) and the content.
+ * Main window: the top bar (it is the window's title bar, see main.go) with
+ * the workspace and environment pickers, the sidebar (search, tree) and the
+ * content.
  */
 @Component({
   selector: 'app-shell',
@@ -37,6 +40,8 @@ import { Transfer } from '../transfer/transfer';
     WorkspaceSettingsPanel,
     TranslocoDirective,
     Sidebar,
+    WorkspacePicker,
+    EnvironmentPicker,
     Environments,
     SettingsMenu,
     NameForm,

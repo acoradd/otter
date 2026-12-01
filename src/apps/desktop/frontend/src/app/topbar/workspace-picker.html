@@ -1,0 +1,101 @@
+<ng-container *transloco="let t">
+  @if (store.workspaces().length) {
+    <button
+      type="button"
+      class="picker"
+      [class.on]="!!menuAt()"
+      aria-haspopup="menu"
+      [attr.aria-expanded]="!!menuAt()"
+      [attr.aria-label]="t('topbar.workspace', { name: currentName() })"
+      (click)="toggle($event)"
+    >
+      <span class="name">{{ currentName() }}</span>
+      <svg class="chevron" viewBox="0 0 8 8" aria-hidden="true">
+        <path d="M1.5 3l2.5 2.5L6.5 3" />
+      </svg>
+    </button>
+
+    @if (menuAt(); as at) {
+      <div class="backdrop clear" (click)="close()"></div>
+      @switch (mode()) {
+        @case ('create') {
+          <div class="menu form" [style.left.px]="at.x" [style.top.px]="at.y">
+            <app-name-form
+              [label]="t('workspace.namePlaceholder')"
+              [submitLabel]="t('common.create')"
+              (submitted)="create($event)"
+              (cancelled)="close()"
+            />
+          </div>
+        }
+        @case ('rename') {
+          <div class="menu form" [style.left.px]="at.x" [style.top.px]="at.y">
+            <app-name-form
+              [label]="t('workspace.namePlaceholder')"
+              [submitLabel]="t('common.rename')"
+              [value]="currentName()"
+              (submitted)="rename($event)"
+              (cancelled)="close()"
+            />
+          </div>
+        }
+        @case ('delete') {
+          <div class="menu form" role="alertdialog" [style.left.px]="at.x" [style.top.px]="at.y">
+            <p>{{ t('workspace.deleteConfirm', { name: currentName() }) }}</p>
+            <div class="actions">
+              <button type="button" class="btn" (click)="close()">
+                {{ t('common.cancel') }}
+              </button>
+              <button type="button" class="btn danger" (click)="delete()">
+                {{ t('common.delete') }}
+              </button>
+            </div>
+          </div>
+        }
+        @default {
+          <div class="menu" role="menu" [style.left.px]="at.x" [style.top.px]="at.y">
+            @for (w of store.workspaces(); track w.id) {
+              <button
+                type="button"
+                role="menuitemradio"
+                [attr.aria-checked]="w.id === store.currentId()"
+                (click)="open(w.id)"
+              >
+                <svg
+                  class="check"
+                  [class.on]="w.id === store.currentId()"
+                  viewBox="0 0 10 10"
+                  aria-hidden="true"
+                >
+                  <path d="M1.5 5.2l2.3 2.3 4.7-5" />
+                </svg>
+                <span class="name">{{ w.name }}</span>
+              </button>
+            }
+            <hr />
+            <button type="button" role="menuitem" (click)="mode.set('create')">
+              {{ t('workspace.new') }}
+            </button>
+            <button type="button" role="menuitem" (click)="mode.set('rename')">
+              {{ t('workspace.rename') }}
+            </button>
+            <button type="button" role="menuitem" (click)="action('settings')">
+              {{ t('workspace.settings') }}
+            </button>
+            <hr />
+            <button type="button" role="menuitem" (click)="action('import')">
+              {{ t('workspace.import') }}
+            </button>
+            <button type="button" role="menuitem" (click)="action('export')">
+              {{ t('workspace.export') }}
+            </button>
+            <hr />
+            <button type="button" role="menuitem" class="danger" (click)="mode.set('delete')">
+              {{ t('workspace.delete') }}
+            </button>
+          </div>
+        }
+      }
+    }
+  }
+</ng-container>

@@ -1,0 +1,104 @@
+@use 'mixins' as *;
+
+:host {
+  display: contents;
+}
+
+.picker {
+  @include row(var(--space-2));
+  max-width: 220px;
+  height: 28px;
+  padding: 0 var(--space-2) 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+  --wails-draggable: no-drag;
+
+  &:hover,
+  &.on {
+    background: var(--color-hover);
+  }
+
+  .muted {
+    color: var(--color-text-muted);
+  }
+}
+
+.name {
+  @include ellipsis;
+}
+
+.chevron {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  color: var(--color-text-muted);
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--color-accent);
+
+  &.prod {
+    background: var(--color-danger);
+  }
+  &.staging {
+    background: var(--color-warning);
+  }
+  &.local {
+    background: var(--color-text-muted);
+  }
+  &.none {
+    background: transparent;
+    border: 1px solid var(--color-text-muted);
+  }
+}
+
+.menu {
+  max-width: 320px;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  --wails-draggable: no-drag;
+
+  button {
+    @include row(var(--space-2));
+  }
+}
+
+.check {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  visibility: hidden;
+
+  &.on {
+    visibility: visible;
+  }
+}
+
+.form {
+  @include stack(var(--space-2));
+  width: 300px;
+  padding: var(--space-2);
+
+  p {
+    margin: 0;
+  }
+}
+
+.actions {
+  @include row(var(--space-1));
+  justify-content: flex-end;
+}

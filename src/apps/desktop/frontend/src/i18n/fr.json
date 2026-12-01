@@ -36,8 +36,6 @@
     }
   },
   "sidebar": {
-    "workspace": "Espace de travail",
-    "environment": "Environnement",
     "noEnvironment": "Aucun environnement",
     "noWorkspace": "Aucun espace de travail"
   },
@@ -50,7 +48,6 @@
     "deleteConfirm": "Supprimer « {name} » et tout son contenu ? Cette action est définitive.",
     "settings": "Réglages de l’espace de travail",
     "settingsTitle": "{name} : réglages",
-    "more": "Plus d’actions",
     "import": "Importer…",
     "export": "Exporter…"
   },
@@ -424,5 +421,9 @@
       "REQUEST_NOT_SUPPORTED": "Les requêtes « {type} » ne sont pas prises en charge : laissées de côté.",
       "FILE_SKIPPED": "« {path} » ne peut pas être lu : laissé de côté."
     }
+  },
+  "topbar": {
+    "workspace": "Espace de travail : {name}",
+    "environment": "Environnement : {name}"
   }
 }

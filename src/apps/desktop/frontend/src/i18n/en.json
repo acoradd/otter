@@ -36,8 +36,6 @@
     }
   },
   "sidebar": {
-    "workspace": "Workspace",
-    "environment": "Environment",
     "noEnvironment": "No environment",
     "noWorkspace": "No workspace yet"
   },
@@ -50,7 +48,6 @@
     "deleteConfirm": "Delete “{name}” and everything in it? This cannot be undone.",
     "settings": "Workspace settings",
     "settingsTitle": "{name}: settings",
-    "more": "More actions",
     "import": "Import…",
     "export": "Export…"
   },
@@ -424,5 +421,9 @@
       "REQUEST_NOT_SUPPORTED": "“{type}” requests are not supported: left out.",
       "FILE_SKIPPED": "“{path}” cannot be read: left out."
     }
+  },
+  "topbar": {
+    "workspace": "Workspace: {name}",
+    "environment": "Environment: {name}"
   }
 }

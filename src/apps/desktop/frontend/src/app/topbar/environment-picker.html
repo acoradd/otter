@@ -1,0 +1,69 @@
+<ng-container *transloco="let t">
+  @if (store.view(); as v) {
+    <button
+      type="button"
+      class="picker"
+      [class.on]="!!menuAt()"
+      aria-haspopup="menu"
+      [attr.aria-expanded]="!!menuAt()"
+      [attr.aria-label]="
+        t('topbar.environment', { name: activeName() || t('sidebar.noEnvironment') })
+      "
+      (click)="toggle($event)"
+    >
+      <span class="dot" [class]="activeName() ? tone(activeName()) : 'none'"></span>
+      <span class="name" [class.muted]="!activeName()">
+        {{ activeName() || t('sidebar.noEnvironment') }}
+      </span>
+      <svg class="chevron" viewBox="0 0 8 8" aria-hidden="true">
+        <path d="M1.5 3l2.5 2.5L6.5 3" />
+      </svg>
+    </button>
+
+    @if (menuAt(); as at) {
+      <div class="backdrop clear" (click)="menuAt.set(null)"></div>
+      <div class="menu" role="menu" [style.left.px]="at.x" [style.top.px]="at.y">
+        <button
+          type="button"
+          role="menuitemradio"
+          [attr.aria-checked]="v.activeEnvironmentId === 0"
+          (click)="choose(0)"
+        >
+          <svg
+            class="check"
+            [class.on]="v.activeEnvironmentId === 0"
+            viewBox="0 0 10 10"
+            aria-hidden="true"
+          >
+            <path d="M1.5 5.2l2.3 2.3 4.7-5" />
+          </svg>
+          <span class="dot none"></span>
+          {{ t('sidebar.noEnvironment') }}
+        </button>
+        @for (e of v.environments ?? []; track e.id) {
+          <button
+            type="button"
+            role="menuitemradio"
+            [attr.aria-checked]="e.id === v.activeEnvironmentId"
+            (click)="choose(e.id)"
+          >
+            <svg
+              class="check"
+              [class.on]="e.id === v.activeEnvironmentId"
+              viewBox="0 0 10 10"
+              aria-hidden="true"
+            >
+              <path d="M1.5 5.2l2.3 2.3 4.7-5" />
+            </svg>
+            <span class="dot" [class]="tone(e.name)"></span>
+            <span class="name">{{ e.name }}</span>
+          </button>
+        }
+        <hr />
+        <button type="button" role="menuitem" (click)="manage()">
+          {{ t('environments.manage') }}
+        </button>
+      </div>
+    }
+  }
+</ng-container>

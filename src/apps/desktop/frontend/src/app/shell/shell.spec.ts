@@ -20,7 +20,8 @@ describe('Shell', () => {
 
     expect(backend.argsOf('WorkspaceService.GetWorkspaceView')).toContainEqual([1]);
     expect(text(fixture)).toContain('Welcome to Otter');
-    expect(text(fixture)).toContain('Payments API');
+    expect(find(fixture, '.topbar app-workspace-picker').textContent).toContain('Payments API');
+    expect(find(fixture, '.topbar app-environment-picker').textContent).toContain('dev');
     expect(text(fixture)).toContain('Version 1.0.0');
   });
 
@@ -51,12 +52,13 @@ describe('Shell', () => {
     expect(buttons(fixture, '[role="alert"]')).toHaveLength(0);
   });
 
-  it('opens the environment editor from the sidebar', async () => {
+  it('opens the environment editor from the top bar', async () => {
     demoBackend();
     const fixture = await renderShell();
 
-    find(fixture, 'button[aria-label="Manage environments"]').click();
+    find(fixture, 'app-environment-picker button.picker').click();
     await settle(fixture);
+    await click(fixture, 'Manage environments', '[role="menuitem"]');
 
     expect(text(fixture)).toContain('Environments');
     expect((find(fixture, 'td input.mono') as HTMLInputElement).value).toBe('baseUrl');
