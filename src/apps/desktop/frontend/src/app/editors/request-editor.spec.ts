@@ -220,8 +220,9 @@ describe('Pasting a curl command', () => {
       draft: {
         ...saved(),
         method: 'PUT',
-        url: 'https://api.test/x',
-        headers: [],
+        url: 'https://api.test/x?page=1&size=50',
+        headers: [{ key: 'Accept', value: 'application/json', enabled: true, ignore: false }],
+        bodyType: 'json',
         vars: [],
         postScript: '',
       },
@@ -243,11 +244,12 @@ describe('Pasting a curl command', () => {
     expect(tab().method).toBe('PUT');
     expect(tab().vars).toEqual(saved().vars);
     expect(tab().postScript).toBe(saved().postScript);
-    expect(find(fixture, '.notice').textContent).toContain(
-      'Ignored, no equivalent in Otter: -k, --cert',
-    );
+    const toast = find(fixture, '.toast').textContent!.replace(/\s+/g, ' ');
+    expect(toast).toContain('✓ cURL command imported');
+    expect(toast).toContain('PUT, URL with 2 parameters, 1 header, body JSON. Not saved yet.');
+    expect(toast).toContain('Ignored, no equivalent in Otter: -k, --cert');
 
-    await click(fixture, 'Undo', '.notice button');
+    await click(fixture, 'Undo', '.toast button');
     expect(tab()).toEqual(saved());
   });
 
@@ -262,6 +264,6 @@ describe('Pasting a curl command', () => {
 
     paste(url, "curl 'https://broken");
     await settle(fixture);
-    expect(find(fixture, '.notice').textContent).toContain('This curl command could not be read.');
+    expect(find(fixture, '.toast').textContent).toContain('This curl command could not be read.');
   });
 });

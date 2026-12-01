@@ -75,6 +75,7 @@ export class RequestEditor {
     ignored: string[];
     previous: RequestDraft | null;
     error: BackendError | null;
+    summary?: PasteSummary;
   } | null>(null);
   private noticeTimer: ReturnType<typeof setTimeout> | undefined;
   protected readonly bodyTypes = BODY_TYPES;
@@ -191,7 +192,12 @@ export class RequestEditor {
         vars: previous.vars,
         postScript: previous.postScript,
       }));
-      this.showNotice({ ignored: parsed.ignored ?? [], previous, error: null });
+      this.showNotice({
+        ignored: parsed.ignored ?? [],
+        previous,
+        error: null,
+        summary: summarize(parsed.draft),
+      });
     } catch (err) {
       this.showNotice({ ignored: [], previous: null, error: backendError(err) });
     }
@@ -209,6 +215,7 @@ export class RequestEditor {
     ignored: string[];
     previous: RequestDraft | null;
     error: BackendError | null;
+    summary?: PasteSummary;
   }): void {
     clearTimeout(this.noticeTimer);
     this.pasteNotice.set(notice);
@@ -252,4 +259,23 @@ export class RequestEditor {
   protected errorKey(code: string): string {
     return errorKey(this.transloco, code);
   }
+}
+
+/** What a pasted curl command became, for the toast. */
+interface PasteSummary {
+  method: string;
+  params: number;
+  headers: number;
+  /** The body type, "" without one. */
+  body: string;
+}
+
+function summarize(d: RequestDraft): PasteSummary {
+  const query = d.url.split('?')[1]?.split('#')[0] ?? '';
+  return {
+    method: d.method,
+    params: query ? query.split('&').filter(Boolean).length : 0,
+    headers: (d.headers ?? []).filter((h) => h.enabled && h.key).length,
+    body: d.bodyType === 'none' ? '' : d.bodyType,
+  };
 }

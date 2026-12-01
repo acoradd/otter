@@ -72,32 +72,6 @@
       }
     </div>
 
-    @if (pasteNotice(); as n) {
-      <div class="notice" [class.bad]="n.error" role="status">
-        @if (n.error) {
-          <span>{{ t(errorKey(n.error.code), n.error.params ?? {}) }}</span>
-        } @else {
-          <span>
-            {{ t('editor.curlPasted') }}
-            @if (n.ignored.length) {
-              <span class="ignored">{{
-                t('editor.curlIgnored', { options: n.ignored.join(', ') })
-              }}</span>
-            }
-          </span>
-          <button type="button" class="btn" (click)="undoPaste()">{{ t('editor.undo') }}</button>
-        }
-        <button
-          type="button"
-          class="icon-btn"
-          [attr.aria-label]="t('common.dismiss')"
-          (click)="pasteNotice.set(null)"
-        >
-          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" /></svg>
-        </button>
-      </div>
-    }
-
     @if (warnings().length) {
       <ul class="warnings" role="status">
         @for (w of warnings(); track $index) {
@@ -332,6 +306,40 @@
     (pointerdown)="startResize($event)"
   ></div>
   <app-response-panel [requestId]="tab().id" />
+  @if (pasteNotice(); as n) {
+    <div class="toast" [class.bad]="n.error" role="status">
+      @if (n.error) {
+        <p class="toast-title">✗ {{ t(errorKey(n.error.code), n.error.params ?? {}) }}</p>
+      } @else {
+        <p class="toast-title">✓ {{ t('editor.curlPasted') }}</p>
+        @if (n.summary; as s) {
+          <p>
+            {{
+              t('editor.curlSummary', {
+                method: s.method,
+                params: s.params,
+                headers: s.headers,
+                body: s.body ? t('editor.bodyTypes.' + s.body) : 'none',
+              })
+            }}
+          </p>
+        }
+        @if (n.ignored.length) {
+          <p class="ignored">{{ t('editor.curlIgnored', { options: n.ignored.join(', ') }) }}</p>
+        }
+      }
+      <div class="toast-actions">
+        @if (!n.error) {
+          <button type="button" class="btn small" (click)="undoPaste()">
+            {{ t('editor.undo') }}
+          </button>
+        }
+        <button type="button" class="btn small" (click)="pasteNotice.set(null)">
+          {{ t('common.dismiss') }}
+        </button>
+      </div>
+    </div>
+  }
   @if (codeOpen()) {
     <app-code-panel [requestId]="tab().id" [draft]="draft()" (closed)="codeOpen.set(false)" />
   }

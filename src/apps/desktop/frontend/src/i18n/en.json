@@ -234,7 +234,7 @@
     "undefinedUsedIn": "Not defined · used in {where}",
     "defineHere": "Define here",
     "undefinedCount": "{count, plural, one {# undefined variable} other {# undefined variables}}",
-    "curlPasted": "Request replaced by the pasted curl command (not saved yet).",
+    "curlPasted": "cURL command imported",
     "curlIgnored": "Ignored, no equivalent in Otter: {options}",
     "undo": "Undo",
     "headersLegend": "In grey: inherited (hover for the source). Changing the value redefines it here, unchecking ignores it.",
@@ -243,7 +243,8 @@
     "varsLegendFolder": "In grey: inherited, hover for the source. Changing a value redefines it in this folder.",
     "unsavedHint": "Unsaved · {key}",
     "countHint": "Defined here + inherited",
-    "appliesTo": "Applies to {requests, plural, one {# request} other {# requests}} and {folders, plural, one {# subfolder} other {# subfolders}}."
+    "appliesTo": "Applies to {requests, plural, one {# request} other {# requests}} and {folders, plural, one {# subfolder} other {# subfolders}}.",
+    "curlSummary": "{method}, URL with {params, plural, =0 {no parameter} one {# parameter} other {# parameters}}, {headers, plural, =0 {no header} one {# header} other {# headers}}{body, select, none {} other {, body {body}}}. Not saved yet."
   },
   "source": {
     "here": "Defined here",

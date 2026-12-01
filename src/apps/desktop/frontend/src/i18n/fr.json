@@ -234,8 +234,8 @@
     "undefinedUsedIn": "Non définie · utilisée dans {where}",
     "defineHere": "Définir ici",
     "undefinedCount": "{count, plural, one {# variable non définie} other {# variables non définies}}",
-    "curlPasted": "Requête remplacée par la commande curl collée (pas encore enregistrée).",
-    "curlIgnored": "Ignorées, sans équivalent dans Otter : {options}",
+    "curlPasted": "Commande cURL importée",
+    "curlIgnored": "Ignoré, sans équivalent dans Otter : {options}",
     "undo": "Annuler",
     "headersLegend": "En gris : hérité (survol pour la source), modifier la valeur le redéfinit ici, décocher l’ignore",
     "headersLegendFolder": "En gris : hérité, survol pour voir la source. Décocher l’ignore pour tout ce dossier, modifier la valeur le redéfinit.",
@@ -243,7 +243,8 @@
     "varsLegendFolder": "En gris : hérité, survol pour voir la source. Modifier une valeur la redéfinit dans ce dossier.",
     "unsavedHint": "Non enregistrée · {key}",
     "countHint": "Définis ici + hérités",
-    "appliesTo": "S’applique à {requests, plural, one {# requête} other {# requêtes}} et {folders, plural, one {# sous-dossier} other {# sous-dossiers}}."
+    "appliesTo": "S’applique à {requests, plural, one {# requête} other {# requêtes}} et {folders, plural, one {# sous-dossier} other {# sous-dossiers}}.",
+    "curlSummary": "{method}, URL avec {params, plural, =0 {aucun paramètre} one {# paramètre} other {# paramètres}}, {headers, plural, =0 {aucun header} one {# header} other {# headers}}{body, select, none {} other {, body {body}}}. Pas encore enregistrée."
   },
   "source": {
     "here": "Défini ici",
