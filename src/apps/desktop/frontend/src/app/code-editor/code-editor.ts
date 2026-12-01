@@ -77,7 +77,11 @@ function registerHover(m: typeof Monaco, language: string): void {
  */
 export const MONACO_LOADER = new InjectionToken<() => Promise<typeof Monaco>>('MONACO_LOADER', {
   providedIn: 'root',
-  factory: () => () => import('./monaco').then((m) => m.load()),
+  factory: () => {
+    // One load for every editor, and for the shell's preload.
+    let loading: Promise<typeof Monaco> | null = null;
+    return () => (loading ??= import('./monaco').then((m) => m.load()));
+  },
 });
 
 /** Monaco, wrapped: value in, valueChange out, theme following the app's. */

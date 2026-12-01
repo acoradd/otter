@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  afterNextRender,
   inject,
   signal,
   viewChild,
@@ -9,6 +10,8 @@ import {
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { System, Window } from '@wailsio/runtime';
 import { AppService } from '@bindings/apps/desktop';
+
+import { MONACO_LOADER } from '../code-editor/code-editor';
 
 import { errorKey } from '../core/error-key';
 import { SearchFocus } from '../core/search-focus';
@@ -91,6 +94,15 @@ export class Shell {
 
     void AppService.GetAppInfo().then((info) => this.version.set(info?.version ?? ''));
     void this.store.refresh();
+
+    // Monaco is a few megabytes: load it once the window is drawn, so the
+    // first body or script opened is coloured at once.
+    const loadMonaco = inject(MONACO_LOADER);
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const timer = setTimeout(() => void loadMonaco().catch(() => undefined), 300);
+      destroyRef.onDestroy(() => clearTimeout(timer));
+    });
   }
 
   protected async createWorkspace(name: string): Promise<void> {
