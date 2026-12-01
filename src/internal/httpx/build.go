@@ -68,7 +68,8 @@ func buildRequest(ctx context.Context, p resolve.Preview, s Settings) (*built, e
 		if strings.EqualFold(h.Key, "User-Agent") {
 			userAgent = true
 		}
-		req.Header[textproto.CanonicalMIMEHeaderKey(h.Key)] = append(req.Header[textproto.CanonicalMIMEHeaderKey(h.Key)], v)
+		key := sentKey(h.Key)
+		req.Header[key] = append(req.Header[key], v)
 	}
 	if !userAgent {
 		req.Header["User-Agent"] = []string{""} // an empty value: Go sends none
@@ -268,4 +269,21 @@ func BodyText(p resolve.Preview) string {
 		return resolve.EncodeForm(p.BodyFields)
 	}
 	return ""
+}
+
+// goHeaders are the headers Go's transport looks up by their canonical name
+// (it would otherwise add its own): they are sent in that form.
+var goHeaders = map[string]bool{
+	"User-Agent": true, "Accept-Encoding": true, "Content-Length": true,
+	"Transfer-Encoding": true, "Trailer": true, "Connection": true,
+}
+
+// sentKey is a header name as sent: as written, since some servers compare
+// names with their case (com.qualiac.auth.accesstoken), except the few Go
+// handles itself. HTTP/2 lowercases every name anyway.
+func sentKey(key string) string {
+	if c := textproto.CanonicalMIMEHeaderKey(key); goHeaders[c] {
+		return c
+	}
+	return key
 }

@@ -1,6 +1,7 @@
 package httpx
 
 import (
+	"bufio"
 	"bytes"
 	"compress/flate"
 	"compress/gzip"
@@ -11,11 +12,13 @@ import (
 	"io"
 	"mime"
 	"mime/multipart"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -523,5 +526,69 @@ func TestBodyText(t *testing.T) {
 	}
 	if got := BodyText(preview(resolve.Request{BodyType: "binary", BodyFile: "/x", URL: "http://h"})); got != "" {
 		t.Errorf("a file is never copied: %q", got)
+	}
+}
+
+// rawServer answers 200 and hands over the request head exactly as it
+// arrived (net/http would canonicalize the names).
+func rawServer(t *testing.T) (string, <-chan string) {
+	t.Helper()
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { ln.Close() })
+	heads := make(chan string, 1)
+	go func() {
+		conn, err := ln.Accept()
+		if err != nil {
+			return
+		}
+		defer conn.Close()
+		r := bufio.NewReader(conn)
+		var head strings.Builder
+		for {
+			line, err := r.ReadString('\n')
+			head.WriteString(line)
+			if err != nil || line == "\r\n" {
+				break
+			}
+		}
+		heads <- head.String()
+		io.WriteString(conn, "HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+	}()
+	return "http://" + ln.Addr().String(), heads
+}
+
+func TestHeaderNamesKeepTheirCase(t *testing.T) {
+	url, heads := rawServer(t)
+	p := preview(resolve.Request{
+		URL: url,
+		Headers: []resolve.Header{
+			{Key: "com.qualiac.auth.accesstoken", Value: "tok", Enabled: true},
+			{Key: "X-lower-Case", Value: "1", Enabled: true},
+			{Key: "user-agent", Value: "mine", Enabled: true},
+			{Key: "accept-encoding", Value: "identity", Enabled: true},
+		},
+	})
+	res, err := Send(ctx, p, direct(t, Options{Settings: defaults()}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	head := <-heads
+	for _, want := range []string{"\r\ncom.qualiac.auth.accesstoken: tok\r\n", "\r\nX-lower-Case: 1\r\n", "\r\nUser-Agent: mine\r\n", "\r\nAccept-Encoding: identity\r\n"} {
+		if !strings.Contains(head, want) {
+			t.Errorf("missing %q in:\n%s", want, head)
+		}
+	}
+	// Go adds no header of its own next to the ones it knows.
+	if n := strings.Count(strings.ToLower(head), "user-agent:"); n != 1 {
+		t.Errorf("%d User-Agent lines:\n%s", n, head)
+	}
+	if n := strings.Count(strings.ToLower(head), "accept-encoding:"); n != 1 {
+		t.Errorf("%d Accept-Encoding lines:\n%s", n, head)
+	}
+	if !slices.Contains(res.SentHeaders, Header{Key: "com.qualiac.auth.accesstoken", Value: "tok"}) {
+		t.Errorf("sent headers show the name as sent: %+v", res.SentHeaders)
 	}
 }
