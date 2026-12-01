@@ -52,6 +52,35 @@ describe('Sending', () => {
     expect(body()).toBe(fixtures.responseView().body);
   });
 
+  it('previews an HTML body in a sandbox that loads nothing, scripts on demand', async () => {
+    const html =
+      '<html><body><p>Hi</p><img src="https://evil.test/x.png"><script>alert(1)</script></body></html>';
+    demoBackend().on('SendService.SendRequest', {
+      ...fixtures.responseView(),
+      contentType: 'text/html',
+      body: html,
+    });
+    const fixture = await openRequest();
+    await click(fixture, 'Send', 'app-request-editor .send');
+
+    await click(fixture, 'Preview', 'app-response-panel .seg button');
+    let frame = find(fixture, 'app-response-panel iframe') as HTMLIFrameElement;
+    expect(frame.getAttribute('sandbox')).toBe('');
+    expect(frame.srcdoc).toContain("default-src 'none'");
+    expect(frame.srcdoc).toContain("script-src 'none'");
+    expect(frame.srcdoc).toContain('<p>Hi</p>');
+
+    (find(fixture, 'app-response-panel .scripts input') as HTMLInputElement).click();
+    await settle(fixture);
+    frame = find(fixture, 'app-response-panel iframe') as HTMLIFrameElement;
+    expect(frame.getAttribute('sandbox')).toBe('allow-scripts');
+    expect(frame.srcdoc).toContain("script-src 'unsafe-inline'");
+    expect(frame.srcdoc).toContain("default-src 'none'"); // still nothing from the network
+
+    await click(fixture, 'Raw', 'app-response-panel .seg button');
+    expect(fixture.nativeElement.querySelector('app-response-panel iframe')).toBeNull();
+  });
+
   it('indents an HTML body, and shows it raw on demand', async () => {
     const html = '<html><head><title>Otter</title></head><body><p>Hi</p></body></html>';
     demoBackend().on('SendService.SendRequest', {

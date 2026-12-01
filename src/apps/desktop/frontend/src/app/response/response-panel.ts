@@ -8,6 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { Clipboard, System } from '@wailsio/runtime';
 import { CodeService, RequestDraft } from '@bindings/apps/desktop';
@@ -41,6 +42,18 @@ export class ResponsePanel {
 
   protected readonly section = signal<Section>('body');
   protected readonly pretty = signal(true);
+  /** An HTML body drawn, in a sandbox: no request leaves it, scripts only when allowed. */
+  protected readonly preview = signal(false);
+  protected readonly scripts = signal(false);
+  protected readonly previewing = computed(() => this.preview() && this.language() === 'html');
+  protected readonly previewDoc = computed(() =>
+    this.previewing()
+      ? this.sanitizer.bypassSecurityTrustHtml(
+          sandboxed(this.response()?.body ?? '', this.scripts()),
+        )
+      : '',
+  );
+  private readonly sanitizer = inject(DomSanitizer);
   protected readonly saved = signal('');
   protected readonly state = computed(() => this.sends.state(this.requestId()));
   protected readonly response = computed(() => this.state().response);
@@ -149,4 +162,26 @@ export class ResponsePanel {
     this.section.set('body');
     void this.sends.showHistory(this.requestId(), entryId);
   }
+}
+
+/**
+ * An HTML body made safe to draw: a Content-Security-Policy, first in the
+ * document, lets nothing load from the network (images, styles, scripts,
+ * fonts, frames, requests); inline styles and data: images stay. Inline
+ * scripts run only when allowed, and the iframe's sandbox keeps them away
+ * from Otter either way.
+ */
+export function sandboxed(html: string, scripts: boolean): string {
+  const policy = [
+    "default-src 'none'",
+    "style-src 'unsafe-inline'",
+    'img-src data:',
+    'font-src data:',
+    `script-src ${scripts ? "'unsafe-inline'" : "'none'"}`,
+    "form-action 'none'",
+  ].join('; ');
+  // Drawn as a browser would: light, unless the page says otherwise.
+  const base =
+    '<meta name="color-scheme" content="light"><style>html{background:#fff;color:#000}</style>';
+  return `<meta http-equiv="Content-Security-Policy" content="${policy}">` + base + html;
 }

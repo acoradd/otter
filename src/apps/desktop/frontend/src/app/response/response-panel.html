@@ -129,13 +129,36 @@
               <div class="body-bar">
                 @if (formattable()) {
                   <div class="seg small">
-                    <button type="button" [class.active]="pretty()" (click)="pretty.set(true)">
+                    <button
+                      type="button"
+                      [class.active]="pretty() && !preview()"
+                      (click)="pretty.set(true); preview.set(false)"
+                    >
                       {{ t('response.pretty') }}
                     </button>
-                    <button type="button" [class.active]="!pretty()" (click)="pretty.set(false)">
+                    <button
+                      type="button"
+                      [class.active]="!pretty() && !preview()"
+                      (click)="pretty.set(false); preview.set(false)"
+                    >
                       {{ t('response.raw') }}
                     </button>
+                    @if (language() === 'html') {
+                      <button type="button" [class.active]="preview()" (click)="preview.set(true)">
+                        {{ t('response.preview') }}
+                      </button>
+                    }
                   </div>
+                }
+                @if (previewing()) {
+                  <label class="check scripts" [attr.title]="t('response.scriptsHint')">
+                    <input
+                      type="checkbox"
+                      [checked]="scripts()"
+                      (change)="scripts.set($any($event.target).checked)"
+                    />
+                    {{ t('response.runScripts') }}
+                  </label>
                 }
                 @if (format().detected) {
                   <span
@@ -156,14 +179,33 @@
                   </button>
                 }
               </div>
-              <app-code-editor
-                class="code"
-                [value]="body()"
-                [language]="language()"
-                [readOnly]="true"
-                [wrap]="true"
-                [label]="t('response.body')"
-              />
+              @if (previewing()) {
+                <!-- Two iframes: a sandbox only applies to what loads after it is set. -->
+                @if (scripts()) {
+                  <iframe
+                    class="html-preview"
+                    sandbox="allow-scripts"
+                    [srcdoc]="previewDoc()"
+                    [title]="t('response.preview')"
+                  ></iframe>
+                } @else {
+                  <iframe
+                    class="html-preview"
+                    sandbox=""
+                    [srcdoc]="previewDoc()"
+                    [title]="t('response.preview')"
+                  ></iframe>
+                }
+              } @else {
+                <app-code-editor
+                  class="code"
+                  [value]="body()"
+                  [language]="language()"
+                  [readOnly]="true"
+                  [wrap]="true"
+                  [label]="t('response.body')"
+                />
+              }
             }
             @case ('empty') {
               @if (!r.error) {

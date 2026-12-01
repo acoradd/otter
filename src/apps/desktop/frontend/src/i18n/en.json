@@ -326,7 +326,10 @@
     "scriptSet": "{count, plural, one {updated} other {updated}}",
     "scriptFailed": "Script failed: see the console",
     "copyCurl": "Copy as cURL",
-    "curlCopied": "Copied"
+    "curlCopied": "Copied",
+    "preview": "Preview",
+    "runScripts": "Run its JavaScript",
+    "scriptsHint": "Inline scripts only: nothing is loaded from the network, and the page cannot reach Otter."
   },
   "codegen": {
     "title": "Generate code",

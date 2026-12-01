@@ -326,7 +326,10 @@
     "scriptSet": "{count, plural, one {mis à jour} other {mis à jour}}",
     "scriptFailed": "Échec du script : voir la console",
     "copyCurl": "Copier en cURL",
-    "curlCopied": "Copié"
+    "curlCopied": "Copié",
+    "preview": "Aperçu",
+    "runScripts": "Exécuter son JavaScript",
+    "scriptsHint": "Scripts intégrés seulement : rien n’est chargé depuis le réseau, et la page n’a pas accès à Otter."
   },
   "codegen": {
     "title": "Générer le code",
