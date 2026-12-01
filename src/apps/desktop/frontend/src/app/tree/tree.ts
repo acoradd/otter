@@ -14,6 +14,7 @@ import {
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NodeKind, TreeNode } from '@bindings/apps/desktop';
 
+import { AppSettings } from '../core/settings.store';
 import { NodeRef, ROOT, TreeRow, TreeStore, nodeKey, sameNode } from '../core/tree.store';
 import { NameForm } from '../shared/name-form';
 import { DropPosition, dropMove, dropPosition } from './drop';
@@ -66,6 +67,7 @@ interface DropTarget {
 })
 export class Tree {
   protected readonly store = inject(TreeStore);
+  private readonly settings = inject(AppSettings);
   private readonly tabs = inject(TabsStore);
   private readonly transloco = inject(TranslocoService);
   private readonly transfer = inject(Transfer);
@@ -137,13 +139,26 @@ export class Tree {
     if (!row || this.store.renaming()) {
       return;
     }
-    if (event.key === 'F2') {
+    if (event.key === 'F2' && this.canRename(row.node)) {
       event.preventDefault();
       this.store.renaming.set(row.node);
     } else if (event.key === 'Delete') {
       event.preventDefault();
       this.confirmDelete.set(row.node);
     }
+  }
+
+  /** The tree shows request URLs instead of names (settings). */
+  private readonly urls = computed(() => this.settings.value()?.treeLabel === 'url');
+
+  /** A request shown by its URL; one without a URL keeps its name. */
+  protected showsUrl(node: TreeNode): boolean {
+    return this.urls() && !this.isFolder(node) && node.url.trim() !== '';
+  }
+
+  /** Names shown can be renamed; a request shown by its URL cannot. */
+  protected canRename(node: TreeNode): boolean {
+    return this.isFolder(node) || !this.urls();
   }
 
   // --- Context menu --------------------------------------------------------

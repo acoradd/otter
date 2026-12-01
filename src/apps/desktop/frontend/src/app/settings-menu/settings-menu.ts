@@ -20,6 +20,12 @@ export class SettingsMenu {
   protected readonly themes: Theme[] = ['system', 'light', 'dark'];
   protected readonly language = computed(() => this.settings.value()?.language ?? '');
   protected readonly theme = computed(() => this.settings.value()?.theme ?? 'system');
+  protected readonly treeLabels: ('name' | 'url')[] = ['name', 'url'];
+  protected readonly treeLabel = computed(() => this.settings.value()?.treeLabel ?? 'name');
+
+  protected setTreeLabel(label: 'name' | 'url'): void {
+    void this.settings.setTreeLabel(label);
+  }
 
   protected setLanguage(language: string): void {
     void this.settings.setLanguage(language);

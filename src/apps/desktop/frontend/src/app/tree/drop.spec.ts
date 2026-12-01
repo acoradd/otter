@@ -10,6 +10,7 @@ const folder = (id: number, name: string): TreeNode => ({
   id,
   name,
   method: '',
+  url: '',
   hasChildren: true,
   synced: false,
 });
@@ -18,6 +19,7 @@ const request = (id: number, name: string): TreeNode => ({
   id,
   name,
   method: 'GET',
+  url: '',
   hasChildren: false,
   synced: false,
 });

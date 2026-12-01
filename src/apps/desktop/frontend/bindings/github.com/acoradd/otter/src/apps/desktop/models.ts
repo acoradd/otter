@@ -574,6 +574,11 @@ export interface TreeNode {
     "method": string;
 
     /**
+     * URL of a request, as written: the tree can show it instead of the name.
+     */
+    "url": string;
+
+    /**
      * HasChildren: a folder that can be expanded.
      */
     "hasChildren": boolean;

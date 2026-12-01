@@ -30,6 +30,16 @@
         </div>
       </div>
       <div class="field">
+        <span class="label">{{ t('settings.treeLabel') }}</span>
+        <div class="seg" role="group" [attr.aria-label]="t('settings.treeLabel')">
+          @for (l of treeLabels; track l) {
+            <button type="button" [class.active]="treeLabel() === l" (click)="setTreeLabel(l)">
+              {{ t('settings.treeLabels.' + l) }}
+            </button>
+          }
+        </div>
+      </div>
+      <div class="field">
         <span class="label">{{ t('settings.theme') }}</span>
         <div class="seg" role="group" [attr.aria-label]="t('settings.theme')">
           @for (th of themes; track th) {

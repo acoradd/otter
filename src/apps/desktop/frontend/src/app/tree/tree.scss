@@ -143,3 +143,8 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+.name.url {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}

@@ -4,6 +4,7 @@
     "id": 1,
     "name": "customers",
     "method": "",
+    "url": "",
     "hasChildren": true,
     "synced": false
   },
@@ -12,6 +13,7 @@
     "id": 2,
     "name": "payments",
     "method": "",
+    "url": "",
     "hasChildren": true,
     "synced": false
   },
@@ -20,6 +22,7 @@
     "id": 3,
     "name": "webhooks",
     "method": "",
+    "url": "",
     "hasChildren": false,
     "synced": false
   }

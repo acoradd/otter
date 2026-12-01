@@ -33,6 +33,8 @@ type TreeNode struct {
 	Name string   `json:"name"`
 	// Method is the HTTP method of a request, "" for a folder.
 	Method string `json:"method"`
+	// URL of a request, as written: the tree can show it instead of the name.
+	URL string `json:"url"`
 	// HasChildren: a folder that can be expanded.
 	HasChildren bool `json:"hasChildren"`
 	// Synced: a folder imported from an OpenAPI URL, that can be
@@ -65,7 +67,7 @@ func (s *TreeService) GetChildren(ctx context.Context, workspaceID, folderID int
 	}
 	out := make([]TreeNode, len(nodes))
 	for i, n := range nodes {
-		out[i] = TreeNode{Kind: NodeKind(n.Kind), ID: n.ID, Name: n.Name, Method: n.Method, HasChildren: n.HasChildren, Synced: n.Synced}
+		out[i] = TreeNode{Kind: NodeKind(n.Kind), ID: n.ID, Name: n.Name, Method: n.Method, URL: n.URL, HasChildren: n.HasChildren, Synced: n.Synced}
 	}
 	return out, nil
 }

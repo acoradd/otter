@@ -28,6 +28,8 @@ type Node struct {
 	Name string
 	// Method is the HTTP method of a request, "" for a folder.
 	Method string
+	// URL of a request, as written.
+	URL string
 	// HasChildren: a folder that holds folders or requests.
 	HasChildren bool
 	// Synced: a folder created by an import that can be resynchronized.
@@ -88,14 +90,14 @@ func (d *DB) Children(ctx context.Context, workspaceID, folderID int64) ([]Node,
 		return nodes, err
 	}
 	rows, err = d.db.QueryContext(ctx,
-		`SELECT id, name, method FROM request WHERE folder_id = ? ORDER BY seq, id`, folderID)
+		`SELECT id, name, method, url FROM request WHERE folder_id = ? ORDER BY seq, id`, folderID)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 	for rows.Next() {
 		n := Node{Kind: KindRequest}
-		if err := rows.Scan(&n.ID, &n.Name, &n.Method); err != nil {
+		if err := rows.Scan(&n.ID, &n.Name, &n.Method, &n.URL); err != nil {
 			return nil, err
 		}
 		nodes = append(nodes, n)

@@ -269,4 +269,18 @@ describe('Tree', () => {
     await settle(fixture);
     expect(rowNames(fixture)).toEqual(['customers', 'payments', 'webhooks']);
   });
+
+  it('shows request URLs when asked, without renaming them', async () => {
+    demoBackend().on('SettingsService.GetSettings', { ...fixtures.settings(), treeLabel: 'url' });
+    const fixture = await renderTree();
+    await expand(fixture, 'folder:1');
+
+    // A request without a URL keeps its name.
+    expect(rowNames(fixture)).toContain('GET List customers');
+    expect(rowNames(fixture)).toContain('POST {{baseUrl}}/v1/customers?expand=cards');
+    await contextMenu(fixture, row(fixture, 'request:2'));
+    expect(buttons(fixture, '[role="menuitem"]').map((b) => b.textContent?.trim())).not.toContain(
+      'Rename',
+    );
+  });
 });

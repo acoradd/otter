@@ -4,6 +4,7 @@
     "id": 4,
     "name": "cards",
     "method": "",
+    "url": "",
     "hasChildren": true,
     "synced": false
   },
@@ -12,6 +13,7 @@
     "id": 1,
     "name": "List customers",
     "method": "GET",
+    "url": "",
     "hasChildren": false,
     "synced": false
   },
@@ -20,6 +22,7 @@
     "id": 2,
     "name": "Create customer",
     "method": "POST",
+    "url": "{{baseUrl}}/v1/customers?expand=cards",
     "hasChildren": false,
     "synced": false
   }
