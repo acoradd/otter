@@ -26,6 +26,7 @@ type Mode = 'idle' | 'create' | 'rename' | 'delete';
 export class Sidebar {
   protected readonly store = inject(WorkspaceStore);
   readonly manageEnvironments = output<void>();
+  readonly workspaceSettings = output<void>();
 
   protected readonly mode = signal<Mode>('idle');
   protected readonly view = this.store.view;

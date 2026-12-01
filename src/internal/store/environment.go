@@ -17,15 +17,16 @@ type Environment struct {
 	Name        string
 }
 
-// EnvVar is a variable of an environment, in its order.
-//
-// Secret values are stored as is until the secrets step: they will be
-// encrypted with AES-GCM (docs/specs/scope-v1.md, section 11).
+// EnvVar is a variable of an environment, in its order. Secret values are
+// stored encrypted (docs/specs/scope-v1.md, section 11).
 type EnvVar struct {
 	Key     string
 	Value   string
 	Secret  bool
 	Enabled bool
+	// Locked: a secret that cannot be decrypted here (another machine, a
+	// keyring reset). Its Value is empty; it must be entered again.
+	Locked bool
 }
 
 // varKey is the variable name syntax of {{name}} (scope-v1.md, section 4).
@@ -115,6 +116,14 @@ func (d *DB) EnvVars(ctx context.Context, envID int64) ([]EnvVar, error) {
 		if err := rows.Scan(&v.Key, &v.Value, &v.Secret, &v.Enabled); err != nil {
 			return nil, err
 		}
+		if v.Secret && d.cipher != nil {
+			plain, err := d.cipher.Decrypt(v.Value)
+			if err != nil {
+				v.Value, v.Locked = "", true
+			} else {
+				v.Value = plain
+			}
+		}
 		list = append(list, v)
 	}
 	return list, rows.Err()
@@ -135,6 +144,10 @@ func (d *DB) SetEnvVars(ctx context.Context, envID int64, vars []EnvVar) error {
 		}
 		clean = append(clean, v)
 	}
+	clean, err := d.sealSecrets(ctx, envID, clean)
+	if err != nil {
+		return err
+	}
 	return d.tx(ctx, func(tx *sql.Tx) error {
 		if err := exists(ctx, tx, `SELECT 1 FROM environment WHERE id = ?`, envID); err != nil {
 			return err
@@ -150,6 +163,89 @@ func (d *DB) SetEnvVars(ctx context.Context, envID int64, vars []EnvVar) error {
 		defer stmt.Close()
 		for i, v := range clean {
 			if _, err := stmt.ExecContext(ctx, envID, i, v.Key, v.Value, v.Secret, v.Enabled); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
+// sealSecrets encrypts the secret values before they are written. A secret
+// the user did not change (or a locked one left empty) keeps what is stored.
+func (d *DB) sealSecrets(ctx context.Context, envID int64, vars []EnvVar) ([]EnvVar, error) {
+	stored := map[string]string{}
+	if rows, err := d.db.QueryContext(ctx, `SELECT key, value FROM env_var WHERE environment_id = ? AND secret = 1`, envID); err == nil {
+		for rows.Next() {
+			var k, v string
+			if rows.Scan(&k, &v) == nil {
+				stored[k] = v
+			}
+		}
+		rows.Close()
+	}
+	out := make([]EnvVar, len(vars))
+	for i, v := range vars {
+		out[i] = v
+		if !v.Secret || d.cipher == nil {
+			continue
+		}
+		if old, ok := stored[v.Key]; ok {
+			// A locked secret left empty, or a secret not changed, keeps what
+			// is stored: no keyring needed to save the other variables.
+			if v.Locked && v.Value == "" {
+				out[i].Value = old
+				continue
+			}
+			if plain, err := d.cipher.Decrypt(old); err == nil && plain == v.Value {
+				out[i].Value = old
+				continue
+			}
+		}
+		sealed, err := d.cipher.Encrypt(v.Value)
+		if err != nil {
+			return nil, err
+		}
+		out[i].Value = sealed
+	}
+	return out, nil
+}
+
+// EncryptPlainSecrets encrypts the secret values saved before Otter
+// encrypted them. It does nothing without a cipher.
+func (d *DB) EncryptPlainSecrets(ctx context.Context, isEncrypted func(string) bool) error {
+	if d.cipher == nil {
+		return nil
+	}
+	rows, err := d.db.QueryContext(ctx, `SELECT id, value FROM env_var WHERE secret = 1`)
+	if err != nil {
+		return err
+	}
+	type plain struct {
+		id    int64
+		value string
+	}
+	var todo []plain
+	for rows.Next() {
+		var p plain
+		if err := rows.Scan(&p.id, &p.value); err != nil {
+			rows.Close()
+			return err
+		}
+		if !isEncrypted(p.value) {
+			todo = append(todo, p)
+		}
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil || len(todo) == 0 {
+		return err
+	}
+	return d.tx(ctx, func(tx *sql.Tx) error {
+		for _, p := range todo {
+			sealed, err := d.cipher.Encrypt(p.value)
+			if err != nil {
+				return err
+			}
+			if _, err := tx.ExecContext(ctx, `UPDATE env_var SET value = ? WHERE id = ?`, sealed, p.id); err != nil {
 				return err
 			}
 		}

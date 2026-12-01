@@ -47,7 +47,9 @@
     "rename": "Renommer l’espace de travail",
     "delete": "Supprimer l’espace de travail",
     "namePlaceholder": "Nom de l’espace de travail",
-    "deleteConfirm": "Supprimer « {name} » et tout son contenu ? Cette action est définitive."
+    "deleteConfirm": "Supprimer « {name} » et tout son contenu ? Cette action est définitive.",
+    "settings": "Réglages de l’espace de travail",
+    "settingsTitle": "{name} : réglages"
   },
   "environments": {
     "title": "Environnements",
@@ -66,7 +68,10 @@
     "removeVar": "Supprimer la variable",
     "addVar": "Ajouter une variable",
     "noVars": "Aucune variable pour l’instant",
-    "none": "Aucun environnement. Créez-en un pour définir des variables comme baseUrl ou token."
+    "none": "Aucun environnement. Créez-en un pour définir des variables comme baseUrl ou token.",
+    "locked": "Illisible ici : saisissez-le à nouveau",
+    "lockedHint": "Ce secret a été chiffré avec une autre clé (un autre ordinateur, ou un trousseau réinitialisé).",
+    "noKeyring": "Le trousseau de votre système n’est pas disponible : les valeurs secrètes ne peuvent pas être enregistrées. Otter ne les stocke jamais en clair."
   },
   "home": {
     "title": "Bienvenue dans Otter",
@@ -104,7 +109,11 @@
     "CURL_INVALID": "Cette commande curl n’a pas pu être lue.",
     "UNKNOWN_LANGUAGE": "Otter ne sait pas écrire de code en {language}.",
     "SCRIPT_ERROR": "Le script post-request a échoué : voir sa console.",
-    "SCRIPT_TIMEOUT": "Le script post-request a été arrêté au bout de 2 secondes."
+    "SCRIPT_TIMEOUT": "Le script post-request a été arrêté au bout de 2 secondes.",
+    "KEYRING_UNAVAILABLE": "Le trousseau de votre système n’est pas disponible : les valeurs secrètes ne peuvent pas être enregistrées.",
+    "SECRET_UNREADABLE": "Un secret est illisible ici : saisissez-le à nouveau.",
+    "INVALID_PROXY": "« {url} » n’est pas un proxy utilisable (http://, https:// ou socks5://hôte:port).",
+    "CLIENT_KEY_REQUIRED": "Un certificat client a besoin de sa clé, et une clé de son certificat."
   },
   "tree": {
     "title": "Requêtes",
@@ -277,5 +286,26 @@
     "label": "Rechercher des requêtes et des dossiers",
     "results": "Résultats de la recherche",
     "none": "Rien ne correspond à « {query} »."
+  },
+  "network": {
+    "title": "Réseau",
+    "proxy": "Proxy",
+    "proxySystem": "Le proxy du système",
+    "proxyHint": "http://, https:// ou socks5://hôte:port. Vide : le proxy du système (HTTP_PROXY, HTTPS_PROXY, NO_PROXY).",
+    "caCertPath": "Autorité de certification supplémentaire (PEM)",
+    "clientCertPath": "Certificat client (PEM)",
+    "clientKeyPath": "Clé du certificat client (PEM)",
+    "caHint": "Reconnue en plus des autorités du système.",
+    "tlsInsecure": "Accepter tous les certificats",
+    "tlsInsecureHint": "Ne vérifie plus TLS : seulement pour des serveurs de test.",
+    "cookieJar": "Conserver les cookies",
+    "cookieJarHint": "Les cookies posés par les serveurs sont renvoyés, jusqu’à la fermeture d’Otter.",
+    "cookies": "Cookies reçus",
+    "refresh": "Actualiser",
+    "clearCookies": "Vider les cookies",
+    "domain": "Domaine",
+    "cookieName": "Nom",
+    "noCookies": "Aucun cookie reçu depuis le lancement d’Otter.",
+    "jarOff": "Les cookies ne sont pas conservés pour cet espace de travail."
   }
 }

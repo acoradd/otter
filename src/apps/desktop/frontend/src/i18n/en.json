@@ -47,7 +47,9 @@
     "rename": "Rename workspace",
     "delete": "Delete workspace",
     "namePlaceholder": "Workspace name",
-    "deleteConfirm": "Delete “{name}” and everything in it? This cannot be undone."
+    "deleteConfirm": "Delete “{name}” and everything in it? This cannot be undone.",
+    "settings": "Workspace settings",
+    "settingsTitle": "{name}: settings"
   },
   "environments": {
     "title": "Environments",
@@ -66,7 +68,10 @@
     "removeVar": "Remove variable",
     "addVar": "Add variable",
     "noVars": "No variables yet",
-    "none": "No environment yet. Create one to define variables such as baseUrl or token."
+    "none": "No environment yet. Create one to define variables such as baseUrl or token.",
+    "locked": "Cannot be read here: enter it again",
+    "lockedHint": "This secret was encrypted with another key (another computer, or a keyring that was reset).",
+    "noKeyring": "The keyring of your system is not available: secret values cannot be saved. Otter never stores them in clear."
   },
   "home": {
     "title": "Welcome to Otter",
@@ -104,7 +109,11 @@
     "CURL_INVALID": "This curl command could not be read.",
     "UNKNOWN_LANGUAGE": "Otter cannot write code in {language}.",
     "SCRIPT_ERROR": "The post-request script failed: see its console.",
-    "SCRIPT_TIMEOUT": "The post-request script was stopped after 2 seconds."
+    "SCRIPT_TIMEOUT": "The post-request script was stopped after 2 seconds.",
+    "KEYRING_UNAVAILABLE": "The keyring of your system is not available: secret values cannot be saved.",
+    "SECRET_UNREADABLE": "A secret cannot be read here: enter it again.",
+    "INVALID_PROXY": "“{url}” is not a proxy Otter can use (http://, https:// or socks5://host:port).",
+    "CLIENT_KEY_REQUIRED": "A client certificate needs its key, and a key its certificate."
   },
   "tree": {
     "title": "Requests",
@@ -277,5 +286,26 @@
     "label": "Search requests and folders",
     "results": "Search results",
     "none": "Nothing matches “{query}”."
+  },
+  "network": {
+    "title": "Network",
+    "proxy": "Proxy",
+    "proxySystem": "The system's proxy",
+    "proxyHint": "http://, https:// or socks5://host:port. Empty: the proxy of the system (HTTP_PROXY, HTTPS_PROXY, NO_PROXY).",
+    "caCertPath": "Extra certificate authority (PEM)",
+    "clientCertPath": "Client certificate (PEM)",
+    "clientKeyPath": "Client certificate key (PEM)",
+    "caHint": "Trusted in addition to the system's authorities.",
+    "tlsInsecure": "Accept any certificate",
+    "tlsInsecureHint": "Skips TLS verification: only for test servers.",
+    "cookieJar": "Keep cookies",
+    "cookieJarHint": "Cookies servers set are sent back, until Otter closes.",
+    "cookies": "Cookies received",
+    "refresh": "Refresh",
+    "clearCookies": "Clear cookies",
+    "domain": "Domain",
+    "cookieName": "Name",
+    "noCookies": "No cookie received since Otter started.",
+    "jarOff": "Cookies are not kept for this workspace."
   }
 }

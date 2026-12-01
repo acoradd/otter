@@ -125,3 +125,8 @@
 :host > .seg {
   align-self: flex-start;
 }
+
+.input.locked::placeholder {
+  color: var(--color-warning);
+  opacity: 1;
+}

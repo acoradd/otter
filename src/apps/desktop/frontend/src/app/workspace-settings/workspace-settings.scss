@@ -1,0 +1,94 @@
+@use 'mixins' as *;
+
+:host {
+  @include stack(var(--space-4));
+  width: 100%;
+  max-width: 820px;
+  padding: var(--space-6);
+}
+
+.head {
+  @include row(var(--space-2));
+  justify-content: space-between;
+
+  h1 {
+    @include ellipsis;
+    margin: 0;
+  }
+}
+
+.card-block {
+  @include stack(var(--space-3));
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+
+  h2 {
+    margin: 0;
+    font-size: var(--text-lg);
+  }
+}
+
+.field {
+  @include stack(var(--space-1));
+
+  > span {
+    font-weight: 600;
+    font-size: var(--text-sm);
+  }
+
+  small {
+    color: var(--color-text-muted);
+  }
+}
+
+.file-row {
+  display: flex;
+  gap: var(--space-2);
+
+  .input {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.check {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+
+  small {
+    display: block;
+    color: var(--color-text-muted);
+
+    &.warn {
+      color: var(--color-warning);
+    }
+  }
+}
+
+.actions,
+.title-row {
+  @include row(var(--space-2));
+  justify-content: flex-end;
+}
+
+.title-row h2 {
+  margin-right: auto;
+}
+
+.unsaved {
+  font-size: var(--text-sm);
+  color: var(--color-warning);
+}
+
+.mono {
+  padding: var(--space-1) var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.value {
+  @include ellipsis;
+}

@@ -7,6 +7,7 @@ import * as EditorService from "./editorservice.js";
 import * as ImportService from "./importservice.js";
 import * as PreviewService from "./previewservice.js";
 import * as SearchService from "./searchservice.js";
+import * as SecretsService from "./secretsservice.js";
 import * as SendService from "./sendservice.js";
 import * as SettingsService from "./settingsservice.js";
 import * as TreeService from "./treeservice.js";
@@ -18,6 +19,7 @@ export {
     ImportService,
     PreviewService,
     SearchService,
+    SecretsService,
     SendService,
     SettingsService,
     TreeService,
@@ -47,10 +49,12 @@ export type {
     ResponseView,
     RuntimeVarRow,
     SearchHit,
+    SecretsStatus,
     Settings,
     TreeChange,
     TreeNode,
     VarRow,
     WorkspaceItem,
+    WorkspaceSettings,
     WorkspaceView
 } from "./models.js";

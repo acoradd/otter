@@ -59,10 +59,17 @@
 
   <div class="body">
     <aside class="sidebar">
-      <app-sidebar (manageEnvironments)="panel.set('environments')" />
+      <app-sidebar
+        (manageEnvironments)="panel.set('environments')"
+        (workspaceSettings)="panel.set('workspace')"
+      />
     </aside>
     <main class="content">
-      @if (store.view() && panel() === 'environments') {
+      @if (store.view() && panel() === 'workspace') {
+        <div class="panel">
+          <app-workspace-settings (closed)="panel.set('home')" />
+        </div>
+      } @else if (store.view() && panel() === 'environments') {
         <div class="panel">
           <app-environments (closed)="panel.set('home')" />
         </div>

@@ -91,6 +91,9 @@
             }
           </div>
 
+          @if (!keyring() && hasSecrets()) {
+            <div class="alert" role="alert">{{ t('environments.noKeyring') }}</div>
+          }
           <table class="vars">
             <thead>
               <tr>
@@ -131,8 +134,11 @@
                         class="input mono"
                         [type]="row.secret && !revealed().has(row.uid) ? 'password' : 'text'"
                         [value]="row.value"
+                        [class.locked]="row.locked"
+                        [placeholder]="row.locked ? t('environments.locked') : ''"
+                        [attr.title]="row.locked ? t('environments.lockedHint') : null"
                         [attr.aria-label]="t('environments.value')"
-                        (input)="edit(row.uid, { value: $any($event.target).value })"
+                        (input)="editValue(row.uid, $any($event.target).value)"
                       />
                       @if (row.secret) {
                         <button

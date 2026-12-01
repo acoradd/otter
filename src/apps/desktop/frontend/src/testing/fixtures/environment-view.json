@@ -7,19 +7,22 @@
       "key": "baseUrl",
       "value": "https://dev.payments.test",
       "secret": false,
-      "enabled": true
+      "enabled": true,
+      "locked": false
     },
     {
       "key": "apiKey",
       "value": "dev-4f9a2c",
       "secret": true,
-      "enabled": true
+      "enabled": true,
+      "locked": false
     },
     {
       "key": "tenant",
       "value": "acme",
       "secret": false,
-      "enabled": false
+      "enabled": false,
+      "locked": false
     }
   ]
 }

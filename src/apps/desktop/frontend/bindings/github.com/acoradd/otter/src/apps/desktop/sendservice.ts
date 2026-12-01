@@ -12,6 +12,10 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as httpx$0 from "../../internal/httpx/models.js";
+
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as $models from "./models.js";
 
 /**
@@ -26,6 +30,13 @@ export function CancelRequest(requestID: number): $CancellablePromise<void> {
  */
 export function ClearCookies(workspaceID: number): $CancellablePromise<void> {
     return $Call.ByID(2728148375, workspaceID);
+}
+
+/**
+ * GetCookies lists the cookies a workspace received since Otter started.
+ */
+export function GetCookies(workspaceID: number): $CancellablePromise<httpx$0.Cookie[] | null> {
+    return $Call.ByID(3998509616, workspaceID);
 }
 
 /**

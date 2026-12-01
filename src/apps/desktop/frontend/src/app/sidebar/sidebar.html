@@ -68,6 +68,20 @@
             <button
               type="button"
               class="icon-btn"
+              [attr.aria-label]="t('workspace.settings')"
+              [attr.title]="t('workspace.settings')"
+              (click)="workspaceSettings.emit()"
+            >
+              <svg viewBox="0 0 12 12" aria-hidden="true">
+                <circle cx="6" cy="6" r="1.7" />
+                <path
+                  d="M6 .8v1.4M6 9.8v1.4M.8 6h1.4M9.8 6h1.4M2.3 2.3l1 1M8.7 8.7l1 1M2.3 9.7l1-1M8.7 3.3l1-1"
+                />
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="icon-btn"
               [attr.aria-label]="t('workspace.delete')"
               [attr.title]="t('workspace.delete')"
               (click)="mode.set('delete')"

@@ -1,0 +1,121 @@
+<ng-container *transloco="let t">
+  <header class="head">
+    <h1>{{ t('workspace.settingsTitle', { name: store.view()?.name ?? '' }) }}</h1>
+    <button type="button" class="btn" (click)="closed.emit()">{{ t('common.close') }}</button>
+  </header>
+
+  @if (draft(); as d) {
+    <section class="card-block">
+      <h2>{{ t('network.title') }}</h2>
+      <label class="field">
+        <span>{{ t('network.proxy') }}</span>
+        <input
+          class="input mono"
+          [value]="d.proxyUrl"
+          [placeholder]="t('network.proxySystem')"
+          spellcheck="false"
+          (input)="edit({ proxyUrl: $any($event.target).value })"
+        />
+        <small>{{ t('network.proxyHint') }}</small>
+      </label>
+
+      @for (f of pathFields; track f) {
+        <label class="field">
+          <span>{{ t('network.' + f) }}</span>
+          <div class="file-row">
+            <input
+              class="input mono"
+              [value]="d[f]"
+              [placeholder]="t('editor.filePath')"
+              spellcheck="false"
+              (input)="setPath(f, $any($event.target).value)"
+            />
+            <button type="button" class="btn" (click)="choose(f)">
+              {{ t('editor.chooseFile') }}
+            </button>
+          </div>
+          @if (f === 'caCertPath') {
+            <small>{{ t('network.caHint') }}</small>
+          }
+        </label>
+      }
+
+      <label class="check">
+        <input
+          type="checkbox"
+          [checked]="d.tlsInsecure"
+          (change)="edit({ tlsInsecure: $any($event.target).checked })"
+        />
+        <span>
+          {{ t('network.tlsInsecure') }}
+          <small [class.warn]="d.tlsInsecure">{{ t('network.tlsInsecureHint') }}</small>
+        </span>
+      </label>
+      <label class="check">
+        <input
+          type="checkbox"
+          [checked]="d.cookieJar"
+          (change)="edit({ cookieJar: $any($event.target).checked })"
+        />
+        <span>
+          {{ t('network.cookieJar') }}
+          <small>{{ t('network.cookieJarHint') }}</small>
+        </span>
+      </label>
+
+      @if (error(); as err) {
+        <div class="alert" role="alert">{{ t(errorKey(err.code), err.params ?? {}) }}</div>
+      }
+      <div class="actions">
+        @if (dirty()) {
+          <span class="unsaved">{{ t('common.unsaved') }}</span>
+        }
+        <button type="button" class="btn" [disabled]="!dirty()" (click)="revert()">
+          {{ t('common.revert') }}
+        </button>
+        <button type="button" class="btn primary" [disabled]="!dirty()" (click)="save()">
+          {{ t('common.save') }}
+        </button>
+      </div>
+    </section>
+
+    <section class="card-block">
+      <div class="title-row">
+        <h2>{{ t('network.cookies') }}</h2>
+        <button type="button" class="btn" (click)="loadCookies()">
+          {{ t('network.refresh') }}
+        </button>
+        <button
+          type="button"
+          class="btn danger"
+          [disabled]="!cookies().length"
+          (click)="clearCookies()"
+        >
+          {{ t('network.clearCookies') }}
+        </button>
+      </div>
+      @if (cookies().length) {
+        <table class="grid-table">
+          <thead>
+            <tr>
+              <th>{{ t('network.domain') }}</th>
+              <th>{{ t('network.cookieName') }}</th>
+              <th>{{ t('editor.value') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of cookies(); track c.domain + c.name) {
+              <tr>
+                <td class="mono">{{ c.domain }}</td>
+                <td class="mono">{{ c.name }}</td>
+                <td class="mono value" [attr.title]="c.value">{{ c.value }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p class="empty">{{ t(d.cookieJar ? 'network.noCookies' : 'network.jarOff') }}</p>
+      }
+    </section>
+  }
+</ng-container>

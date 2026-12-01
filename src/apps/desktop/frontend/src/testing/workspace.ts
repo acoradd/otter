@@ -5,6 +5,7 @@ import {
   HistoryItem,
   ResponseView,
   SearchHit,
+  WorkspaceSettings,
   RequestView,
   Settings,
   TreeNode,
@@ -21,6 +22,7 @@ import folderView from './fixtures/folder-view.json';
 import history from './fixtures/history.json';
 import responseView from './fixtures/response-view.json';
 import searchCust from './fixtures/search-cust.json';
+import workspaceSettings from './fixtures/workspace-settings.json';
 import requestView from './fixtures/request-view.json';
 import requestPreview from './fixtures/request-preview.json';
 import folderPreview from './fixtures/folder-preview.json';
@@ -58,6 +60,7 @@ export const fixtures = {
   history: (): HistoryItem[] => structuredClone(history),
   /** Search "cust": the folder customers, then List customers and Create customer. */
   searchCust: (): SearchHit[] => structuredClone(searchCust) as SearchHit[],
+  workspaceSettings: (): WorkspaceSettings => structuredClone(workspaceSettings),
 };
 
 /** Go with the demo workspace open ("Payments API", environment dev active). */
@@ -76,7 +79,10 @@ export function demoBackend(): FakeBackend {
     .on('PreviewService.GetRequestPreview', fixtures.requestPreview())
     .on('PreviewService.GetFolderPreview', fixtures.folderPreview())
     .on('SendService.GetHistory', [])
-    .on('SearchService.Search', fixtures.searchCust());
+    .on('SearchService.Search', fixtures.searchCust())
+    .on('WorkspaceService.GetWorkspaceSettings', fixtures.workspaceSettings())
+    .on('SendService.GetCookies', [])
+    .on('SecretsService.GetSecretsStatus', { available: true });
 }
 
 /** Go with no workspace yet. */

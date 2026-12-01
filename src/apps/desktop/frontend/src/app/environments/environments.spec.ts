@@ -62,9 +62,15 @@ describe('Environments', () => {
       [
         1,
         [
-          { key: 'baseUrl', value: 'https://dev2.payments.test', secret: false, enabled: true },
-          { key: 'apiKey', value: 'dev-4f9a2c', secret: true, enabled: true },
-          { key: 'region', value: '', secret: false, enabled: true },
+          {
+            key: 'baseUrl',
+            value: 'https://dev2.payments.test',
+            secret: false,
+            enabled: true,
+            locked: false,
+          },
+          { key: 'apiKey', value: 'dev-4f9a2c', secret: true, enabled: true, locked: false },
+          { key: 'region', value: '', secret: false, enabled: true, locked: false },
         ],
       ],
     ]);
@@ -106,6 +112,29 @@ describe('Environments', () => {
     expect(backend.argsOf('WorkspaceService.CreateEnvironment')).toEqual([[1, 'qa']]);
     expect(backend.argsOf('WorkspaceService.RenameEnvironment')).toEqual([[2, 'preprod']]);
     expect(backend.argsOf('WorkspaceService.DeleteEnvironment')).toEqual([[2]]);
+  });
+
+  it('marks a secret it cannot read, and unlocks it when typed again', async () => {
+    const view = fixtures.environmentView();
+    view.vars![1] = { ...view.vars![1], value: '', locked: true };
+    const backend = demoBackend().on('WorkspaceService.GetEnvironmentView', view);
+    const fixture = await renderEditor();
+    const value = inputs(fixture, 'td input.mono[aria-label="Value"]')[1];
+    expect(value.classList).toContain('locked');
+    expect(value.placeholder).toBe('Cannot be read here: enter it again');
+
+    await type(fixture, value, 'new-key');
+    await click(fixture, 'Save');
+    const [[, vars]] = backend.argsOf('WorkspaceService.SaveEnvironmentVars') as [
+      [number, { locked: boolean; value: string }[]],
+    ];
+    expect(vars[1]).toMatchObject({ value: 'new-key', locked: false });
+  });
+
+  it('warns when the keyring cannot hold secrets', async () => {
+    demoBackend().on('SecretsService.GetSecretsStatus', { available: false });
+    const fixture = await renderEditor();
+    expect(find(fixture, '[role="alert"]').textContent).toContain('secret values cannot be saved');
   });
 
   it('invites to create one when the workspace has none', async () => {

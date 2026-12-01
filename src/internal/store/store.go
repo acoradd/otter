@@ -39,7 +39,20 @@ const (
 // DB is otter.db.
 type DB struct {
 	db *sql.DB
+	// cipher encrypts secret environment values; nil keeps them as they are
+	// (tests). The app always sets one (secrets.Vault).
+	cipher Cipher
 }
+
+// Cipher encrypts secret values before they are stored.
+type Cipher interface {
+	Encrypt(plain string) (string, error)
+	// Decrypt opens an encrypted value; a plain one comes back as it is.
+	Decrypt(stored string) (string, error)
+}
+
+// SetCipher sets how secret environment values are encrypted.
+func (d *DB) SetCipher(c Cipher) { d.cipher = c }
 
 // Open opens the database at path, creating it and its folder if needed,
 // and migrates it to the latest schema.

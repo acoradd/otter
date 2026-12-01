@@ -18,6 +18,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 
@@ -39,10 +40,61 @@ type Options struct {
 	Transport http.RoundTripper
 }
 
-// NewJar is an in-memory cookie jar for a workspace.
-func NewJar() http.CookieJar {
+// Jar is an in-memory cookie jar that can list what it holds: the sites it
+// received cookies from are remembered.
+type Jar struct {
+	jar  *cookiejar.Jar
+	mu   sync.Mutex
+	urls map[string]*url.URL
+}
+
+// Cookie is a cookie a site set.
+type Cookie struct {
+	Domain string `json:"domain"`
+	Name   string `json:"name"`
+	Value  string `json:"value"`
+}
+
+// NewJar is an empty cookie jar for a workspace.
+func NewJar() *Jar {
 	jar, _ := cookiejar.New(nil)
-	return jar
+	return &Jar{jar: jar, urls: map[string]*url.URL{}}
+}
+
+func (j *Jar) SetCookies(u *url.URL, cookies []*http.Cookie) {
+	j.mu.Lock()
+	j.urls[u.Scheme+"://"+u.Host] = &url.URL{Scheme: u.Scheme, Host: u.Host, Path: "/"}
+	j.mu.Unlock()
+	j.jar.SetCookies(u, cookies)
+}
+
+func (j *Jar) Cookies(u *url.URL) []*http.Cookie { return j.jar.Cookies(u) }
+
+// List returns the cookies held, by site then name. Cookies scoped to a
+// path below / are left out: the jar only answers per URL.
+func (j *Jar) List() []Cookie {
+	j.mu.Lock()
+	sites := make([]string, 0, len(j.urls))
+	for k := range j.urls {
+		sites = append(sites, k)
+	}
+	j.mu.Unlock()
+	sort.Strings(sites)
+	out := []Cookie{}
+	seen := map[string]bool{}
+	for _, site := range sites {
+		j.mu.Lock()
+		u := j.urls[site]
+		j.mu.Unlock()
+		for _, c := range j.jar.Cookies(u) {
+			key := u.Host + "\x00" + c.Name
+			if !seen[key] {
+				seen[key] = true
+				out = append(out, Cookie{Domain: u.Hostname(), Name: c.Name, Value: c.Value})
+			}
+		}
+	}
+	return out
 }
 
 // Send sends the request of the preview and reads the whole response.

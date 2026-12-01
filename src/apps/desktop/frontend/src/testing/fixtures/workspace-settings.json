@@ -1,0 +1,8 @@
+{
+  "proxyUrl": "",
+  "tlsInsecure": false,
+  "caCertPath": "",
+  "clientCertPath": "",
+  "clientKeyPath": "",
+  "cookieJar": true
+}

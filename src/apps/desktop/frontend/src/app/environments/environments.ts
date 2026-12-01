@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { Events } from '@wailsio/runtime';
+import { SecretsService } from '@bindings/apps/desktop';
 import { EnvVarRow, EnvironmentView, WorkspaceService } from '@bindings/apps/desktop';
 
 import { backendError } from '../core/backend-error';
@@ -30,7 +31,7 @@ let nextUid = 1;
 const toRows = (vars: EnvVarRow[] | null | undefined): Row[] =>
   (vars ?? []).map((v) => ({ ...v, uid: nextUid++ }));
 const toVars = (rows: Row[]): EnvVarRow[] =>
-  rows.map(({ key, value, secret, enabled }) => ({ key, value, secret, enabled }));
+  rows.map(({ key, value, secret, enabled, locked }) => ({ key, value, secret, enabled, locked }));
 
 /**
  * The environments of the open workspace: the list, then the variables of
@@ -69,7 +70,10 @@ export class Environments {
     return JSON.stringify(toVars(this.rows())) !== JSON.stringify(saved);
   });
   protected readonly revealed = signal<ReadonlySet<number>>(new Set());
+  protected readonly hasSecrets = computed(() => this.rows().some((r) => r.secret));
   protected readonly mode = signal<Mode>('idle');
+  /** The OS keyring can hold the key of secrets: without it, they cannot be saved. */
+  protected readonly keyring = signal(true);
   /** Environments, or the runtime variables of the workspace. */
   protected readonly tab = signal<'environments' | 'runtime'>('environments');
   protected readonly saveError = signal<{ code: string; params?: Record<string, unknown> } | null>(
@@ -77,6 +81,10 @@ export class Environments {
   );
 
   constructor() {
+    void SecretsService.GetSecretsStatus().then(
+      (s) => this.keyring.set(s.available),
+      () => undefined,
+    );
     effect(() => {
       const id = this.selectedId();
       untracked(() => void this.load(id));
@@ -141,12 +149,17 @@ export class Environments {
   protected addRow(): void {
     this.rows.update((rows) => [
       ...rows,
-      { key: '', value: '', secret: false, enabled: true, uid: nextUid++ },
+      { key: '', value: '', secret: false, enabled: true, locked: false, uid: nextUid++ },
     ]);
   }
 
   protected removeRow(uid: number): void {
     this.rows.update((rows) => rows.filter((r) => r.uid !== uid));
+  }
+
+  /** Typing a value unlocks a secret that could not be read: it is entered again. */
+  protected editValue(uid: number, value: string): void {
+    this.edit(uid, { value, locked: false });
   }
 
   protected edit(uid: number, change: Partial<EnvVarRow>): void {

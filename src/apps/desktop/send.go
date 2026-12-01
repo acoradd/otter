@@ -103,7 +103,7 @@ type SendService struct {
 
 	mu       sync.Mutex
 	inflight map[int64]context.CancelFunc
-	jars     map[int64]http.CookieJar
+	jars     map[int64]*httpx.Jar
 	bodies   map[int64][]byte
 	order    []int64
 }
@@ -111,7 +111,7 @@ type SendService struct {
 func NewSendService(db *store.DB, preview *PreviewService, emit func(string, any), now func() time.Time, dialogs Dialogs) *SendService {
 	return &SendService{
 		db: db, preview: preview, emit: emit, now: now, dialogs: dialogs,
-		inflight: map[int64]context.CancelFunc{}, jars: map[int64]http.CookieJar{}, bodies: map[int64][]byte{},
+		inflight: map[int64]context.CancelFunc{}, jars: map[int64]*httpx.Jar{}, bodies: map[int64][]byte{},
 		scriptTimeout: script.DefaultTimeout,
 	}
 }
@@ -136,11 +136,6 @@ func (s *SendService) SendRequest(ctx context.Context, requestID int64, d Reques
 		previous() // a new send replaces the running one
 	}
 	s.inflight[requestID] = cancel
-	jar := s.jars[r.WorkspaceID]
-	if jar == nil {
-		jar = httpx.NewJar()
-		s.jars[r.WorkspaceID] = jar
-	}
 	s.mu.Unlock()
 	defer func() {
 		s.mu.Lock()
@@ -149,8 +144,21 @@ func (s *SendService) SendRequest(ctx context.Context, requestID int64, d Reques
 		cancel()
 	}()
 
+	network, err := s.db.WorkspaceNetwork(ctx, r.WorkspaceID)
+	if err != nil {
+		return ResponseView{}, err
+	}
+	var jar http.CookieJar // nil: no cookies kept, none sent
+	if network.CookieJar {
+		jar = s.jar(r.WorkspaceID)
+	}
+
 	sentAt := s.now()
 	res, sendErr := httpx.Send(ctx, p, httpx.Options{
+		Network: httpx.Network{
+			ProxyURL: network.ProxyURL, TLSInsecure: network.TLSInsecure, CACertPath: network.CACertPath,
+			ClientCertPath: network.ClientCertPath, ClientKeyPath: network.ClientKeyPath,
+		},
 		Settings: httpx.Settings{
 			EncodeURL: d.EncodeURL, FollowRedirects: d.FollowRedirects, MaxRedirects: d.MaxRedirects, TimeoutMS: d.TimeoutMS,
 		},
@@ -246,6 +254,29 @@ func (s *SendService) CancelRequest(requestID int64) {
 	if cancel := s.inflight[requestID]; cancel != nil {
 		cancel()
 	}
+}
+
+// jar is the cookie jar of a workspace, made on first use.
+func (s *SendService) jar(workspaceID int64) *httpx.Jar {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	jar := s.jars[workspaceID]
+	if jar == nil {
+		jar = httpx.NewJar()
+		s.jars[workspaceID] = jar
+	}
+	return jar
+}
+
+// GetCookies lists the cookies a workspace received since Otter started.
+func (s *SendService) GetCookies(workspaceID int64) []httpx.Cookie {
+	s.mu.Lock()
+	jar := s.jars[workspaceID]
+	s.mu.Unlock()
+	if jar == nil {
+		return []httpx.Cookie{}
+	}
+	return jar.List()
 }
 
 // ClearCookies forgets the cookies a workspace received.

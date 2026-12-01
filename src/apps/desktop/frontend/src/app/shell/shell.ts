@@ -14,6 +14,7 @@ import { errorKey } from '../core/error-key';
 import { SearchFocus } from '../core/search-focus';
 import { WorkspaceStore } from '../core/workspace.store';
 import { Environments } from '../environments/environments';
+import { WorkspaceSettingsPanel } from '../workspace-settings/workspace-settings';
 import { SettingsMenu } from '../settings-menu/settings-menu';
 import { NameForm } from '../shared/name-form';
 import { Sidebar } from '../sidebar/sidebar';
@@ -29,6 +30,7 @@ import { TabBar } from '../editors/tab-bar';
 @Component({
   selector: 'app-shell',
   imports: [
+    WorkspaceSettingsPanel,
     TranslocoDirective,
     Sidebar,
     Environments,
@@ -54,7 +56,7 @@ export class Shell {
   protected readonly maximised = signal(false);
   protected readonly version = signal('');
   /** What the content shows next to the sidebar. */
-  protected readonly panel = signal<'home' | 'environments'>('home');
+  protected readonly panel = signal<'home' | 'environments' | 'workspace'>('home');
   protected readonly creating = signal(false);
   private readonly requestEditor = viewChild(RequestEditor);
   private readonly searchFocus = inject(SearchFocus);

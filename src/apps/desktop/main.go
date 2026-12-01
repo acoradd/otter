@@ -6,6 +6,7 @@ import (
 	"context"
 	"embed"
 	"log"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -13,6 +14,7 @@ import (
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
+	"github.com/acoradd/otter/src/internal/secrets"
 	"github.com/acoradd/otter/src/internal/store"
 )
 
@@ -44,6 +46,16 @@ func main() {
 	}
 	defer db.Close()
 
+	// Secret values are encrypted with a key kept in the OS keyring. Those
+	// saved before Otter encrypted them are encrypted now, when it can.
+	vault := secrets.NewVault(secrets.OSKeyring{})
+	db.SetCipher(vault)
+	if vault.Available() {
+		if err := db.EncryptPlainSecrets(context.Background(), secrets.IsEncrypted); err != nil {
+			slog.Error("encrypting secrets", "err", err)
+		}
+	}
+
 	emit := func(name string, data any) {
 		if app := application.Get(); app != nil {
 			app.Event.Emit(name, data)
@@ -66,6 +78,7 @@ func main() {
 			service(NewImportService()),
 			service(NewCodeService(previews, nativeDialogs{})),
 			service(NewSearchService(db)),
+			service(NewSecretsService(vault)),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),

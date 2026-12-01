@@ -2,8 +2,11 @@ package main
 
 import (
 	"context"
+	"net/url"
 	"strconv"
+	"strings"
 
+	"github.com/acoradd/otter/src/internal/apperr"
 	"github.com/acoradd/otter/src/internal/store"
 )
 
@@ -46,6 +49,9 @@ type EnvVarRow struct {
 	Value   string `json:"value"`
 	Secret  bool   `json:"secret"`
 	Enabled bool   `json:"enabled"`
+	// Locked: a secret that cannot be decrypted here (another machine, a
+	// keyring reset); its value is empty and must be entered again.
+	Locked bool `json:"locked"`
 }
 
 // EnvironmentView is the environment editor.
@@ -250,5 +256,49 @@ func (s *WorkspaceService) ClearRuntimeVars(ctx context.Context, workspaceID int
 		return err
 	}
 	s.emit(EventRuntimeVarsChanged, workspaceID)
+	return nil
+}
+
+// CodeInvalidProxy is a proxy URL Otter cannot use (param url).
+const CodeInvalidProxy apperr.Code = "INVALID_PROXY"
+
+// CodeClientKeyRequired is a client certificate without its key, or a key
+// without its certificate.
+const CodeClientKeyRequired apperr.Code = "CLIENT_KEY_REQUIRED"
+
+// WorkspaceSettings are a workspace's network settings.
+type WorkspaceSettings struct {
+	// ProxyURL is "" for the system's proxy.
+	ProxyURL       string `json:"proxyUrl"`
+	TLSInsecure    bool   `json:"tlsInsecure"`
+	CACertPath     string `json:"caCertPath"`
+	ClientCertPath string `json:"clientCertPath"`
+	ClientKeyPath  string `json:"clientKeyPath"`
+	// CookieJar keeps the cookies servers set, until Otter closes.
+	CookieJar bool `json:"cookieJar"`
+}
+
+// GetWorkspaceSettings returns the network settings of a workspace.
+func (s *WorkspaceService) GetWorkspaceSettings(ctx context.Context, workspaceID int64) (WorkspaceSettings, error) {
+	n, err := s.db.WorkspaceNetwork(ctx, workspaceID)
+	return WorkspaceSettings(n), err
+}
+
+// SaveWorkspaceSettings checks and stores the network settings of a
+// workspace. Files are read when sending: a missing one is reported then.
+func (s *WorkspaceService) SaveWorkspaceSettings(ctx context.Context, workspaceID int64, w WorkspaceSettings) error {
+	if p := strings.TrimSpace(w.ProxyURL); p != "" {
+		u, err := url.Parse(p)
+		if err != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https" && u.Scheme != "socks5" && u.Scheme != "socks5h") {
+			return apperr.New(CodeInvalidProxy).With("url", p)
+		}
+	}
+	if (strings.TrimSpace(w.ClientCertPath) == "") != (strings.TrimSpace(w.ClientKeyPath) == "") {
+		return apperr.New(CodeClientKeyRequired)
+	}
+	if err := s.db.SetWorkspaceNetwork(ctx, workspaceID, store.Network(w)); err != nil {
+		return err
+	}
+	s.emit(EventWorkspacesChanged, workspaceID)
 	return nil
 }

@@ -81,6 +81,12 @@ export interface EnvVarRow {
     "value": string;
     "secret": boolean;
     "enabled": boolean;
+
+    /**
+     * Locked: a secret that cannot be decrypted here (another machine, a
+     * keyring reset); its value is empty and must be entered again.
+     */
+    "locked": boolean;
 }
 
 /**
@@ -298,6 +304,16 @@ export interface SearchHit {
 }
 
 /**
+ * SecretsStatus tells the environment editor whether secrets can be saved.
+ */
+export interface SecretsStatus {
+    /**
+     * Available: the OS keyring holds (or can hold) the encryption key.
+     */
+    "available": boolean;
+}
+
+/**
  * Settings are the app's preferences, stored in otter.db.
  */
 export interface Settings {
@@ -368,6 +384,25 @@ export interface VarRow {
 export interface WorkspaceItem {
     "id": number;
     "name": string;
+}
+
+/**
+ * WorkspaceSettings are a workspace's network settings.
+ */
+export interface WorkspaceSettings {
+    /**
+     * ProxyURL is "" for the system's proxy.
+     */
+    "proxyUrl": string;
+    "tlsInsecure": boolean;
+    "caCertPath": string;
+    "clientCertPath": string;
+    "clientKeyPath": string;
+
+    /**
+     * CookieJar keeps the cookies servers set, until Otter closes.
+     */
+    "cookieJar": boolean;
 }
 
 /**

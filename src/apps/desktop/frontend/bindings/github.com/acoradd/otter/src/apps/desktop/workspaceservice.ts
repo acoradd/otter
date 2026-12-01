@@ -74,6 +74,13 @@ export function GetRuntimeVars(workspaceID: number): $CancellablePromise<$models
 }
 
 /**
+ * GetWorkspaceSettings returns the network settings of a workspace.
+ */
+export function GetWorkspaceSettings(workspaceID: number): $CancellablePromise<$models.WorkspaceSettings> {
+    return $Call.ByID(3697937708, workspaceID);
+}
+
+/**
  * GetWorkspaceView returns a workspace with its environments.
  */
 export function GetWorkspaceView(id: number): $CancellablePromise<$models.WorkspaceView> {
@@ -113,6 +120,14 @@ export function RenameWorkspace(id: number, name: string): $CancellablePromise<v
  */
 export function SaveEnvironmentVars(id: number, vars: $models.EnvVarRow[] | null): $CancellablePromise<void> {
     return $Call.ByID(1331264044, id, vars);
+}
+
+/**
+ * SaveWorkspaceSettings checks and stores the network settings of a
+ * workspace. Files are read when sending: a missing one is reported then.
+ */
+export function SaveWorkspaceSettings(workspaceID: number, w: $models.WorkspaceSettings): $CancellablePromise<void> {
+    return $Call.ByID(2606068771, workspaceID, w);
 }
 
 /**
