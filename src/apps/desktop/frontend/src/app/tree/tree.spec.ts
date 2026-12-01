@@ -213,7 +213,7 @@ describe('Tree', () => {
     expect(TestBed.inject(WorkspaceStore).error()).toEqual({ code: 'FOLDER_CYCLE' });
   });
 
-  it('moves through "Move to", filtered by path', async () => {
+  it('moves through "Move to": a tree of the folders, filtered by name', async () => {
     const backend = demoBackend();
     const fixture = await renderTree();
     await expand(fixture, 'folder:1');
@@ -221,13 +221,32 @@ describe('Tree', () => {
     await contextMenu(fixture, row(fixture, 'request:2'));
     await click(fixture, 'Move to…', '[role="menuitem"]');
     expect(backend.argsOf('TreeService.GetFolderChoices')).toEqual([[1]]);
-    const options = () => buttons(fixture, '[role="option"]').map((b) => b.textContent?.trim());
-    expect(options()).not.toContain('Workspace root'); // requests live in folders
-    await type(fixture, find(fixture, '[role="dialog"] input') as HTMLInputElement, 'CARD');
-    expect(options()).toEqual(['customers › cards']);
-    await click(fixture, 'customers › cards', '[role="option"]');
+    const items = () =>
+      buttons(fixture, 'app-move-dialog [role="treeitem"]').map(
+        (b) =>
+          `${b.getAttribute('aria-level') ?? 'root'} ${b.querySelector('.name')?.textContent?.trim()}`,
+      );
+    // Requests live in folders: no root. Folders closed, but the tree shows.
+    expect(items()).toEqual(['1 customers', '1 payments', '1 webhooks']);
+    await click(fixture, '', 'app-move-dialog [aria-label="Expand"]');
+    expect(items()).toEqual(['1 customers', '2 cards', '1 payments', '1 webhooks']);
+    await type(fixture, find(fixture, 'app-move-dialog input') as HTMLInputElement, 'CARD');
+    expect(items()).toEqual(['1 customers', '2 cards']); // with its parent
+    await click(fixture, 'cards', 'app-move-dialog [role="treeitem"]');
+    await click(fixture, 'Move', 'app-move-dialog .btn.primary');
 
     expect(backend.argsOf('TreeService.MoveNode')).toEqual([[NodeKind.NodeRequest, 2, 4, -1]]);
+  });
+
+  it('moves a folder anywhere but inside itself', async () => {
+    demoBackend();
+    const fixture = await renderTree();
+    await contextMenu(fixture, row(fixture, 'folder:1'));
+    await click(fixture, 'Move to…', '[role="menuitem"]');
+    const names = buttons(fixture, 'app-move-dialog [role="treeitem"] .name').map((n) =>
+      n.textContent?.trim(),
+    );
+    expect(names).toEqual(['Workspace root', 'payments', 'webhooks']);
   });
 
   it('invites to create the first folder of an empty workspace', async () => {

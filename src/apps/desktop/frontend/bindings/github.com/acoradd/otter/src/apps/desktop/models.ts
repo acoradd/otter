@@ -166,6 +166,11 @@ export interface ExportRequest {
  */
 export interface FolderChoice {
     "id": number;
+
+    /**
+     * ParentID is 0 at the root: the dialogs draw the folders as a tree.
+     */
+    "parentId": number;
     "path": string[] | null;
 }
 

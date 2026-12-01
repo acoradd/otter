@@ -7,7 +7,9 @@
     {
       "name": "Order",
       "key": "POST /orders",
-      "path": ["store"]
+      "path": [
+        "store"
+      ]
     }
   ],
   "updated": [

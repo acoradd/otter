@@ -4,7 +4,9 @@
   "name": "Shop API",
   "folders": 2,
   "requests": 7,
-  "environments": ["Dev"],
+  "environments": [
+    "Dev"
+  ],
   "secrets": 1,
   "noKeyring": true,
   "warnings": [

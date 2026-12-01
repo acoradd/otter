@@ -57,7 +57,7 @@ describe('Tabs', () => {
     await ctrl(fixture, 's');
     expect(find(fixture, 'app-folder-dialog h2').textContent).toBe('Save the request');
     expect(find(fixture, 'app-folder-dialog .btn.primary')).toHaveProperty('disabled', true); // a folder is needed
-    await click(fixture, 'customers', 'app-folder-dialog [role="option"]');
+    await click(fixture, 'customers', 'app-folder-dialog [role="treeitem"]');
     await click(fixture, 'Save', 'app-folder-dialog button');
 
     expect(backend.argsOf('TreeService.CreateRequest')).toEqual([[1, 'New request']]);

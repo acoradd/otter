@@ -297,7 +297,11 @@ func TestFolderPaths(t *testing.T) {
 	for _, p := range paths {
 		got = append(got, strings.Join(p.Path, " > "))
 	}
-	want := []string{"orders", "users", "users > admin"}
+	// The tree's order, each folder before its subfolders.
+	want := []string{"users", "users > admin", "orders"}
+	if paths[0].ParentID != 0 || paths[1].ParentID != paths[0].ID {
+		t.Errorf("parents = %+v", paths)
+	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("paths = %v, want %v", got, want)
 	}

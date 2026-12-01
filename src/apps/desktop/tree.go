@@ -44,8 +44,10 @@ type TreeNode struct {
 
 // FolderChoice is a folder offered by "Move to", with its path from the root.
 type FolderChoice struct {
-	ID   int64    `json:"id"`
-	Path []string `json:"path"`
+	ID int64 `json:"id"`
+	// ParentID is 0 at the root: the dialogs draw the folders as a tree.
+	ParentID int64    `json:"parentId"`
+	Path     []string `json:"path"`
 }
 
 // TreeService manages the folders and requests of a workspace.
@@ -81,7 +83,7 @@ func (s *TreeService) GetFolderChoices(ctx context.Context, workspaceID int64) (
 	}
 	out := make([]FolderChoice, len(paths))
 	for i, p := range paths {
-		out[i] = FolderChoice{ID: p.ID, Path: p.Path}
+		out[i] = FolderChoice{ID: p.ID, ParentID: p.ParentID, Path: p.Path}
 	}
 	return out, nil
 }

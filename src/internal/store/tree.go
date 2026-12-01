@@ -4,8 +4,6 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"sort"
-	"strings"
 
 	"github.com/acoradd/otter/src/internal/apperr"
 )
@@ -56,8 +54,10 @@ type RequestRef struct {
 
 // FolderPath is a folder with the names from the root down to it.
 type FolderPath struct {
-	ID   int64
-	Path []string
+	ID int64
+	// ParentID is 0 at the root.
+	ParentID int64
+	Path     []string
 }
 
 // Children returns the direct children of a folder, or of the workspace
@@ -140,53 +140,43 @@ func requestRow(ctx context.Context, q rowQuerier, id int64) (RequestRef, error)
 	return r, err
 }
 
-// FolderPaths lists every folder of a workspace with its path, sorted by
-// path: the choices of "Move to".
+// FolderPaths lists every folder of a workspace with its parent and path,
+// in the tree's order (each folder before its subfolders): the choices of
+// "Move to" and of the folder dialogs.
 func (d *DB) FolderPaths(ctx context.Context, workspaceID int64) ([]FolderPath, error) {
 	rows, err := d.db.QueryContext(ctx,
-		`SELECT id, COALESCE(parent_id, 0), name FROM folder WHERE workspace_id = ?`, workspaceID)
+		`SELECT id, COALESCE(parent_id, 0), name FROM folder WHERE workspace_id = ? ORDER BY seq, id`, workspaceID)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 	type row struct {
-		parent int64
-		name   string
+		id, parent int64
+		name       string
 	}
-	all := map[int64]row{}
+	children := map[int64][]row{}
+	n := 0
 	for rows.Next() {
-		var id int64
 		var r row
-		if err := rows.Scan(&id, &r.parent, &r.name); err != nil {
+		if err := rows.Scan(&r.id, &r.parent, &r.name); err != nil {
 			return nil, err
 		}
-		all[id] = r
+		children[r.parent] = append(children[r.parent], r)
+		n++
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
-	paths := make([]FolderPath, 0, len(all))
-	for id := range all {
-		var path []string
-		for cur, n := id, 0; cur != 0 && n <= len(all); n++ {
-			r := all[cur]
-			path = append([]string{r.name}, path...)
-			cur = r.parent
+	paths := make([]FolderPath, 0, n)
+	var walk func(parent int64, path []string)
+	walk = func(parent int64, path []string) {
+		for _, r := range children[parent] {
+			p := append(append([]string{}, path...), r.name)
+			paths = append(paths, FolderPath{ID: r.id, ParentID: parent, Path: p})
+			walk(r.id, p)
 		}
-		paths = append(paths, FolderPath{ID: id, Path: path})
 	}
-	sort.Slice(paths, func(i, j int) bool {
-		a, b := paths[i].Path, paths[j].Path
-		for k := 0; k < len(a) && k < len(b); k++ {
-			if x, y := strings.ToLower(a[k]), strings.ToLower(b[k]); x != y {
-				return x < y
-			}
-		}
-		if len(a) != len(b) {
-			return len(a) < len(b)
-		}
-		return paths[i].ID < paths[j].ID
-	})
+	walk(0, nil)
 	return paths, nil
 }
 

@@ -1,18 +1,31 @@
 [
   {
     "id": 1,
-    "path": ["customers"]
+    "parentId": 0,
+    "path": [
+      "customers"
+    ]
   },
   {
     "id": 4,
-    "path": ["customers", "cards"]
+    "parentId": 1,
+    "path": [
+      "customers",
+      "cards"
+    ]
   },
   {
     "id": 2,
-    "path": ["payments"]
+    "parentId": 0,
+    "path": [
+      "payments"
+    ]
   },
   {
     "id": 3,
-    "path": ["webhooks"]
+    "parentId": 0,
+    "path": [
+      "webhooks"
+    ]
   }
 ]

@@ -62,5 +62,7 @@
     }
   ],
   "scriptError": "",
-  "scriptVars": ["customerId"]
+  "scriptVars": [
+    "customerId"
+  ]
 }

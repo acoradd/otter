@@ -175,7 +175,10 @@
     "resync": "Resynchronize…",
     "synced": "Imported from an OpenAPI URL",
     "import": "Import…",
-    "collapseAll": "Collapse all"
+    "collapseAll": "Collapse all",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "move": "Move"
   },
   "tabs": {
     "close": "Close {name}",
