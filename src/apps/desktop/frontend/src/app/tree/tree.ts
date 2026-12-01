@@ -129,6 +129,13 @@ export class Tree {
     if (this.isFolder(row.node)) {
       this.store.toggle(row.node.id);
     } else {
+      void this.tabs.open('request', row.node.id, { preview: true });
+    }
+  }
+
+  /** A double click keeps the request's tab, instead of a preview. */
+  protected onRowDoubleClick(row: TreeRow): void {
+    if (!this.isFolder(row.node)) {
       void this.tabs.open('request', row.node.id);
     }
   }

@@ -4,7 +4,7 @@ import { RequestDraft } from '@bindings/apps/desktop';
 
 import { Tab, TabsStore, isDirty, tabKey } from '../core/tabs.store';
 
-/** The open editors. A dot marks unsaved changes; middle-click closes. */
+/** The open editors. A dot marks unsaved changes; middle-click closes; a preview tab is in italics, a double click keeps it. */
 @Component({
   selector: 'app-tab-bar',
   imports: [TranslocoDirective],
@@ -15,9 +15,11 @@ import { Tab, TabsStore, isDirty, tabKey } from '../core/tabs.store';
           class="tab"
           role="tab"
           [class.active]="key(tab) === tabs.activeKey()"
+          [class.preview]="tab.preview"
           [attr.aria-selected]="key(tab) === tabs.activeKey()"
           [attr.title]="[...tab.path, tab.name].join(' › ')"
           (click)="tabs.activate(key(tab))"
+          (dblclick)="tabs.pin(key(tab))"
           (auxclick)="$event.button === 1 && closeRequested.emit(key(tab))"
         >
           @if (tab.kind === 'request') {
@@ -81,6 +83,9 @@ import { Tab, TabsStore, isDirty, tabKey } from '../core/tabs.store';
       fill: none;
       stroke: currentColor;
       stroke-width: 1.2;
+    }
+    .preview .name {
+      font-style: italic;
     }
     .name {
       overflow: hidden;

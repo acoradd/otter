@@ -25,6 +25,36 @@ const ctrl = async (fixture: Fixture, key: string) => {
 };
 
 describe('Tabs', () => {
+  it('previews a request on a click, replaced by the next one; a double click or an edit keeps it', async () => {
+    demoBackend();
+    const fixture = await renderShell();
+    const store = TestBed.inject(TabsStore);
+    const row = (key: string) => find(fixture, `[data-row="${key}"]`);
+    // The fake answers the same view for every request: tabs are told by id.
+    const open = () => store.tabs().map((t) => `${t.id}${t.preview ? ' preview' : ''}`);
+    row('folder:1').click();
+    await settle(fixture);
+
+    row('request:1').click();
+    await settle(fixture);
+    expect(open()).toEqual(['1 preview']);
+    expect(find(fixture, 'app-tab-bar .tab').classList).toContain('preview');
+    row('request:2').click(); // replaces the preview
+    await settle(fixture);
+    expect(open()).toEqual(['2 preview']);
+
+    row('request:2').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    await settle(fixture);
+    expect(open()).toEqual(['2']);
+    row('request:1').click(); // a new preview, next to the kept tab
+    await settle(fixture);
+    expect(open()).toEqual(['2', '1 preview']);
+
+    // Editing keeps it too.
+    await type(fixture, find(fixture, 'app-var-input.url input') as HTMLInputElement, '/x');
+    expect(open()).toEqual(['2', '1']);
+  });
+
   it('opens a request from the tree, once', async () => {
     const backend = demoBackend();
     const fixture = await renderShell();

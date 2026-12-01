@@ -18,6 +18,11 @@ export interface Tab<D = RequestDraft | FolderDraft> {
   saved: D;
   draft: D;
   error: BackendError | null;
+  /**
+   * A preview tab (one click in the tree): the next preview replaces it.
+   * Editing it, or a double click, keeps it.
+   */
+  preview?: boolean;
   /** A folder's: how many folders and requests its variables and headers apply to. */
   scope?: { folders: number; requests: number };
 }
@@ -60,19 +65,36 @@ export class TabsStore {
     inject(DestroyRef).onDestroy(() => offs.forEach((off) => off()));
   }
 
-  /** Opens an editor, or brings it to the front. */
-  async open(kind: TabKind, id: number): Promise<void> {
+  /**
+   * Opens an editor, or brings it to the front. As a preview, it takes the
+   * place of the workspace's preview tab, if one has no changes; else it
+   * is kept (and an open preview of it is kept too).
+   */
+  async open(kind: TabKind, id: number, options: { preview?: boolean } = {}): Promise<void> {
     const key = tabKey({ kind, id });
+    const preview = !!options.preview;
     if (!this.all().some((t) => tabKey(t) === key)) {
       const tab = await this.load(kind, id);
       if (!tab) {
         return;
       }
+      tab.preview = preview;
       if (!this.all().some((t) => tabKey(t) === key)) {
-        this.all.update((tabs) => [...tabs, tab]);
+        const ws = tab.workspaceId;
+        const old = preview
+          ? this.all().find((t) => t.workspaceId === ws && t.preview && !isDirty(t))
+          : undefined;
+        this.all.update((tabs) => (old ? tabs.map((t) => (t === old ? tab : t)) : [...tabs, tab]));
       }
+    } else if (!preview) {
+      this.pin(key);
     }
     this.activate(key);
+  }
+
+  /** Keeps a preview tab: the next preview no longer replaces it. */
+  pin(key: string): void {
+    this.setTab(key, (t) => (t.preview ? { ...t, preview: false } : t));
   }
 
   activate(key: string): void {
@@ -82,7 +104,9 @@ export class TabsStore {
   /** Replaces the draft of a tab (the editors call it on every change). */
   edit<D extends RequestDraft | FolderDraft>(key: string, change: (draft: D) => D): void {
     this.all.update((tabs) =>
-      tabs.map((t) => (tabKey(t) === key ? { ...t, draft: change(t.draft as D), error: null } : t)),
+      tabs.map((t) =>
+        tabKey(t) === key ? { ...t, draft: change(t.draft as D), error: null, preview: false } : t,
+      ),
     );
   }
 
@@ -142,7 +166,7 @@ export class TabsStore {
       this.setTab(key, (t) =>
         isDirty(t)
           ? { ...t, name: fresh.name, path: fresh.path, saved: fresh.saved }
-          : { ...fresh, error: t.error },
+          : { ...fresh, error: t.error, preview: t.preview },
       );
     }
   }

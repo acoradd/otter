@@ -57,6 +57,7 @@
       [class]="dropClass(i)"
       [style.padding-left.px]="8 + row.depth * 14"
       (click)="onRowClick(row)"
+      (dblclick)="onRowDoubleClick(row)"
       (pointerdown)="onPointerDown($event, row)"
       (contextmenu)="openMenu($event, row)"
     >
