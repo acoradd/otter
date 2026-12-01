@@ -37,7 +37,9 @@
   },
   "sidebar": {
     "noEnvironment": "Aucun environnement",
-    "noWorkspace": "Aucun espace de travail"
+    "noWorkspace": "Aucun espace de travail",
+    "requests": "{count, plural, one {# requête} other {# requêtes}}",
+    "runtimeVars": "Variables runtime : {count}"
   },
   "workspace": {
     "create": "Créer un espace de travail",
@@ -147,7 +149,7 @@
     "IMPORT_TOO_LARGE": "Cette collection est trop volumineuse pour être importée (plus de 1 Go ou 100 000 fichiers)."
   },
   "tree": {
-    "title": "Requêtes",
+    "title": "Collection",
     "name": "Nom",
     "newFolder": "Nouveau dossier",
     "newRequest": "Nouvelle requête",
@@ -166,7 +168,10 @@
     "exportFolder": "Exporter ce dossier…",
     "resync": "Resynchroniser…",
     "synced": "Importé depuis une URL OpenAPI",
-    "import": "Importer…"
+    "import": "Importer…",
+    "newRequestHere": "Nouvelle requête dans le dossier sélectionné",
+    "newRequestSelect": "Sélectionnez un dossier pour y ajouter une requête",
+    "collapseAll": "Tout replier"
   },
   "tabs": {
     "close": "Fermer {name}",
@@ -320,10 +325,32 @@
     "deletedRequest": "Une requête supprimée"
   },
   "search": {
-    "placeholder": "Rechercher (Ctrl+K)",
+    "placeholder": "Rechercher des requêtes et des dossiers…",
     "label": "Rechercher des requêtes et des dossiers",
     "results": "Résultats de la recherche",
-    "none": "Rien ne correspond à « {query} »."
+    "none": "Rien ne correspond à « {query} ».",
+    "open": "Rechercher une requête…",
+    "stats": "{count, plural, one {# résultat} other {# résultats}} · {ms} ms",
+    "scope": "Chercher dans",
+    "scopes": {
+      "all": "Tout",
+      "name": "Nom",
+      "url": "URL",
+      "body": "Body",
+      "folders": "Dossiers"
+    },
+    "requests": "Requêtes",
+    "folders": "Dossiers",
+    "folderRequests": "{count, plural, one {# requête} other {# requêtes}}",
+    "hint": "Tapez des mots d’un nom, d’une URL ou d’un body.",
+    "keys": {
+      "move": "naviguer",
+      "open": "ouvrir",
+      "send": "ouvrir et envoyer",
+      "esc": "Échap",
+      "close": "fermer"
+    },
+    "where": "Workspace {name} · {count, plural, one {# requête} other {# requêtes}}"
   },
   "network": {
     "proxy": "Proxy",

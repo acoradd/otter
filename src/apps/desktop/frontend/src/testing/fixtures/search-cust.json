@@ -10,7 +10,8 @@
     ],
     "path": [
       "customers"
-    ]
+    ],
+    "requests": 3
   },
   {
     "kind": "request",
@@ -23,7 +24,8 @@
     ],
     "path": [
       "customers"
-    ]
+    ],
+    "requests": 0
   },
   {
     "kind": "request",
@@ -36,6 +38,7 @@
     ],
     "path": [
       "customers"
-    ]
+    ],
+    "requests": 0
   }
 ]

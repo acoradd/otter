@@ -191,6 +191,28 @@ export class Tree {
     void this.store.createFolder(parentId, this.transloco.translate('tree.newFolder'));
   }
 
+  /** The folder holding the selection: the selected folder, or the selected request's. 0: none. */
+  protected readonly selectedFolder = computed(() => {
+    const sel = this.store.selected();
+    if (!sel) {
+      return ROOT;
+    }
+    if (sel.kind === NodeKind.NodeFolder) {
+      return sel.id;
+    }
+    return (
+      this.store.rows().find((r) => r.node.kind === sel.kind && r.node.id === sel.id)?.parentId ??
+      ROOT
+    );
+  });
+
+  protected newRequestInSelection(): void {
+    const folder = this.selectedFolder();
+    if (folder) {
+      void this.store.createRequest(folder, this.transloco.translate('tree.newRequest'));
+    }
+  }
+
   protected newRequest(): void {
     const folder = this.menuFolder();
     this.closeMenu();

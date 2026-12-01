@@ -149,7 +149,7 @@ func TestWriteFrontendFixtures(t *testing.T) {
 		"request-preview":    must(preview.GetRequestPreview(ctx, createCustomer, draft)),
 		"response-view":      response,
 		"workspace-settings": must(workspaces.GetWorkspaceSettings(ctx, payments)),
-		"search-cust":        must(NewSearchService(db).Search(ctx, payments, "cust")),
+		"search-cust":        must(NewSearchService(db).Search(ctx, payments, "cust", "all")),
 		"history":            must(send.GetHistory(ctx, createCustomer)),
 		"folder-preview":     must(preview.GetFolderPreview(ctx, customers, must(editor.GetFolderView(ctx, customers)).Draft)),
 	}

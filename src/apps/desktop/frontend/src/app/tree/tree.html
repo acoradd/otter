@@ -4,13 +4,33 @@
     <button
       type="button"
       class="icon-btn"
+      [disabled]="!selectedFolder()"
+      [attr.aria-label]="t('tree.newRequest')"
+      [attr.title]="t(selectedFolder() ? 'tree.newRequestHere' : 'tree.newRequestSelect')"
+      (click)="newRequestInSelection()"
+    >
+      <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9" /></svg>
+    </button>
+    <button
+      type="button"
+      class="icon-btn"
       [attr.aria-label]="t('tree.newFolder')"
       [attr.title]="t('tree.newFolder')"
-      (click)="newFolder(0)"
+      (click)="newFolder(selectedFolder())"
     >
       <svg viewBox="0 0 12 12" aria-hidden="true">
         <path d="M1 3.5V10h10V4.5H5.5l-1-1.5H1zM6 5.8v3M4.5 7.3h3" />
       </svg>
+    </button>
+    <button
+      type="button"
+      class="icon-btn"
+      [disabled]="!store.expanded().size"
+      [attr.aria-label]="t('tree.collapseAll')"
+      [attr.title]="t('tree.collapseAll')"
+      (click)="store.collapseAll()"
+    >
+      <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 7.5l3-3 3 3" /></svg>
     </button>
   </div>
 

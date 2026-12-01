@@ -475,6 +475,11 @@ export interface SearchHit {
      */
     "pathIds": number[] | null;
     "path": string[] | null;
+
+    /**
+     * Requests is the number of requests under a folder, subfolders included.
+     */
+    "requests": number;
 }
 
 /**

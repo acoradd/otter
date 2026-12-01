@@ -37,7 +37,9 @@
   },
   "sidebar": {
     "noEnvironment": "No environment",
-    "noWorkspace": "No workspace yet"
+    "noWorkspace": "No workspace yet",
+    "requests": "{count, plural, one {# request} other {# requests}}",
+    "runtimeVars": "Runtime variables: {count}"
   },
   "workspace": {
     "create": "Create a workspace",
@@ -147,7 +149,7 @@
     "IMPORT_TOO_LARGE": "This collection is too large to import (over 1 GB or 100,000 files)."
   },
   "tree": {
-    "title": "Requests",
+    "title": "Collection",
     "name": "Name",
     "newFolder": "New folder",
     "newRequest": "New request",
@@ -166,7 +168,10 @@
     "exportFolder": "Export this folder…",
     "resync": "Resynchronize…",
     "synced": "Imported from an OpenAPI URL",
-    "import": "Import…"
+    "import": "Import…",
+    "newRequestHere": "New request in the selected folder",
+    "newRequestSelect": "Select a folder to add a request to it",
+    "collapseAll": "Collapse all"
   },
   "tabs": {
     "close": "Close {name}",
@@ -320,10 +325,32 @@
     "deletedRequest": "A deleted request"
   },
   "search": {
-    "placeholder": "Search (Ctrl+K)",
+    "placeholder": "Search requests and folders…",
     "label": "Search requests and folders",
     "results": "Search results",
-    "none": "Nothing matches “{query}”."
+    "none": "Nothing matches “{query}”.",
+    "open": "Search a request…",
+    "stats": "{count, plural, one {# result} other {# results}} · {ms} ms",
+    "scope": "Look in",
+    "scopes": {
+      "all": "All",
+      "name": "Name",
+      "url": "URL",
+      "body": "Body",
+      "folders": "Folders"
+    },
+    "requests": "Requests",
+    "folders": "Folders",
+    "folderRequests": "{count, plural, one {# request} other {# requests}}",
+    "hint": "Type words of a name, a URL or a body.",
+    "keys": {
+      "move": "move",
+      "open": "open",
+      "send": "open and send",
+      "esc": "Esc",
+      "close": "close"
+    },
+    "where": "Workspace {name} · {count, plural, one {# request} other {# requests}}"
   },
   "network": {
     "proxy": "Proxy",

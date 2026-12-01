@@ -11,6 +11,17 @@
       </div>
     }
     <span class="spacer"></span>
+    @if (store.view()) {
+      <button type="button" class="search-field" (click)="searchFocus.focus()">
+        <svg viewBox="0 0 12 12" aria-hidden="true">
+          <circle cx="5" cy="5" r="3.5" />
+          <path d="M7.6 7.6L11 11" />
+        </svg>
+        <span class="label">{{ t('search.open') }}</span>
+        <kbd>{{ isMac ? '⌘' : 'Ctrl' }} K</kbd>
+      </button>
+    }
+    <span class="spacer"></span>
 
     <div class="window-buttons">
       <app-settings-menu />
@@ -72,7 +83,7 @@
       />
     } @else {
       <aside class="sidebar">
-        <app-sidebar />
+        <app-sidebar (runtimeVars)="panel.set('environments')" />
       </aside>
       <main class="content">
         @if (tabs.tabs().length) {
@@ -118,6 +129,9 @@
     }
   </div>
 
+  @if (searchFocus.open() && store.view()) {
+    <app-search-palette />
+  }
   @if (transfer.importing()) {
     <app-import-dialog />
   }

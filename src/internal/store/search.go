@@ -4,6 +4,8 @@ import (
 	"context"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/acoradd/otter/src/internal/apperr"
 )
 
 // SearchLimit is the most hits a search returns.
@@ -21,17 +23,47 @@ type Hit struct {
 	// folder, or down to the folder itself.
 	PathIDs []int64
 	Path    []string
+	// Requests is the number of requests under a folder, subfolders included.
+	Requests int
 }
+
+// Scope is what a search looks in.
+type Scope string
+
+const (
+	ScopeAll     Scope = "all"     // requests by name, URL and body, and folders
+	ScopeName    Scope = "name"    // request names
+	ScopeURL     Scope = "url"     // request URLs
+	ScopeBody    Scope = "body"    // request bodies
+	ScopeFolders Scope = "folders" // folder names
+)
 
 // Search finds requests and folders of a workspace (docs/specs, section 9):
 // requests by words in their name, URL and body, accents ignored, each word
 // a prefix ("cust" finds "customers"); then by substring of their name or
 // URL (from 3 characters: "/v2/us"); folders by part of their name. Word
 // matches come first, best first.
-func (d *DB) Search(ctx context.Context, workspaceID int64, query string) ([]Hit, error) {
+//
+// A scope other than ScopeAll looks in one place only.
+func (d *DB) Search(ctx context.Context, workspaceID int64, query string, scope Scope) ([]Hit, error) {
+	// The FTS columns each scope looks in: words, then substrings.
+	words, substrings := map[Scope]string{
+		ScopeAll: "", ScopeName: "{name}", ScopeURL: "{url}", ScopeBody: "{body}", ScopeFolders: "-",
+	}[scope], map[Scope]string{
+		ScopeAll: "", ScopeName: "{name}", ScopeURL: "{url}", ScopeBody: "-", ScopeFolders: "-",
+	}[scope]
+	if words == "" && scope != ScopeAll {
+		return nil, apperr.New(apperr.InvalidInput).With("scope", string(scope))
+	}
 	query = strings.TrimSpace(query)
 	if query == "" {
 		return []Hit{}, nil
+	}
+	filter := func(cols, match string) string {
+		if cols == "" {
+			return match
+		}
+		return cols + " : (" + match + ")"
 	}
 	hits := []Hit{}
 	seen := map[int64]bool{}
@@ -44,24 +76,27 @@ func (d *DB) Search(ctx context.Context, workspaceID int64, query string) ([]Hit
 		}
 	}
 
-	if words := wordQuery(query); words != "" {
-		rows, err := d.searchRequests(ctx, `request_fts`, words, workspaceID, `bm25(request_fts, 10.0, 5.0, 1.0)`)
+	if w := wordQuery(query); w != "" && words != "-" {
+		rows, err := d.searchRequests(ctx, `request_fts`, filter(words, w), workspaceID, `bm25(request_fts, 10.0, 5.0, 1.0)`)
 		if err != nil {
 			return nil, err
 		}
 		add(rows)
 	}
-	if utf8.RuneCountInString(query) >= 3 && len(hits) < SearchLimit {
-		rows, err := d.searchRequests(ctx, `request_fts_tri`, phrase(query), workspaceID, `bm25(request_fts_tri)`)
+	if utf8.RuneCountInString(query) >= 3 && len(hits) < SearchLimit && substrings != "-" {
+		rows, err := d.searchRequests(ctx, `request_fts_tri`, filter(substrings, phrase(query)), workspaceID, `bm25(request_fts_tri)`)
 		if err != nil {
 			return nil, err
 		}
 		add(rows)
 	}
 
-	folders, err := d.searchFolders(ctx, workspaceID, query)
-	if err != nil {
-		return nil, err
+	folders := []Hit{}
+	if scope == ScopeAll || scope == ScopeFolders {
+		var err error
+		if folders, err = d.searchFolders(ctx, workspaceID, query); err != nil {
+			return nil, err
+		}
 	}
 	hits = append(folders, hits...)
 	if len(hits) > SearchLimit {
@@ -140,7 +175,27 @@ func (d *DB) addPaths(ctx context.Context, workspaceID int64, hits []Hit) error 
 	if err := rows.Err(); err != nil {
 		return err
 	}
+	// Requests under each folder hit, subfolders included.
+	var counts map[int64]int
+	for _, h := range hits {
+		if h.Kind == KindFolder && counts == nil {
+			if counts, err = d.requestsPerFolder(ctx, workspaceID); err != nil {
+				return err
+			}
+		}
+	}
 	for i := range hits {
+		if hits[i].Kind == KindFolder {
+			for id, n := range counts {
+				for cur, steps := id, 0; cur != 0 && steps <= len(all); steps++ {
+					if cur == hits[i].ID {
+						hits[i].Requests += n
+						break
+					}
+					cur = all[cur].parent
+				}
+			}
+		}
 		var ids []int64
 		var names []string
 		for cur, n := hits[i].PathIDs[0], 0; cur != 0 && n <= len(all); n++ {
@@ -174,4 +229,25 @@ func phrase(s string) string {
 
 func likeEscape(s string) string {
 	return strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(s)
+}
+
+// requestsPerFolder counts the requests directly in each folder of a workspace.
+func (d *DB) requestsPerFolder(ctx context.Context, workspaceID int64) (map[int64]int, error) {
+	rows, err := d.db.QueryContext(ctx,
+		`SELECT r.folder_id, COUNT(*) FROM request r JOIN folder f ON f.id = r.folder_id
+		 WHERE f.workspace_id = ? GROUP BY r.folder_id`, workspaceID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[int64]int{}
+	for rows.Next() {
+		var id int64
+		var n int
+		if err := rows.Scan(&id, &n); err != nil {
+			return nil, err
+		}
+		out[id] = n
+	}
+	return out, rows.Err()
 }

@@ -1,11 +1,15 @@
 import { Injectable, signal } from '@angular/core';
 
-/** Asks the search box for the focus (Ctrl+K, Ctrl+P). */
+/** Opens the search palette (Ctrl+K, Ctrl+P, the top bar's search field). */
 @Injectable({ providedIn: 'root' })
 export class SearchFocus {
-  readonly requests = signal(0);
+  readonly open = signal(false);
 
   focus(): void {
-    this.requests.update((n) => n + 1);
+    this.open.set(true);
+  }
+
+  close(): void {
+    this.open.set(false);
   }
 }

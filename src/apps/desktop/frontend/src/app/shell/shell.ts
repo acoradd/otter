@@ -20,6 +20,7 @@ import { Environments } from '../environments/environments';
 import { SettingsMenu } from '../settings-menu/settings-menu';
 import { NameForm } from '../shared/name-form';
 import { Sidebar } from '../sidebar/sidebar';
+import { SearchPalette } from '../search/search-palette';
 import { EnvironmentPicker } from '../topbar/environment-picker';
 import { WorkspacePicker } from '../topbar/workspace-picker';
 import { FolderTab, RequestTab, Tab, TabsStore, isDirty, tabKey } from '../core/tabs.store';
@@ -41,6 +42,7 @@ import { Transfer } from '../transfer/transfer';
   imports: [
     TranslocoDirective,
     Sidebar,
+    SearchPalette,
     WorkspacePicker,
     EnvironmentPicker,
     Environments,
@@ -73,7 +75,7 @@ export class Shell {
   protected readonly panel = signal<'home' | 'environments' | 'workspace'>('home');
   protected readonly creating = signal(false);
   private readonly requestEditor = viewChild(RequestEditor);
-  private readonly searchFocus = inject(SearchFocus);
+  protected readonly searchFocus = inject(SearchFocus);
   /** The tab with unsaved changes the user asked to close. */
   protected readonly closing = signal<Tab | null>(null);
   protected readonly asRequest = (t: Tab) => t as RequestTab;

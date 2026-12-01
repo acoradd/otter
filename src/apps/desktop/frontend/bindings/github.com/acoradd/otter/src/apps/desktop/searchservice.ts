@@ -17,7 +17,8 @@ import * as $models from "./models.js";
 /**
  * Search finds requests and folders of a workspace: words of names, URLs
  * and bodies (accents ignored), substrings of names and URLs, folder names.
+ * scope is "all", or "name", "url", "body", "folders" to look there only.
  */
-export function Search(workspaceID: number, query: string): $CancellablePromise<$models.SearchHit[] | null> {
-    return $Call.ByID(4153828849, workspaceID, query);
+export function Search(workspaceID: number, query: string, scope: string): $CancellablePromise<$models.SearchHit[] | null> {
+    return $Call.ByID(4153828849, workspaceID, query, scope);
 }

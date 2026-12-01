@@ -1,0 +1,119 @@
+<ng-container *transloco="let t">
+  <div class="backdrop" (click)="close()"></div>
+  <div class="palette" role="dialog" [attr.aria-label]="t('search.label')">
+    <div class="field">
+      <svg class="icon" viewBox="0 0 12 12" aria-hidden="true">
+        <circle cx="5" cy="5" r="3.5" />
+        <path d="M7.6 7.6L11 11" />
+      </svg>
+      <input
+        #field
+        type="search"
+        role="combobox"
+        aria-expanded="true"
+        aria-controls="search-results"
+        [attr.aria-activedescendant]="ordered().length ? 'hit-' + current() : null"
+        [placeholder]="t('search.placeholder')"
+        [attr.aria-label]="t('search.label')"
+        [value]="query()"
+        (input)="query.set($any($event.target).value)"
+        (keydown)="onKeydown($event)"
+      />
+      @if (searched()) {
+        <span class="stats">{{ t('search.stats', { count: ordered().length, ms: took() }) }}</span>
+      }
+    </div>
+
+    <div class="scopes" role="group" [attr.aria-label]="t('search.scope')">
+      @for (s of scopes; track s) {
+        <button
+          type="button"
+          class="chip"
+          [class.active]="scope() === s"
+          [attr.aria-pressed]="scope() === s"
+          (click)="setScope(s)"
+        >
+          {{ t('search.scopes.' + s) }}
+        </button>
+      }
+    </div>
+
+    <div id="search-results" class="results" role="listbox" [attr.aria-label]="t('search.results')">
+      @if (requests().length) {
+        <div class="group" role="presentation">{{ t('search.requests') }}</div>
+        @for (h of requests(); track h.id; let i = $index) {
+          <div
+            [id]="'hit-' + i"
+            role="option"
+            class="hit"
+            [attr.aria-selected]="i === current()"
+            [class.current]="i === current()"
+            (mousemove)="current.set(i)"
+            (click)="open(h, false)"
+          >
+            <span [class]="'method method-' + h.method.toLowerCase()">{{ h.method }}</span>
+            <span class="main">
+              <!-- prettier-ignore -->
+              <span class="name">@for (p of parts(h.name, searched()); track $index) {@if (p.match) {<mark>{{ p.text }}</mark>} @else {{{ p.text }}}}</span>
+              <!-- prettier-ignore -->
+              <span class="url">@for (p of parts(h.url, searched()); track $index) {@if (p.match) {<mark>{{ p.text }}</mark>} @else {{{ p.text }}}}</span>
+            </span>
+            <!-- prettier-ignore -->
+            <span class="path">@for (p of parts(pathOf(h), searched()); track $index) {@if (p.match) {<mark>{{ p.text }}</mark>} @else {{{ p.text }}}}</span>
+          </div>
+        }
+      }
+      @if (folders().length) {
+        <div class="group" role="presentation">{{ t('search.folders') }}</div>
+        @for (h of folders(); track h.id; let j = $index) {
+          @let i = requests().length + j;
+          <div
+            [id]="'hit-' + i"
+            role="option"
+            class="hit folder-hit"
+            [attr.aria-selected]="i === current()"
+            [class.current]="i === current()"
+            (mousemove)="current.set(i)"
+            (click)="open(h, false)"
+          >
+            <svg class="folder" viewBox="0 0 12 12" aria-hidden="true">
+              <path d="M1 3.5V10h10V4.5H5.5l-1-1.5H1z" />
+            </svg>
+            <!-- prettier-ignore -->
+            <span class="name">@for (p of parts(h.name, searched()); track $index) {@if (p.match) {<mark>{{ p.text }}</mark>} @else {{{ p.text }}}}</span>
+            <span class="path">
+              @if (h.path!.length > 1) {
+                {{ h.path!.slice(0, -1).join(' › ') }} ·
+              }
+              {{ t('search.folderRequests', { count: h.requests }) }}
+            </span>
+          </div>
+        }
+      }
+      @if (searched() && !ordered().length) {
+        <p class="none">{{ t('search.none', { query: searched() }) }}</p>
+      } @else if (!searched()) {
+        <p class="none">{{ t('search.hint') }}</p>
+      }
+    </div>
+
+    <footer class="keys">
+      <span><kbd>↑</kbd><kbd>↓</kbd> {{ t('search.keys.move') }}</span>
+      <span><kbd>↵</kbd> {{ t('search.keys.open') }}</span>
+      <span
+        ><kbd>{{ mod }} ↵</kbd> {{ t('search.keys.send') }}</span
+      >
+      <span
+        ><kbd>{{ t('search.keys.esc') }}</kbd> {{ t('search.keys.close') }}</span
+      >
+      <span class="where">
+        {{
+          t('search.where', {
+            name: workspaces.view()?.name ?? '',
+            count: workspaces.view()?.requests ?? 0,
+          })
+        }}
+      </span>
+    </footer>
+  </div>
+</ng-container>

@@ -137,6 +137,11 @@ export class TreeStore {
     }
   }
 
+  /** Collapses every folder. */
+  collapseAll(): void {
+    this.expanded.set(new Set());
+  }
+
   /** Expands or collapses a folder; expanding loads its children once. */
   toggle(folderId: number): void {
     this.setExpanded(folderId, !this.expanded().has(folderId));

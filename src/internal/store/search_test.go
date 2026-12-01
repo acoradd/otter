@@ -5,6 +5,8 @@ import (
 	"reflect"
 	"testing"
 	"time"
+
+	"github.com/acoradd/otter/src/internal/apperr"
 )
 
 // searchFixture: API > customers (Créer un client, List customers) > cards
@@ -68,7 +70,7 @@ func TestSearch(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.query, func(t *testing.T) {
-			hits, err := f.db.Search(ctx, f.ws, tt.query)
+			hits, err := f.db.Search(ctx, f.ws, tt.query, ScopeAll)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -78,7 +80,7 @@ func TestSearch(t *testing.T) {
 		})
 	}
 
-	hits, _ := f.db.Search(ctx, f.ws, "delete card")
+	hits, _ := f.db.Search(ctx, f.ws, "delete card", ScopeAll)
 	want := Hit{
 		Kind: KindRequest, ID: ids["Delete card"], Name: "Delete card", Method: "DELETE",
 		URL:     "https://api.test/v2/customers/{{id}}/cards/{{cardId}}",
@@ -87,10 +89,44 @@ func TestSearch(t *testing.T) {
 	if len(hits) != 1 || !reflect.DeepEqual(hits[0], want) {
 		t.Errorf("hit = %+v\nwant %+v", hits, want)
 	}
-	folderHits, _ := f.db.Search(ctx, f.ws, "cards")
+	folderHits, _ := f.db.Search(ctx, f.ws, "cards", ScopeAll)
 	if folderHits[0].Kind != KindFolder || !reflect.DeepEqual(folderHits[0].PathIDs, []int64{ids["customers"], ids["cards"]}) {
 		t.Errorf("folder hit = %+v", folderHits[0])
 	}
+	// A folder counts the requests under it, subfolders included.
+	if hits, _ := f.db.Search(ctx, f.ws, "customers", ScopeFolders); len(hits) != 1 || hits[0].Requests != 3 {
+		t.Errorf("customers = %+v", hits)
+	}
+}
+
+func TestSearchScopes(t *testing.T) {
+	f, _ := searchFixture(t)
+	tests := []struct {
+		query string
+		scope Scope
+		want  []string
+	}{
+		{"cust", ScopeName, []string{"r:List customers"}},
+		{"cust", ScopeURL, []string{"r:List customers", "r:Delete card", "r:Créer un client"}},
+		{"cust", ScopeFolders, []string{"f:customers"}},
+		{"cust", ScopeBody, nil},
+		{"ada", ScopeBody, []string{"r:Créer un client"}},
+		{"ada", ScopeName, nil},
+		{"/v1/ref", ScopeURL, []string{"r:Refund"}},
+		{"/v1/ref", ScopeName, nil},
+		{"und", ScopeName, []string{"r:Refund"}}, // substring of a name
+	}
+	for _, tt := range tests {
+		hits, err := f.db.Search(ctx, f.ws, tt.query, tt.scope)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := names(hits); !reflect.DeepEqual(got, tt.want) {
+			t.Errorf("Search(%q, %s) = %v, want %v", tt.query, tt.scope, got, tt.want)
+		}
+	}
+	_, err := f.db.Search(ctx, f.ws, "x", "everything")
+	wantCode(t, err, apperr.InvalidInput)
 }
 
 func TestSearchFolderNamesWithWildcards(t *testing.T) {
@@ -98,7 +134,7 @@ func TestSearchFolderNamesWithWildcards(t *testing.T) {
 	must(t)(f.db.CreateFolder(ctx, f.ws, 0, "100% done"))
 	must(t)(f.db.CreateFolder(ctx, f.ws, 0, "under_score"))
 	for q, want := range map[string]int{"%": 1, "_": 1, "0% d": 1, "x_y": 0} {
-		hits, err := f.db.Search(ctx, f.ws, q)
+		hits, err := f.db.Search(ctx, f.ws, q, ScopeAll)
 		if err != nil || len(hits) != want {
 			t.Errorf("Search(%q) = %v, %v: want %d", q, names(hits), err, want)
 		}
@@ -111,7 +147,7 @@ func TestSearchLimit(t *testing.T) {
 	for i := 0; i < SearchLimit+20; i++ {
 		must(t)(f.db.CreateRequest(ctx, folder, fmt.Sprintf("order %d", i)))
 	}
-	if hits, _ := f.db.Search(ctx, f.ws, "order"); len(hits) != SearchLimit {
+	if hits, _ := f.db.Search(ctx, f.ws, "order", ScopeAll); len(hits) != SearchLimit {
 		t.Errorf("%d hits, want %d", len(hits), SearchLimit)
 	}
 }
@@ -131,7 +167,7 @@ func TestSearchStaysFast(t *testing.T) {
 	const rounds = 5
 	for i := 0; i < rounds; i++ {
 		for _, q := range queries {
-			if _, err := db.Search(ctx, ws, q); err != nil {
+			if _, err := db.Search(ctx, ws, q, ScopeAll); err != nil {
 				t.Fatal(err)
 			}
 		}

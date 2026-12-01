@@ -243,4 +243,30 @@ describe('Tree', () => {
   it('keeps the fixtures in step with the tree the fake Go serves', () => {
     expect([...fixtures.tree().keys()]).toEqual([0, 1, 4]);
   });
+
+  it('adds a request to the selected folder, a folder, and collapses all from the toolbar', async () => {
+    const backend = demoBackend()
+      .on('TreeService.CreateRequest', 99)
+      .on('TreeService.CreateFolder', 98);
+    const fixture = await renderTree();
+    const tool = (label: string) =>
+      find(fixture, `.toolbar button[aria-label="${label}"]`) as HTMLButtonElement;
+    expect(tool('New request').disabled).toBe(true); // nothing selected
+    expect(tool('Collapse all').disabled).toBe(true);
+
+    await expand(fixture, 'folder:1');
+    expect(tool('New request').disabled).toBe(false);
+    tool('New folder').click(); // in customers, the selection
+    await settle(fixture);
+    await expand(fixture, 'folder:1'); // selects it again
+    tool('New request').click();
+    await settle(fixture);
+    await expand(fixture, 'folder:1');
+    expect(backend.argsOf('TreeService.CreateRequest')).toEqual([[1, 'New request']]);
+    expect(backend.argsOf('TreeService.CreateFolder')).toEqual([[1, 1, 'New folder']]);
+
+    tool('Collapse all').click();
+    await settle(fixture);
+    expect(rowNames(fixture)).toEqual(['customers', 'payments', 'webhooks']);
+  });
 });

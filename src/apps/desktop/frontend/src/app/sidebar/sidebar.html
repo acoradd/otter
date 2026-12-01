@@ -1,9 +1,12 @@
 <ng-container *transloco="let t">
-  @if (store.view()) {
-    <app-search-box #search />
-    @if (!search.active()) {
-      <app-tree />
-    }
+  @if (store.view(); as v) {
+    <app-tree />
+    <footer class="status">
+      <span>{{ t('sidebar.requests', { count: v.requests }) }}</span>
+      <button type="button" class="link" (click)="runtimeVars.emit()">
+        {{ t('sidebar.runtimeVars', { count: v.runtimeVars }) }}
+      </button>
+    </footer>
   } @else if (store.loaded() && !store.workspaces().length) {
     <p class="empty">{{ t('sidebar.noWorkspace') }}</p>
   }

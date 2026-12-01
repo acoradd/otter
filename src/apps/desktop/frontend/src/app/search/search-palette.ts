@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  afterNextRender,
   computed,
   effect,
   inject,
@@ -11,9 +12,11 @@ import {
   viewChild,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { NodeKind, SearchHit, SearchService } from '@bindings/apps/desktop';
+import { System } from '@wailsio/runtime';
+import { NodeKind, RequestDraft, SearchHit, SearchService } from '@bindings/apps/desktop';
 
 import { SearchFocus } from '../core/search-focus';
+import { SendStore } from '../core/send.store';
 import { TabsStore } from '../core/tabs.store';
 import { TreeStore } from '../core/tree.store';
 import { WorkspaceStore } from '../core/workspace.store';
@@ -59,50 +62,59 @@ export function highlight(text: string, query: string): Part[] {
   return parts;
 }
 
+/** Where a search looks (SearchService.Search). */
+export type SearchScope = 'all' | 'name' | 'url' | 'body' | 'folders';
+
 /**
- * The search box of the sidebar: requests by words of their name, URL and
- * body, or by part of their name or URL; folders by name. While it holds a
- * query, its results take the place of the tree.
+ * The search palette (Ctrl+K): requests by words of their name, URL and
+ * body, or by part of their name or URL; folders by name; or one of these
+ * only. Enter opens a hit (the tree opens down to it), Ctrl+Enter opens a
+ * request and sends it.
  */
 @Component({
-  selector: 'app-search-box',
+  selector: 'app-search-palette',
   imports: [TranslocoDirective],
-  templateUrl: './search-box.html',
-  styleUrl: './search-box.scss',
+  templateUrl: './search-palette.html',
+  styleUrl: './search-palette.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SearchBox {
-  private readonly workspaces = inject(WorkspaceStore);
+export class SearchPalette {
+  protected readonly workspaces = inject(WorkspaceStore);
   private readonly tree = inject(TreeStore);
   private readonly tabs = inject(TabsStore);
+  private readonly sends = inject(SendStore);
+  private readonly focus = inject(SearchFocus);
   private readonly field = viewChild.required<ElementRef<HTMLInputElement>>('field');
 
+  protected readonly scopes: SearchScope[] = ['all', 'name', 'url', 'body', 'folders'];
+  protected readonly mod = System.IsMac() ? '⌘' : 'Ctrl';
   readonly query = signal('');
-  /** The box holds a query: the sidebar shows the results, not the tree. */
-  readonly active = computed(() => this.query().trim() !== '');
+  protected readonly scope = signal<SearchScope>('all');
   protected readonly hits = signal<SearchHit[]>([]);
   protected readonly searched = signal('');
+  /** How long the last search took, in ms. */
+  protected readonly took = signal(0);
   protected readonly current = signal(0);
-  protected readonly isFolder = (h: SearchHit) => h.kind === NodeKind.NodeFolder;
+  protected readonly requests = computed(() =>
+    this.hits().filter((h) => h.kind === NodeKind.NodeRequest),
+  );
+  protected readonly folders = computed(() =>
+    this.hits().filter((h) => h.kind === NodeKind.NodeFolder),
+  );
+  /** Requests first, then folders: the order of the list and of the arrows. */
+  protected readonly ordered = computed(() => [...this.requests(), ...this.folders()]);
   protected readonly parts = highlight;
+  protected readonly pathOf = (h: SearchHit) => (h.path ?? []).join(' › ');
 
   private timer: ReturnType<typeof setTimeout> | undefined;
   private sequence = 0;
 
   constructor() {
-    const focus = inject(SearchFocus);
-    effect(() => {
-      if (focus.requests() > 0) {
-        untracked(() => {
-          const el = this.field().nativeElement;
-          el.focus();
-          el.select();
-        });
-      }
-    });
+    afterNextRender(() => this.field().nativeElement.focus());
     effect(() => {
       const ws = this.workspaces.currentId();
       const q = this.query().trim();
+      const scope = this.scope();
       untracked(() => {
         clearTimeout(this.timer);
         if (!q) {
@@ -110,19 +122,21 @@ export class SearchBox {
           this.searched.set('');
           return;
         }
-        this.timer = setTimeout(() => void this.search(ws, q), SEARCH_DEBOUNCE);
+        this.timer = setTimeout(() => void this.search(ws, q, scope), SEARCH_DEBOUNCE);
       });
     });
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
   }
 
-  private async search(ws: number, q: string): Promise<void> {
+  private async search(ws: number, q: string, scope: SearchScope): Promise<void> {
     const seq = ++this.sequence;
+    const start = performance.now();
     try {
-      const hits = (await SearchService.Search(ws, q)) ?? [];
+      const hits = (await SearchService.Search(ws, q, scope)) ?? [];
       if (seq === this.sequence) {
         this.hits.set(hits);
         this.searched.set(q);
+        this.took.set(Math.max(1, Math.round(performance.now() - start)));
         this.current.set(0);
       }
     } catch {
@@ -130,8 +144,13 @@ export class SearchBox {
     }
   }
 
+  protected setScope(scope: SearchScope): void {
+    this.scope.set(scope);
+    this.field().nativeElement.focus();
+  }
+
   protected onKeydown(event: KeyboardEvent): void {
-    const n = this.hits().length;
+    const n = this.ordered().length;
     switch (event.key) {
       case 'ArrowDown':
         event.preventDefault();
@@ -142,31 +161,36 @@ export class SearchBox {
         this.current.set(n ? (this.current() - 1 + n) % n : 0);
         break;
       case 'Enter': {
-        const hit = this.hits()[this.current()];
+        const hit = this.ordered()[this.current()];
         if (hit) {
           event.preventDefault();
-          void this.open(hit);
+          event.stopPropagation(); // not the shell's Ctrl+Enter
+          void this.open(hit, event.ctrlKey || event.metaKey);
         }
         break;
       }
       case 'Escape':
-        this.clear();
-        this.field().nativeElement.blur();
+        event.stopPropagation();
+        this.close();
         break;
     }
   }
 
-  /** Opens a hit: a request in its tab, the tree opened down to it. */
-  protected async open(hit: SearchHit): Promise<void> {
+  /** Opens a hit: a request in its tab (and sends it), the tree opened down to it. */
+  protected async open(hit: SearchHit, send: boolean): Promise<void> {
     const node = { kind: hit.kind, id: hit.id };
-    this.clear();
+    this.close();
     if (hit.kind === NodeKind.NodeRequest) {
-      void this.tabs.open('request', hit.id);
+      await this.tabs.open('request', hit.id);
+      const tab = this.tabs.active();
+      if (send && tab?.kind === 'request' && tab.id === hit.id) {
+        void this.sends.send(tab.id, tab.draft as RequestDraft);
+      }
     }
     await this.tree.reveal(hit.pathIds ?? [], node);
   }
 
-  clear(): void {
-    this.query.set('');
+  close(): void {
+    this.focus.close();
   }
 }
