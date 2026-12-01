@@ -83,6 +83,10 @@ type FolderView struct {
 	// Path is the names of the folders from the root down to this one.
 	Path  []string    `json:"path"`
 	Draft FolderDraft `json:"draft"`
+	// Folders and Requests are how many there are under it, at any depth:
+	// what its variables and headers apply to.
+	Folders  int `json:"folders"`
+	Requests int `json:"requests"`
 }
 
 // Dialogs are the native dialogs the app opens.
@@ -175,9 +179,14 @@ func (s *EditorService) GetFolderView(ctx context.Context, id int64) (FolderView
 	if err != nil {
 		return FolderView{}, err
 	}
+	folders, requests, err := s.db.FolderCounts(ctx, id)
+	if err != nil {
+		return FolderView{}, err
+	}
 	return FolderView{
 		ID: id, WorkspaceID: f.WorkspaceID, Name: f.Name, Path: path,
-		Draft: FolderDraft{Vars: varRows(e.Vars), Headers: headerRows(e.Headers)},
+		Draft:   FolderDraft{Vars: varRows(e.Vars), Headers: headerRows(e.Headers)},
+		Folders: folders, Requests: requests,
 	}, nil
 }
 

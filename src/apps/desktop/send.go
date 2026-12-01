@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"os"
 	"path"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -75,6 +76,8 @@ type ResponseView struct {
 	Console []script.Log `json:"console"`
 	// ScriptError is SCRIPT_ERROR or SCRIPT_TIMEOUT when the script did not finish.
 	ScriptError string `json:"scriptError"`
+	// ScriptVars are the runtime variables the script set, in order.
+	ScriptVars []string `json:"scriptVars"`
 }
 
 // HistoryItem is a send in the history list.
@@ -240,6 +243,10 @@ func (s *SendService) runScript(ctx context.Context, source string, res *httpx.R
 	for _, v := range result.Vars {
 		if err := s.db.SetRuntimeVar(ctx, workspaceID, envID, v.Key, v.Value, requestID, sentAt); err != nil {
 			view.Console = append(view.Console, script.Log{Level: "error", Message: "bru.setVar " + v.Key + ": " + string(apperr.CodeOf(err))})
+			continue
+		}
+		if !slices.Contains(view.ScriptVars, v.Key) {
+			view.ScriptVars = append(view.ScriptVars, v.Key)
 		}
 	}
 	if len(result.Vars) > 0 {

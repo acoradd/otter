@@ -326,3 +326,21 @@ func TestFolderPathOf(t *testing.T) {
 	_, err = f.db.FolderPathOf(ctx, 999)
 	wantCode(t, err, apperr.NotFound)
 }
+
+func TestFolderCounts(t *testing.T) {
+	f := newTree(t)
+	api := must(t)(f.db.CreateFolder(ctx, f.ws, 0, "api"))
+	users := must(t)(f.db.CreateFolder(ctx, f.ws, api, "users"))
+	admin := must(t)(f.db.CreateFolder(ctx, f.ws, users, "admin"))
+	must(t)(f.db.CreateRequest(ctx, api, "a"))
+	must(t)(f.db.CreateRequest(ctx, users, "b"))
+	must(t)(f.db.CreateRequest(ctx, admin, "c"))
+	for id, want := range map[int64][2]int{api: {2, 3}, users: {1, 2}, admin: {0, 1}} {
+		folders, requests, err := f.db.FolderCounts(ctx, id)
+		if err != nil || folders != want[0] || requests != want[1] {
+			t.Errorf("FolderCounts(%d) = %d, %d, %v; want %v", id, folders, requests, err, want)
+		}
+	}
+	_, _, err := f.db.FolderCounts(ctx, 999)
+	wantCode(t, err, apperr.NotFound)
+}

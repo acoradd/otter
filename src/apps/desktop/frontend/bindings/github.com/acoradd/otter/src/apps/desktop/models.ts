@@ -184,6 +184,13 @@ export interface FolderView {
      */
     "path": string[] | null;
     "draft": FolderDraft;
+
+    /**
+     * Folders and Requests are how many there are under it, at any depth:
+     * what its variables and headers apply to.
+     */
+    "folders": number;
+    "requests": number;
 }
 
 /**
@@ -405,6 +412,11 @@ export interface ResponseView {
      * ScriptError is SCRIPT_ERROR or SCRIPT_TIMEOUT when the script did not finish.
      */
     "scriptError": string;
+
+    /**
+     * ScriptVars are the runtime variables the script set, in order.
+     */
+    "scriptVars": string[] | null;
 }
 
 /**

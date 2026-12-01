@@ -8,6 +8,8 @@ import {
   VarRow,
   ImportService,
 } from '@bindings/apps/desktop';
+import { SourceKind } from '@bindings/internal/resolve';
+import { System } from '@wailsio/runtime';
 
 import { CodeEditor, CodeLanguage } from '../code-editor/code-editor';
 import { SendStore } from '../core/send.store';
@@ -17,6 +19,7 @@ import { BackendError, backendError } from '../core/backend-error';
 import { errorKey } from '../core/error-key';
 import { PreviewStore, varMap } from '../core/preview.store';
 import { RequestTab, TabsStore, isDirty, tabKey } from '../core/tabs.store';
+import { WorkspaceStore } from '../core/workspace.store';
 import { VarInput } from '../shared/var-input';
 import { BodyFields } from './body-fields';
 import { MergedHeaders } from './merged-headers';
@@ -61,6 +64,7 @@ export class RequestEditor {
 
   protected readonly section = signal<Section>('headers');
   private readonly sends = inject(SendStore);
+  private readonly workspaces = inject(WorkspaceStore);
   protected readonly sending = computed(() => this.sends.state(this.tab().id).sending);
   /** Height of the request part, in % of the editor; the response gets the rest. */
   protected readonly split = signal(55);
@@ -92,9 +96,19 @@ export class RequestEditor {
       missing.filter((v) =>
         (v.usedIn ?? []).some((u) => prefixes.some((x) => u === x || u.startsWith(x + ':'))),
       ).length;
+    const local = (s?: { kind: string } | null) => s?.kind === SourceKind.SourceRequest;
+    const headers = (p?.headers ?? []).filter((h) => !h.ignored);
+    const vars = (p?.vars ?? []).filter((v) => v.source);
     return {
-      headers: (p?.headers ?? []).filter((h) => !h.ignored).length,
-      vars: (p?.vars ?? []).filter((v) => v.source).length,
+      // Defined here + inherited (folders, environment, automatic).
+      headers: {
+        local: headers.filter((h) => local(h.source)).length,
+        inherited: headers.filter((h) => !local(h.source)).length,
+      },
+      vars: {
+        local: vars.filter((v) => local(v.source)).length,
+        inherited: vars.filter((v) => !local(v.source)).length,
+      },
       missing: missing.length,
       missingHeaders: usedIn(['header']),
       missingBody: usedIn(['body', 'field', 'file']),
@@ -106,6 +120,19 @@ export class RequestEditor {
   );
   protected readonly language = computed(() => LANGUAGES[this.draft().bodyType] ?? 'plaintext');
   protected readonly urlPlaceholder = 'https://api.example.com/v1/users';
+  protected readonly mod = System.IsMac() ? '⌘' : 'Ctrl';
+  /** Where the request sits: the workspace, then its folders. */
+  protected readonly crumbs = computed(() => [
+    this.workspaces.view()?.name ?? '',
+    ...this.tab().path,
+  ]);
+  /** "3 + 5": defined here, plus inherited; only one number when one side is empty. */
+  protected countText(c: { local: number; inherited: number }): string {
+    if (!c.local || !c.inherited) {
+      return String(c.local + c.inherited);
+    }
+    return `${c.local} + ${c.inherited}`;
+  }
 
   protected edit(change: Partial<RequestDraft>): void {
     this.tabs.edit<RequestDraft>(tabKey(this.tab()), (d) => ({ ...d, ...change }));

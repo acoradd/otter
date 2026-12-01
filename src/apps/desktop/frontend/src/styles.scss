@@ -183,6 +183,11 @@ pre {
   }
 }
 
+.btn.small {
+  padding: 2px var(--space-2);
+  font-size: var(--text-sm);
+}
+
 .btn.danger {
   border-color: var(--color-danger);
   color: var(--color-danger);

@@ -31,7 +31,8 @@ describe('Sending', () => {
   it('sends the draft as it is, and shows the response', async () => {
     const backend = demoBackend().on('SendService.SendRequest', fixtures.responseView());
     const fixture = await openRequest();
-    expect(panel(fixture).textContent).toContain('Send the request to see its response');
+    expect(panel(fixture).textContent).toContain('No response yet');
+    expect(panel(fixture).textContent).toContain('Ctrl ↵ to send');
 
     await click(fixture, 'Send', 'app-request-editor .send');
 
@@ -42,6 +43,7 @@ describe('Sending', () => {
     expect(summary).toContain('201 Created');
     expect(summary).toContain('42 ms');
     expect(summary).toContain('75 B');
+    expect(summary).toContain('✓ Script: customerId updated');
     // JSON is shown indented; Raw shows it as it came.
     const body = () =>
       (find(fixture, 'app-response-panel app-code-editor textarea') as HTMLTextAreaElement).value;
@@ -230,5 +232,22 @@ describe('Sending', () => {
     backend.emit('history.changed', 2);
     await settle(fixture);
     expect(backend.argsOf('SendService.GetHistory').length).toBe(before + 1);
+  });
+});
+
+describe('Copy as cURL', () => {
+  it('copies the request as the editor holds it, variables and secrets resolved', async () => {
+    const backend = demoBackend().on('CodeService.GenerateCode', {
+      language: 'curl',
+      code: "curl 'https://dev.payments.test/v1/customers'",
+      warnings: [],
+    });
+    const fixture = await openRequest();
+
+    await click(fixture, 'Copy as cURL', 'app-response-panel button');
+
+    const [[id, , language, options]] = backend.argsOf('CodeService.GenerateCode');
+    expect([id, language, options]).toEqual([2, 'curl', { replaceVars: true, showSecrets: true }]);
+    expect(find(fixture, 'app-response-panel .copy').textContent?.trim()).toBe('Copied');
   });
 });

@@ -245,11 +245,10 @@ describe('Resolution in the folder editor', () => {
     )!;
     expect(own.querySelector('td.col-name')!.getAttribute('title')).toBe('Defined here');
     expect(text(fixture)).toContain('baseUrl'); // from the environment
-    expect(
-      buttons(fixture, 'app-folder-editor [role="tab"]').map(
-        (b) => b.textContent?.trim().split(/\s+/)[0],
-      ),
-    ).toEqual(['Variables', 'Headers']);
+    expect(all(fixture, 'app-folder-editor .card h2').map((h) => h.textContent?.trim())).toEqual([
+      'Variables',
+      'Headers',
+    ]);
   });
 });
 

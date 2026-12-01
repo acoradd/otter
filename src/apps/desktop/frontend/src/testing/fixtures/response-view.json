@@ -61,5 +61,8 @@
       "message": "customerId = cus_42"
     }
   ],
-  "scriptError": ""
+  "scriptError": "",
+  "scriptVars": [
+    "customerId"
+  ]
 }

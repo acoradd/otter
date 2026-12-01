@@ -9,6 +9,8 @@ import {
   untracked,
 } from '@angular/core';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { Clipboard, System } from '@wailsio/runtime';
+import { CodeService, RequestDraft } from '@bindings/apps/desktop';
 
 import { CodeEditor, CodeLanguage } from '../code-editor/code-editor';
 import { errorKey } from '../core/error-key';
@@ -16,6 +18,7 @@ import { formatBytes, formatDateTime, formatDuration, prettyJson } from '../core
 import { bodyFormat } from '../core/body-format';
 import { prettyMarkup } from '../core/markup';
 import { SendStore } from '../core/send.store';
+import { TabsStore } from '../core/tabs.store';
 
 type Section = 'body' | 'headers' | 'sent' | 'redirects' | 'console' | 'history';
 
@@ -30,7 +33,11 @@ type Section = 'body' | 'headers' | 'sent' | 'redirects' | 'console' | 'history'
 export class ResponsePanel {
   readonly requestId = input.required<number>();
   protected readonly sends = inject(SendStore);
+  private readonly tabs = inject(TabsStore);
   private readonly transloco = inject(TranslocoService);
+  protected readonly mod = System.IsMac() ? '⌘' : 'Ctrl';
+  /** "Copy as cURL" just copied: says so for a moment. */
+  protected readonly copied = signal(false);
 
   protected readonly section = signal<Section>('body');
   protected readonly pretty = signal(true);
@@ -73,6 +80,26 @@ export class ResponsePanel {
         void this.sends.loadHistory(id);
       });
     });
+  }
+
+  /** Copies the request, as the editor holds it, as a cURL command: variables and secrets resolved. */
+  protected async copyCurl(): Promise<void> {
+    const id = this.requestId();
+    const tab = this.tabs.tabs().find((t) => t.kind === 'request' && t.id === id);
+    if (!tab) {
+      return;
+    }
+    try {
+      const view = await CodeService.GenerateCode(id, tab.draft as RequestDraft, 'curl', {
+        replaceVars: true,
+        showSecrets: true,
+      });
+      await Clipboard.SetText(view.code);
+      this.copied.set(true);
+      setTimeout(() => this.copied.set(false), 1500);
+    } catch {
+      // Nothing copied: the button stays as it was.
+    }
   }
 
   /** s2 for 2xx, s4 for 4xx… */

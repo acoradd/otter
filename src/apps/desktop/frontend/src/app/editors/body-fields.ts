@@ -110,7 +110,7 @@ import { VarInput } from '../shared/var-input';
           }
         </tbody>
       </table>
-      <button type="button" class="btn" (click)="add()">{{ t('editor.addField') }}</button>
+      <button type="button" class="btn add" (click)="add()">+ {{ t('editor.addField') }}</button>
     </ng-container>
   `,
   styles: `

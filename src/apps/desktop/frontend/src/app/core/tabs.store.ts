@@ -18,6 +18,8 @@ export interface Tab<D = RequestDraft | FolderDraft> {
   saved: D;
   draft: D;
   error: BackendError | null;
+  /** A folder's: how many folders and requests its variables and headers apply to. */
+  scope?: { folders: number; requests: number };
 }
 
 export type RequestTab = Tab<RequestDraft>;
@@ -162,6 +164,7 @@ export class TabsStore {
         saved: view.draft,
         draft: view.draft,
         error: null,
+        ...('folders' in view ? { scope: { folders: view.folders, requests: view.requests } } : {}),
       };
     } catch (err) {
       const e = backendError(err);

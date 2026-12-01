@@ -564,3 +564,19 @@ func (d *DB) FolderPathOf(ctx context.Context, id int64) ([]string, error) {
 	}
 	return path, nil
 }
+
+// FolderCounts returns the number of folders and requests under a folder,
+// at any depth, itself left out.
+func (d *DB) FolderCounts(ctx context.Context, id int64) (folders, requests int, err error) {
+	err = d.db.QueryRowContext(ctx,
+		`WITH RECURSIVE sub(id) AS (
+		   SELECT id FROM folder WHERE id = ?
+		   UNION ALL SELECT f.id FROM folder f JOIN sub ON f.parent_id = sub.id
+		 )
+		 SELECT (SELECT COUNT(*) - 1 FROM sub), (SELECT COUNT(*) FROM request WHERE folder_id IN (SELECT id FROM sub))`, id).
+		Scan(&folders, &requests)
+	if folders < 0 {
+		return 0, 0, apperr.New(apperr.NotFound)
+	}
+	return folders, requests, err
+}

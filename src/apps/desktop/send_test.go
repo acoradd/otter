@@ -298,6 +298,9 @@ func TestPostRequestScript(t *testing.T) {
 	`
 	f.rec.events = nil
 	view := must(f.s.SendRequest(ctx, f.req, f.draft))
+	if !reflect.DeepEqual(view.ScriptVars, []string{"firstId"}) {
+		t.Errorf("script vars = %v", view.ScriptVars)
+	}
 	if view.ScriptError != "" || len(view.Console) != 2 || view.Console[1].Message != "200 true s3cr3t" {
 		t.Fatalf("console = %+v, error %q", view.Console, view.ScriptError)
 	}

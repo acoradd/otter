@@ -5,7 +5,7 @@
         <th class="col-check">
           <span class="sr-only">{{ t('editor.enabled') }}</span>
         </th>
-        <th class="col-name">{{ t('editor.varName') }}</th>
+        <th class="col-name">{{ t('environments.key') }}</th>
         <th>{{ t('editor.value') }}</th>
         <th class="col-actions">
           <span class="sr-only">{{ t('common.actions') }}</span>
@@ -143,5 +143,14 @@
       }
     </tbody>
   </table>
-  <button type="button" class="btn" (click)="add({}, 'key')">{{ t('editor.addVar') }}</button>
+  <div class="table-foot">
+    <button type="button" class="btn add" (click)="add({}, 'key')">
+      + {{ t('editor.addVar') }}
+    </button>
+    <span class="legend">{{
+      t(level() === 'folder' ? 'editor.varsLegendFolder' : 'editor.varsLegend', {
+        env: envName() || t('sidebar.noEnvironment'),
+      })
+    }}</span>
+  </div>
 </ng-container>

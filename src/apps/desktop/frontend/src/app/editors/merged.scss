@@ -2,7 +2,23 @@
 
 :host {
   @include stack(var(--space-2));
-  align-items: flex-start;
+  align-items: stretch;
+}
+
+.grid-table {
+  max-width: none;
+}
+
+.table-foot {
+  @include row(var(--space-3));
+
+  .legend {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    text-align: right;
+  }
 }
 
 .col-name {

@@ -33,6 +33,11 @@ export class MergedVars {
   private readonly workspaces = inject(WorkspaceStore);
   private readonly focus = new FocusFollow();
   protected readonly vars = computed<VarMap>(() => varMap(this.preview()));
+  /** The active environment's name, for the legend. */
+  protected readonly envName = computed(() => {
+    const v = this.workspaces.view();
+    return v?.environments?.find((e) => e.id === v.activeEnvironmentId)?.name ?? '';
+  });
   protected readonly merged = computed(() =>
     mergeVars(this.rows(), this.preview()?.inheritedVars ?? [], this.preview()?.vars ?? []),
   );

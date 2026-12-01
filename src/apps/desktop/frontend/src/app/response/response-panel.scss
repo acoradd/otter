@@ -242,3 +242,42 @@
     font-size: var(--text-xs);
   }
 }
+
+.script {
+  font-size: var(--text-sm);
+  white-space: nowrap;
+
+  &.ok {
+    color: var(--color-success);
+  }
+
+  &.bad {
+    color: var(--color-danger);
+  }
+
+  code {
+    color: var(--color-text);
+  }
+}
+
+.copy {
+  flex: none;
+}
+
+.no-response {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 80px;
+  color: var(--color-text-muted);
+
+  p {
+    margin: 0;
+  }
+
+  .hint {
+    font-size: var(--text-sm);
+  }
+}

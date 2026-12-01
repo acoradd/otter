@@ -51,14 +51,18 @@ describe('RequestEditor', () => {
     const backend = demoBackend();
     const fixture = await openRequest();
     const save = () =>
-      buttons(fixture, 'app-request-editor button').find(
+      buttons(fixture, 'app-request-editor .head-row button').find(
         (b) => b.textContent?.trim() === 'Save',
-      ) as HTMLButtonElement;
-    expect(save().disabled).toBe(true);
+      );
+    expect(save()).toBeUndefined(); // shown only with changes
 
     await type(fixture, input(fixture, 'app-var-input.url input'), '{{baseUrl}}/v2/customers');
     await choose(fixture, find(fixture, 'app-request-editor select') as HTMLSelectElement, 'PUT');
-    expect(text(fixture)).toContain('Unsaved changes');
+    expect(find(fixture, '.head-row .unsaved').textContent).toContain('Unsaved · Ctrl S');
+    expect(save()).toBeDefined();
+    expect(find(fixture, '.crumbs').textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Payments API›customers',
+    );
     expect(find(fixture, 'app-tab-bar .close').classList).toContain('dirty');
 
     document.dispatchEvent(

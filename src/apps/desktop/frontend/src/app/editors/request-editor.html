@@ -1,32 +1,50 @@
 <ng-container *transloco="let t">
   <div class="request-part">
-    <div class="crumbs" [attr.title]="tab().path.join(' › ')">
-      @for (p of tab().path; track $index) {
-        <span>{{ p }}</span><span class="sep">›</span>
+    <div class="head-row">
+      <div class="crumbs" [attr.title]="crumbs().join(' › ')">
+        @for (p of crumbs(); track $index; let last = $last) {
+          <span>{{ p }}</span>
+          @if (!last) {
+            <span class="sep">›</span>
+          }
+        }
+      </div>
+      @if (dirty()) {
+        <span class="unsaved">{{ t('editor.unsavedHint', { key: mod + ' S' }) }}</span>
+        <button type="button" class="btn small" (click)="revert()">
+          {{ t('common.revert') }}
+        </button>
+        <button type="button" class="btn small primary" (click)="save()">
+          {{ t('common.save') }}
+        </button>
       }
-      <strong>{{ tab().name }}</strong>
     </div>
+    @if (tab().error; as err) {
+      <div class="alert" role="alert">{{ t(errorKey(err.code), err.params ?? {}) }}</div>
+    }
 
     <div class="urlbar">
-      <select
-        class="input method-select"
-        [class]="'input method-select method-' + draft().method.toLowerCase()"
-        [attr.aria-label]="t('editor.method')"
-        (change)="edit({ method: $any($event.target).value })"
-      >
-        @for (m of methods(); track m) {
-          <option [value]="m" [selected]="m === draft().method">{{ m }}</option>
-        }
-      </select>
-      <app-var-input
-        class="url"
-        [value]="draft().url"
-        [vars]="vars()"
-        [placeholder]="urlPlaceholder"
-        [label]="t('editor.url')"
-        (valueChange)="edit({ url: $event })"
-        (pasted)="onPaste($event)"
-      />
+      <div class="url-box">
+        <select
+          class="input method-select"
+          [class]="'input method-select method-' + draft().method.toLowerCase()"
+          [attr.aria-label]="t('editor.method')"
+          (change)="edit({ method: $any($event.target).value })"
+        >
+          @for (m of methods(); track m) {
+            <option [value]="m" [selected]="m === draft().method">{{ m }}</option>
+          }
+        </select>
+        <app-var-input
+          class="url"
+          [value]="draft().url"
+          [vars]="vars()"
+          [placeholder]="urlPlaceholder"
+          [label]="t('editor.url')"
+          (valueChange)="edit({ url: $event })"
+          (pasted)="onPaste($event)"
+        />
+      </div>
       <button
         type="button"
         class="btn code-btn"
@@ -49,6 +67,7 @@
           (click)="send()"
         >
           {{ t('response.send') }}
+          <kbd>{{ mod }} ↵</kbd>
         </button>
       }
     </div>
@@ -102,8 +121,10 @@
             [attr.title]="t('editor.undefinedCount', { count: counts().missingHeaders })"
             >{{ counts().missingHeaders }}</span
           >
-        } @else if (counts().headers) {
-          <span class="count">{{ counts().headers }}</span>
+        } @else if (counts().headers.local || counts().headers.inherited) {
+          <span class="count" [attr.title]="t('editor.countHint')">{{
+            countText(counts().headers)
+          }}</span>
         }
       </button>
       <button
@@ -120,8 +141,10 @@
             [attr.title]="t('editor.undefinedCount', { count: counts().missing })"
             >{{ counts().missing }}</span
           >
-        } @else if (counts().vars) {
-          <span class="count">{{ counts().vars }}</span>
+        } @else if (counts().vars.local || counts().vars.inherited) {
+          <span class="count" [attr.title]="t('editor.countHint')">{{
+            countText(counts().vars)
+          }}</span>
         }
       </button>
       <button
@@ -299,28 +322,6 @@
         }
       }
     </section>
-
-    <footer class="footer">
-      @if (tab().error; as err) {
-        <div class="alert" role="alert">{{ t(errorKey(err.code), err.params ?? {}) }}</div>
-      }
-      <span class="spacer"></span>
-      @if (dirty()) {
-        <span class="unsaved">{{ t('common.unsaved') }}</span>
-      }
-      <button type="button" class="btn" [disabled]="!dirty()" (click)="revert()">
-        {{ t('common.revert') }}
-      </button>
-      <button
-        type="button"
-        class="btn primary"
-        [disabled]="!dirty()"
-        [attr.title]="t('editor.saveShortcut')"
-        (click)="save()"
-      >
-        {{ t('common.save') }}
-      </button>
-    </footer>
   </div>
 
   <div

@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { FolderDraft, HeaderRow, VarRow } from '@bindings/apps/desktop';
 
 import { errorKey } from '../core/error-key';
 import { PreviewStore } from '../core/preview.store';
 import { FolderTab, TabsStore, isDirty, tabKey } from '../core/tabs.store';
+import { WorkspaceStore } from '../core/workspace.store';
 import { MergedHeaders } from './merged-headers';
 import { MergedVars } from './merged-vars';
 
@@ -14,83 +15,99 @@ import { MergedVars } from './merged-vars';
   imports: [TranslocoDirective, MergedHeaders, MergedVars],
   template: `
     <ng-container *transloco="let t">
-      <div class="crumbs" [attr.title]="tab().path.join(' › ')">
-        @for (p of parents(); track $index) {
-          <span>{{ p }}</span><span class="sep">›</span>
+      <div class="page">
+        <div class="page-head">
+          <div class="page-title">
+            <p class="crumbs">{{ crumbs().join(' › ') }}</p>
+            <h1>
+              <svg class="folder-icon" viewBox="0 0 12 12" aria-hidden="true">
+                <path d="M1 3.5V10h10V4.5H5.5l-1-1.5H1z" />
+              </svg>
+              <span class="title-name">{{ tab().name }}</span>
+            </h1>
+            @if (tab().scope; as s) {
+              <p class="applies">
+                {{ t('editor.appliesTo', { requests: s.requests, folders: s.folders }) }}
+              </p>
+            }
+          </div>
+          @if (dirty()) {
+            <span class="unsaved">{{ t('common.unsaved') }}</span>
+          }
+          <button type="button" class="btn" [disabled]="!dirty()" (click)="tabs.revert(key())">
+            {{ t('common.cancel') }}
+          </button>
+          <button
+            type="button"
+            class="btn primary"
+            [disabled]="!dirty()"
+            [attr.title]="t('editor.saveShortcut')"
+            (click)="save()"
+          >
+            {{ t('common.save') }}
+          </button>
+        </div>
+        @if (tab().error; as err) {
+          <div class="alert" role="alert">{{ t(errorKey(err.code), err.params ?? {}) }}</div>
         }
-        <strong>{{ tab().name }}</strong>
-      </div>
-      <p class="hint">{{ t('editor.folderHint') }}</p>
 
-      <nav class="subtabs" role="tablist">
-        <button
-          type="button"
-          role="tab"
-          [class.active]="section() === 'vars'"
-          [attr.aria-selected]="section() === 'vars'"
-          (click)="section.set('vars')"
-        >
-          {{ t('editor.variables') }}
-          @if (counts().vars) {
-            <span class="count">{{ counts().vars }}</span>
-          }
-        </button>
-        <button
-          type="button"
-          role="tab"
-          [class.active]="section() === 'headers'"
-          [attr.aria-selected]="section() === 'headers'"
-          (click)="section.set('headers')"
-        >
-          {{ t('editor.headers') }}
-          @if (counts().headers) {
-            <span class="count">{{ counts().headers }}</span>
-          }
-        </button>
-      </nav>
-
-      <section class="section" role="tabpanel">
-        @if (section() === 'vars') {
+        <section class="card">
+          <div class="card-head">
+            <h2>{{ t('editor.variables') }}</h2>
+          </div>
           <app-merged-vars
             level="folder"
             [rows]="tab().draft.vars ?? []"
             [preview]="preview()"
             (rowsChange)="setVars($event)"
           />
-        } @else {
+        </section>
+        <section class="card">
+          <div class="card-head">
+            <h2>{{ t('editor.headers') }}</h2>
+          </div>
           <app-merged-headers
             level="folder"
             [rows]="tab().draft.headers ?? []"
             [preview]="preview()"
             (rowsChange)="setHeaders($event)"
           />
-        }
-      </section>
-
-      <footer class="footer">
-        @if (tab().error; as err) {
-          <div class="alert" role="alert">{{ t(errorKey(err.code), err.params ?? {}) }}</div>
-        }
-        <span class="spacer"></span>
-        @if (dirty()) {
-          <span class="unsaved">{{ t('common.unsaved') }}</span>
-        }
-        <button type="button" class="btn" [disabled]="!dirty()" (click)="tabs.revert(key())">
-          {{ t('common.revert') }}
-        </button>
-        <button
-          type="button"
-          class="btn primary"
-          [disabled]="!dirty()"
-          [attr.title]="t('editor.saveShortcut')"
-          (click)="save()"
-        >
-          {{ t('common.save') }}
-        </button>
-      </footer>
+        </section>
+      </div>
     </ng-container>
   `,
-  styleUrl: './editor.scss',
+  styles: `
+    :host {
+      display: block;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+    }
+    .folder-icon {
+      width: 20px;
+      height: 20px;
+      flex: none;
+      fill: none;
+      stroke: var(--color-warning);
+      stroke-width: 1;
+    }
+    .title-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .applies {
+      margin: 0;
+      color: var(--color-text-muted);
+    }
+    .unsaved {
+      align-self: center;
+      font-size: var(--text-sm);
+      color: var(--color-warning);
+    }
+    .page-head > .btn {
+      align-self: center;
+    }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FolderEditor {
@@ -99,19 +116,15 @@ export class FolderEditor {
   private readonly previews = inject(PreviewStore);
   private readonly transloco = inject(TranslocoService);
 
-  protected readonly section = signal<'vars' | 'headers'>('vars');
   protected readonly key = computed(() => tabKey(this.tab()));
   protected readonly dirty = computed(() => isDirty(this.tab()));
-  protected readonly parents = computed(() => this.tab().path.slice(0, -1));
+  private readonly workspaces = inject(WorkspaceStore);
+  /** Where the folder sits: the workspace, then its parents. */
+  protected readonly crumbs = computed(() => [
+    this.workspaces.view()?.name ?? '',
+    ...this.tab().path.slice(0, -1),
+  ]);
   protected readonly preview = computed(() => this.previews.of(this.tab()));
-  /** Headers and variables that apply at this level, inherited ones included. */
-  protected readonly counts = computed(() => {
-    const p = this.preview();
-    return {
-      headers: (p?.headers ?? []).filter((h) => !h.ignored).length,
-      vars: (p?.vars ?? []).filter((v) => v.source).length,
-    };
-  });
 
   protected setVars(vars: VarRow[]): void {
     this.tabs.edit<FolderDraft>(this.key(), (d) => ({ ...d, vars }));

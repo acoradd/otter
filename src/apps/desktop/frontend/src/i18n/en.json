@@ -227,7 +227,6 @@
     "maxRedirects": "Maximum redirects",
     "timeout": "Timeout (ms)",
     "saveShortcut": "Save (Ctrl+S)",
-    "folderHint": "Every request in this folder and its subfolders inherits these variables and headers.",
     "backToInherited": "Back to the inherited value",
     "computedOnSend": "Computed when sending",
     "runtime": "runtime",
@@ -237,7 +236,14 @@
     "undefinedCount": "{count, plural, one {# undefined variable} other {# undefined variables}}",
     "curlPasted": "Request replaced by the pasted curl command (not saved yet).",
     "curlIgnored": "Ignored, no equivalent in Otter: {options}",
-    "undo": "Undo"
+    "undo": "Undo",
+    "headersLegend": "In grey: inherited (hover for the source). Changing the value redefines it here, unchecking ignores it.",
+    "headersLegendFolder": "In grey: inherited (hover for the source). Unchecking ignores it for this whole folder, changing the value redefines it.",
+    "varsLegend": "Values resolved for the environment {env}. In grey: inherited, hover for the source.",
+    "varsLegendFolder": "In grey: inherited, hover for the source. Changing a value redefines it in this folder.",
+    "unsavedHint": "Unsaved · {key}",
+    "countHint": "Defined here + inherited",
+    "appliesTo": "Applies to {requests, plural, one {# request} other {# requests}} and {folders, plural, one {# subfolder} other {# subfolders}}."
   },
   "source": {
     "here": "Defined here",
@@ -275,7 +281,6 @@
     "cancel": "Cancel",
     "sending": "Sending…",
     "failed": "Failed",
-    "empty": "Send the request to see its response (Ctrl+Enter).",
     "duration": "Time",
     "size": "Size of the body",
     "compressed": "{size} transferred ({encoding})",
@@ -304,7 +309,14 @@
       "plaintext": "Text"
     },
     "console": "Console",
-    "varSet": "variable"
+    "varSet": "variable",
+    "none": "No response yet",
+    "sendHint": "{key} to send",
+    "script": "Script:",
+    "scriptSet": "{count, plural, one {updated} other {updated}}",
+    "scriptFailed": "Script failed: see the console",
+    "copyCurl": "Copy as cURL",
+    "curlCopied": "Copied"
   },
   "codegen": {
     "title": "Generate code",

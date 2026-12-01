@@ -53,12 +53,11 @@ describe('Tabs', () => {
     await click(fixture, 'Folder variables and headers', '[role="menuitem"]');
 
     expect(backend.argsOf('EditorService.GetFolderView')).toEqual([[1]]);
-    expect(text(fixture)).toContain('Every request in this folder');
+    expect(text(fixture)).toContain('Applies to 3 requests and 1 subfolder.');
     expect((find(fixture, 'app-merged-vars tr.local input.mono') as HTMLInputElement).value).toBe(
       'resource',
     );
 
-    await click(fixture, 'Headers', 'app-folder-editor [role="tab"]');
     await type(
       fixture,
       find(fixture, 'app-merged-headers tr.local app-var-input input') as HTMLInputElement,

@@ -227,7 +227,6 @@
     "maxRedirects": "Redirections maximum",
     "timeout": "Timeout (ms)",
     "saveShortcut": "Enregistrer (Ctrl+S)",
-    "folderHint": "Toutes les requêtes de ce dossier et de ses sous-dossiers héritent de ces variables et headers.",
     "backToInherited": "Revenir à la valeur héritée",
     "computedOnSend": "Calculé à l’envoi",
     "runtime": "runtime",
@@ -237,7 +236,14 @@
     "undefinedCount": "{count, plural, one {# variable non définie} other {# variables non définies}}",
     "curlPasted": "Requête remplacée par la commande curl collée (pas encore enregistrée).",
     "curlIgnored": "Ignorées, sans équivalent dans Otter : {options}",
-    "undo": "Annuler"
+    "undo": "Annuler",
+    "headersLegend": "En gris : hérité (survol pour la source), modifier la valeur le redéfinit ici, décocher l’ignore",
+    "headersLegendFolder": "En gris : hérité, survol pour voir la source. Décocher l’ignore pour tout ce dossier, modifier la valeur le redéfinit.",
+    "varsLegend": "Valeurs résolues pour l’environnement {env}. En gris : hérité, survol pour la source.",
+    "varsLegendFolder": "En gris : hérité, survol pour voir la source. Modifier une valeur la redéfinit dans ce dossier.",
+    "unsavedHint": "Non enregistrée · {key}",
+    "countHint": "Définis ici + hérités",
+    "appliesTo": "S’applique à {requests, plural, one {# requête} other {# requêtes}} et {folders, plural, one {# sous-dossier} other {# sous-dossiers}}."
   },
   "source": {
     "here": "Défini ici",
@@ -275,7 +281,6 @@
     "cancel": "Annuler",
     "sending": "Envoi…",
     "failed": "Échec",
-    "empty": "Envoyez la requête pour voir sa réponse (Ctrl+Entrée).",
     "duration": "Durée",
     "size": "Taille du body",
     "compressed": "{size} transférés ({encoding})",
@@ -304,7 +309,14 @@
       "plaintext": "Texte"
     },
     "console": "Console",
-    "varSet": "variable"
+    "varSet": "variable",
+    "none": "Pas encore de réponse",
+    "sendHint": "{key} pour envoyer",
+    "script": "Script :",
+    "scriptSet": "{count, plural, one {mis à jour} other {mis à jour}}",
+    "scriptFailed": "Échec du script : voir la console",
+    "copyCurl": "Copier en cURL",
+    "curlCopied": "Copié"
   },
   "codegen": {
     "title": "Générer le code",

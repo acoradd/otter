@@ -20,14 +20,23 @@
             }}</small>
           }
         </span>
+        @if (r.scriptError) {
+          <span class="script bad">✗ {{ t('response.scriptFailed') }}</span>
+        } @else if (r.scriptVars?.length) {
+          <span class="script ok">
+            ✓ {{ t('response.script') }}
+            @for (v of r.scriptVars; track v) {
+              <code>{{ v }}</code>
+            }
+            {{ t('response.scriptSet', { count: r.scriptVars!.length }) }}
+          </span>
+        }
       }
       @if (state().fromHistory) {
         <span class="pill muted">{{
           t('response.fromHistory', { when: dateTime(r.sentAt) })
         }}</span>
       }
-    } @else if (!state().error) {
-      <span class="hint">{{ t('response.empty') }}</span>
     }
     <span class="spacer"></span>
     <nav class="tabs" role="tablist">
@@ -96,6 +105,9 @@
         }
       </button>
     </nav>
+    <button type="button" class="btn small copy" (click)="copyCurl()">
+      {{ t(copied() ? 'response.curlCopied' : 'response.copyCurl') }}
+    </button>
   </header>
 
   @if (state().error; as err) {
@@ -105,6 +117,12 @@
   <section class="content" role="tabpanel">
     @switch (section()) {
       @case ('body') {
+        @if (!response() && !state().sending && !state().error) {
+          <div class="no-response">
+            <p>{{ t('response.none') }}</p>
+            <p class="hint">{{ t('response.sendHint', { key: mod + ' ↵' }) }}</p>
+          </div>
+        }
         @if (response(); as r) {
           @switch (r.bodyKind) {
             @case ('text') {

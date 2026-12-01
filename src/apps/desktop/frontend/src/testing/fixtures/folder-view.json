@@ -21,5 +21,7 @@
         "enabled": true
       }
     ]
-  }
+  },
+  "folders": 1,
+  "requests": 3
 }
