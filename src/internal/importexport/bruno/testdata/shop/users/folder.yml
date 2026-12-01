@@ -1,0 +1,13 @@
+info:
+  name: Users
+  type: folder
+  seq: 2
+
+request:
+  auth: inherit
+  variables:
+    - name: baseUrl
+      value: "{{SHOP_URL}}/{{version}}"
+  scripts:
+    - type: before-request
+      code: bru.setVar("t", Date.now())

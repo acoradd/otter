@@ -1,0 +1,53 @@
+info:
+  name: Get user
+  type: http
+  seq: 2
+
+http:
+  method: get
+  url: "{{baseUrl}}/users/:id"
+  params:
+    - name: id
+      value: "42"
+      type: path
+    - name: expand
+      value: roles
+      type: query
+    - name: debug
+      value: "1"
+      type: query
+      disabled: true
+  headers:
+    - name: Accept
+      value: application/json
+    - name: X-Trace
+      value: "1"
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        bru.setVar("userId", res.getBody().id);
+    - type: tests
+      code: test("ok", () => {});
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: false
+  timeout: 0
+  followRedirects: false
+  maxRedirects: 3
+
+examples:
+  - name: ok
+    request:
+      method: GET
+      url: "{{baseUrl}}/users/1"
+    response:
+      status: 200
+docs: Returns a user.

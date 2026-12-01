@@ -93,6 +93,8 @@ type Dialogs interface {
 	SaveFile(dir, name string) (string, error)
 	// OpenFiles asks for one or more files; empty when cancelled.
 	OpenFiles(dir string) ([]string, error)
+	// ChooseDirectory asks for a folder; "" when cancelled.
+	ChooseDirectory(dir string) (string, error)
 }
 
 // EditorService loads and saves requests and folders for their editors.

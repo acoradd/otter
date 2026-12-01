@@ -119,7 +119,7 @@
     "INVALID_PROXY": "« {url} » n’est pas un proxy utilisable (http://, https:// ou socks5://hôte:port).",
     "CLIENT_KEY_REQUIRED": "Un certificat client a besoin de sa clé, et une clé de son certificat.",
     "IMPORT_UNKNOWN_FORMAT": "Otter ne reconnaît pas ce format. Il lit les collections Otter, OpenAPI 3 et Swagger 2, les collections v2 et environnements Postman, et les commandes cURL.",
-    "IMPORT_INVALID_FILE": "{reason, select, json {Le fichier n’est pas un JSON valide.} yaml {Le fichier n’est pas un YAML ou JSON valide.} openapi {Le document n’est pas un document OpenAPI 3 ou Swagger 2.} postmanV1 {Les collections Postman v1 ne sont pas prises en charge : exportez-la à nouveau depuis Postman en v2.1.} other {Le fichier ne peut pas être lu.}}",
+    "IMPORT_INVALID_FILE": "{reason, select, json {Le fichier n’est pas un JSON valide.} yaml {Le fichier n’est pas un YAML ou JSON valide.} openapi {Le document n’est pas un document OpenAPI 3 ou Swagger 2.} postmanV1 {Les collections Postman v1 ne sont pas prises en charge : exportez-la à nouveau depuis Postman en v2.1.} brunoBru {Cette collection Bruno utilise des fichiers .bru : convertissez-la au format YAML avec Bruno 4.1 ou plus récent, puis importez-la à nouveau.} zip {Le fichier zip ne peut pas être lu.} other {Le fichier ne peut pas être lu.}}",
     "IMPORT_TOO_NEW": "Ce fichier a été écrit par un Otter plus récent : mettez Otter à jour pour l’importer.",
     "IMPORT_EXPIRED": "Cette analyse n’est plus disponible : analysez à nouveau.",
     "IMPORT_SEVERAL_COLLECTIONS": "Choisissez une collection à la fois, avec ses environnements.",
@@ -127,7 +127,8 @@
     "FILE_UNREADABLE": "« {path} » ne peut pas être lu.",
     "FETCH_STATUS": "Le serveur a répondu {status}.",
     "FETCH_TOO_LARGE": "Le document est trop volumineux (plus de 50 Mo).",
-    "EXPORT_FORMAT": "Otter ne peut pas exporter dans ce format."
+    "EXPORT_FORMAT": "Otter ne peut pas exporter dans ce format.",
+    "IMPORT_TOO_LARGE": "Cette collection est trop volumineuse pour être importée (plus de 1 Go ou 100 000 fichiers)."
   },
   "tree": {
     "title": "Requêtes",
@@ -336,7 +337,7 @@
       "text": "Coller"
     },
     "chooseFiles": "Choisir des fichiers…",
-    "noFiles": "Collections Otter, OpenAPI 3 et Swagger 2, collections et environnements Postman, commandes cURL. Vous pouvez aussi déposer des fichiers sur la fenêtre.",
+    "noFiles": "Collections Otter, OpenAPI 3 et Swagger 2, collections et environnements Postman, collections Bruno (leur opencollection.yml ou un .zip), commandes cURL. Vous pouvez aussi déposer des fichiers ou un dossier Bruno sur la fenêtre.",
     "urlLabel": "URL du document",
     "urlHint": "Récupéré avec les réglages réseau du workspace ouvert.",
     "textLabel": "Contenu",
@@ -347,7 +348,8 @@
       "otter": "Collection Otter",
       "openapi": "Document OpenAPI",
       "postman": "Postman",
-      "curl": "Commandes cURL"
+      "curl": "Commandes cURL",
+      "bruno": "Collection Bruno"
     },
     "summary": "{folders, plural, =0 {Aucun dossier} one {# dossier} other {# dossiers}}, {requests, plural, =0 {aucune requête} one {# requête} other {# requêtes}}",
     "environments": "Environnements : {names}",
@@ -369,12 +371,14 @@
     "exportFormats": {
       "otter": "Otter",
       "openapi": "OpenAPI 3.1",
-      "postman": "Postman v2.1"
+      "postman": "Postman v2.1",
+      "bruno": "Bruno"
     },
     "exportHints": {
       "otter": "Tout, environnements compris, relu par Otter sans perte.",
       "openapi": "Les dossiers deviennent des tags et les requêtes des opérations. Scripts, headers ignorés et variables sont perdus.",
-      "postman": "Les headers des dossiers vont sur chaque requête. Environnements, scripts et variables sous la racine sont perdus."
+      "postman": "Les headers des dossiers vont sur chaque requête. Environnements, scripts et variables sous la racine sont perdus.",
+      "bruno": "Un dossier de collection YAML (Bruno 3 et suivants), écrit dans le dossier de votre choix. Les variables de requête autres que les paramètres de chemin sont perdues."
     },
     "fileFormat": "Fichier",
     "examples": "Bodies des requêtes en exemples",
@@ -399,10 +403,10 @@
     "warnings": {
       "AUTH_NOT_SUPPORTED": "L’authentification « {type} » n’est pas prise en charge : définissez son header à la main.",
       "BASIC_AUTH_VARIABLES": "Authentification Basic faite de variables : définissez une variable basicAuth égale au Base64 de utilisateur:mot de passe.",
-      "SCRIPT_NOT_CONVERTED": "{kind, select, test {Les scripts de test Postman ne sont pas convertis.} prerequest {Les scripts pre-request ne sont pas convertis.} other {Les scripts post-request ne sont pas convertis.}}",
+      "SCRIPT_NOT_CONVERTED": "{kind, select, test {Les scripts de test ne sont pas convertis.} prerequest {Les scripts pre-request ne sont pas convertis.} folder {Les scripts de dossier et de collection ne sont pas convertis.} hooks {Les scripts de hooks ne sont pas convertis.} other {Les scripts post-request ne sont pas convertis.}}",
       "GRAPHQL_AS_JSON": "Les bodies GraphQL deviennent des bodies JSON (query et variables).",
       "IGNORED_HEADER_LOST": "Les headers ignorés n’ont pas d’équivalent : laissés de côté.",
-      "VARIABLES_LOST": "{level, select, folder {Les variables de dossier n’ont} other {Les variables de requête n’ont}} pas d’équivalent dans Postman.",
+      "VARIABLES_LOST": "{level, select, folder {Les variables de dossier n’ont} other {Les variables de requête n’ont}} pas d’équivalent dans ce format.",
       "ENVIRONMENTS_LOST": "Les environnements ne sont pas écrits : une collection Postman n’en contient pas.",
       "FILE_PATH_MISSING": "Un fichier de body n’a pas de chemin : choisissez-le à nouveau.",
       "OAUTH_MANUAL": "« {scheme} » utilise OAuth2 ou OpenID Connect : définissez la variable accessToken à la main.",
@@ -412,7 +416,13 @@
       "RELATIVE_SERVER": "Le serveur « {url} » est relatif : donnez à baseUrl une URL complète.",
       "MERGED_OPERATIONS": "Les requêtes de même méthode et même chemin sont fusionnées en une opération.",
       "VARIABLE_INHERITANCE_LOST": "Les variables de dossier et de requête ne sont pas écrites : OpenAPI n’en a pas.",
-      "REQUEST_WITHOUT_URL": "Les requêtes sans URL sont laissées de côté."
+      "REQUEST_WITHOUT_URL": "Les requêtes sans URL sont laissées de côté.",
+      "ASSERTIONS_NOT_CONVERTED": "Les assertions ne sont pas converties.",
+      "DISABLED_QUERY_SKIPPED": "Les paramètres de query désactivés sont laissés hors des URLs.",
+      "EXAMPLES_SKIPPED": "Les exemples enregistrés ne sont pas importés.",
+      "DOCS_SKIPPED": "La documentation n’est pas importée.",
+      "REQUEST_NOT_SUPPORTED": "Les requêtes « {type} » ne sont pas prises en charge : laissées de côté.",
+      "FILE_SKIPPED": "« {path} » ne peut pas être lu : laissé de côté."
     }
   }
 }

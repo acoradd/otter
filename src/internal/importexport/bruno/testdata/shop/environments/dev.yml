@@ -1,0 +1,9 @@
+name: Dev
+variables:
+  - name: SHOP_URL
+    value: http://localhost:8080
+  - name: old
+    value: x
+    disabled: true
+  - secret: true
+    name: token

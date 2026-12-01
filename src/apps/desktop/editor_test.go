@@ -12,6 +12,7 @@ import (
 type fakeDialogs struct {
 	answer string
 	save   string
+	folder string
 	dirs   []string
 	names  []string
 }
@@ -20,6 +21,11 @@ func (f *fakeDialogs) SaveFile(dir, name string) (string, error) {
 	f.dirs = append(f.dirs, dir)
 	f.names = append(f.names, name)
 	return f.save, nil
+}
+
+func (f *fakeDialogs) ChooseDirectory(dir string) (string, error) {
+	f.dirs = append(f.dirs, dir)
+	return f.folder, nil
 }
 
 func (f *fakeDialogs) OpenFiles(dir string) ([]string, error) {

@@ -119,7 +119,7 @@
     "INVALID_PROXY": "“{url}” is not a proxy Otter can use (http://, https:// or socks5://host:port).",
     "CLIENT_KEY_REQUIRED": "A client certificate needs its key, and a key its certificate.",
     "IMPORT_UNKNOWN_FORMAT": "Otter does not recognize this format. It reads Otter collections, OpenAPI 3 and Swagger 2, Postman collections v2 and environments, and cURL commands.",
-    "IMPORT_INVALID_FILE": "{reason, select, json {The file is not valid JSON.} yaml {The file is not valid YAML or JSON.} openapi {The document is not an OpenAPI 3 or Swagger 2 document.} postmanV1 {Postman v1 collections are not supported: export it again from Postman as v2.1.} other {The file cannot be read.}}",
+    "IMPORT_INVALID_FILE": "{reason, select, json {The file is not valid JSON.} yaml {The file is not valid YAML or JSON.} openapi {The document is not an OpenAPI 3 or Swagger 2 document.} postmanV1 {Postman v1 collections are not supported: export it again from Postman as v2.1.} brunoBru {This Bruno collection uses .bru files: convert it to the YAML format with Bruno 4.1 or later, then import it again.} zip {The zip file cannot be read.} other {The file cannot be read.}}",
     "IMPORT_TOO_NEW": "This file was written by a newer Otter: update Otter to import it.",
     "IMPORT_EXPIRED": "This analysis is no longer available: analyze again.",
     "IMPORT_SEVERAL_COLLECTIONS": "Choose one collection at a time, with its environments.",
@@ -127,7 +127,8 @@
     "FILE_UNREADABLE": "“{path}” cannot be read.",
     "FETCH_STATUS": "The server answered {status}.",
     "FETCH_TOO_LARGE": "The document is too large (over 50 MB).",
-    "EXPORT_FORMAT": "Otter cannot export to this format."
+    "EXPORT_FORMAT": "Otter cannot export to this format.",
+    "IMPORT_TOO_LARGE": "This collection is too large to import (over 1 GB or 100,000 files)."
   },
   "tree": {
     "title": "Requests",
@@ -336,7 +337,7 @@
       "text": "Paste"
     },
     "chooseFiles": "Choose files…",
-    "noFiles": "Otter collections, OpenAPI 3 and Swagger 2, Postman collections and environments, cURL commands. You can also drop files on the window.",
+    "noFiles": "Otter collections, OpenAPI 3 and Swagger 2, Postman collections and environments, Bruno collections (their opencollection.yml or a .zip), cURL commands. You can also drop files or a Bruno folder on the window.",
     "urlLabel": "Document URL",
     "urlHint": "Fetched with the network settings of the open workspace.",
     "textLabel": "Content",
@@ -347,7 +348,8 @@
       "otter": "Otter collection",
       "openapi": "OpenAPI document",
       "postman": "Postman",
-      "curl": "cURL commands"
+      "curl": "cURL commands",
+      "bruno": "Bruno collection"
     },
     "summary": "{folders, plural, =0 {No folder} one {# folder} other {# folders}}, {requests, plural, =0 {no request} one {# request} other {# requests}}",
     "environments": "Environments: {names}",
@@ -369,12 +371,14 @@
     "exportFormats": {
       "otter": "Otter",
       "openapi": "OpenAPI 3.1",
-      "postman": "Postman v2.1"
+      "postman": "Postman v2.1",
+      "bruno": "Bruno"
     },
     "exportHints": {
       "otter": "Everything, environments included, read back by Otter without loss.",
       "openapi": "Folders become tags and requests operations. Scripts, ignored headers and variables are lost.",
-      "postman": "Folder headers go on each request. Environments, scripts and variables below the root are lost."
+      "postman": "Folder headers go on each request. Environments, scripts and variables below the root are lost.",
+      "bruno": "A YAML collection folder (Bruno 3 and later), written in a folder you choose. Request variables other than path parameters are lost."
     },
     "fileFormat": "File",
     "examples": "Request bodies as examples",
@@ -399,10 +403,10 @@
     "warnings": {
       "AUTH_NOT_SUPPORTED": "“{type}” authentication is not supported: set its header by hand.",
       "BASIC_AUTH_VARIABLES": "Basic authentication made of variables: set a basicAuth variable to the Base64 of user:password.",
-      "SCRIPT_NOT_CONVERTED": "{kind, select, test {Postman test scripts} prerequest {Pre-request scripts} other {Post-request scripts}} are not converted.",
+      "SCRIPT_NOT_CONVERTED": "{kind, select, test {Test scripts} prerequest {Pre-request scripts} folder {Folder and collection scripts} hooks {Hook scripts} other {Post-request scripts}} are not converted.",
       "GRAPHQL_AS_JSON": "GraphQL bodies become JSON bodies (query and variables).",
       "IGNORED_HEADER_LOST": "Ignored headers have no equivalent: left out.",
-      "VARIABLES_LOST": "{level, select, folder {Folder variables} other {Request variables}} have no equivalent in Postman.",
+      "VARIABLES_LOST": "{level, select, folder {Folder variables} other {Request variables}} have no equivalent in this format.",
       "ENVIRONMENTS_LOST": "Environments are not written: a Postman collection holds none.",
       "FILE_PATH_MISSING": "A body file has no path: choose it again.",
       "OAUTH_MANUAL": "“{scheme}” uses OAuth2 or OpenID Connect: set the accessToken variable by hand.",
@@ -412,7 +416,13 @@
       "RELATIVE_SERVER": "The server “{url}” is relative: set baseUrl to a full URL.",
       "MERGED_OPERATIONS": "Requests with the same method and path are merged into one operation.",
       "VARIABLE_INHERITANCE_LOST": "Folder and request variables are not written: OpenAPI has none.",
-      "REQUEST_WITHOUT_URL": "Requests without a URL are left out."
+      "REQUEST_WITHOUT_URL": "Requests without a URL are left out.",
+      "ASSERTIONS_NOT_CONVERTED": "Assertions are not converted.",
+      "DISABLED_QUERY_SKIPPED": "Disabled query parameters are left out of the URLs.",
+      "EXAMPLES_SKIPPED": "Saved examples are not imported.",
+      "DOCS_SKIPPED": "Documentation is not imported.",
+      "REQUEST_NOT_SUPPORTED": "“{type}” requests are not supported: left out.",
+      "FILE_SKIPPED": "“{path}” cannot be read: left out."
     }
   }
 }

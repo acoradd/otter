@@ -41,6 +41,7 @@ const (
 	FormatOpenAPI = "openapi"
 	FormatPostman = "postman"
 	FormatCurl    = "curl"
+	FormatBruno   = "bruno"
 )
 
 // EventFilesDropped is emitted when files are dropped on the window, with
@@ -282,6 +283,19 @@ func readFiles(paths []string) (pending, []importexport.Warning, error) {
 	var warnings []importexport.Warning
 	var envs []store.CollectionEnv
 	for _, p := range paths {
+		if bundle, ok, err := readBruno(p); err != nil {
+			return pending{}, nil, err
+		} else if ok {
+			if main != nil {
+				return pending{}, nil, apperr.New(CodeSeveralCollections)
+			}
+			got, w, err := parseBruno(bundle)
+			if err != nil {
+				return pending{}, nil, err
+			}
+			main, warnings = &got, w
+			continue
+		}
 		data, err := os.ReadFile(p)
 		if err != nil {
 			return pending{}, nil, apperr.Wrap(CodeFileUnreadable, err).With("path", p)

@@ -1,0 +1,18 @@
+info:
+  name: Blob
+  type: http
+  seq: 3
+
+http:
+  method: PUT
+  url: "{{SHOP_URL}}/blob"
+  body:
+    type: file
+    data:
+      - filePath: /home/me/old.bin
+        contentType: ""
+        selected: false
+      - filePath: /home/me/b.bin
+        contentType: application/octet-stream
+        selected: true
+  auth: inherit

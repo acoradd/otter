@@ -1,0 +1,19 @@
+info:
+  name: Login
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{SHOP_URL}}/login"
+  body:
+    type: form-urlencoded
+    data:
+      - name: user
+        value: ada
+      - name: remember
+        value: "true"
+        disabled: true
+  auth:
+    type: oauth2
+    flow: client_credentials

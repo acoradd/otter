@@ -1,0 +1,15 @@
+opencollection: 1.0.0
+
+info:
+  name: Shop
+request:
+  headers:
+    - name: X-Client
+      value: otter-test
+  auth:
+    type: bearer
+    token: "{{token}}"
+  variables:
+    - name: version
+      value: v2
+bundled: false

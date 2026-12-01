@@ -7,7 +7,7 @@ import { errorKey } from '../core/error-key';
 import { TransferWarnings } from './warnings';
 import { ExportStart, Transfer } from './transfer';
 
-type Format = 'otter' | 'openapi' | 'postman';
+type Format = 'otter' | 'openapi' | 'postman' | 'bruno';
 
 /** The export dialog: a format and its options, then the save dialog. */
 @Component({
@@ -23,7 +23,7 @@ export class ExportDialog {
   private readonly transloco = inject(TranslocoService);
   protected readonly start = this.transfer.exporting() as ExportStart;
 
-  protected readonly formats: Format[] = ['otter', 'openapi', 'postman'];
+  protected readonly formats: Format[] = ['otter', 'openapi', 'postman', 'bruno'];
   protected readonly format = signal<Format>('otter');
   protected readonly yaml = signal(true);
   protected readonly examples = signal(true);

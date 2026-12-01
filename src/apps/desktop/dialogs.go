@@ -33,6 +33,18 @@ func (nativeDialogs) OpenFiles(dir string) ([]string, error) {
 	return d.PromptForMultipleSelection()
 }
 
+func (nativeDialogs) ChooseDirectory(dir string) (string, error) {
+	app := application.Get()
+	d := app.Dialog.OpenFile().CanChooseFiles(false).CanChooseDirectories(true).CanCreateDirectories(true)
+	if dir != "" {
+		d.SetDirectory(dir)
+	}
+	if w, ok := app.Window.GetByName(MainWindowName); ok {
+		d.AttachToWindow(w)
+	}
+	return d.PromptForSingleSelection()
+}
+
 func (nativeDialogs) SaveFile(dir, name string) (string, error) {
 	app := application.Get()
 	d := app.Dialog.SaveFile().CanCreateDirectories(true).SetFilename(name)

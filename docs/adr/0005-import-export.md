@@ -41,7 +41,14 @@ OpenAPI imports that never overwrites what the user edited.
   with the same method and path are merged.
 - **Postman export writes inherited headers on each request**: Postman has
   no folder headers.
-- **Bruno waits for sample files** (spec): neither read nor written yet.
+- **Bruno is the YAML OpenCollection format** (Bruno 3 and later), read from
+  the collection folder, its `opencollection.yml` or a zip, in memory
+  (bounded: 1 GB, 100,000 files). `:param` path segments become `{{param}}`
+  with request variables, and back on export; other request variables have
+  no documented place in the format and are reported as lost. An ignored
+  `Authorization` header is `auth: none`. The older `.bru` format is
+  refused with a code asking to convert it in Bruno. Calibrated on a real
+  collection of 1,175 requests: read, written and read again unchanged.
 
 ## Consequences
 

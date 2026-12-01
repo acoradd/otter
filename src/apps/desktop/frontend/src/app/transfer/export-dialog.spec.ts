@@ -67,6 +67,20 @@ describe('Export dialog', () => {
     expect(TestBed.inject(Transfer).exporting()).toBeNull();
   });
 
+  it('exports a Bruno collection folder', async () => {
+    const backend = demoBackend().on('ExportService.Export', {
+      path: '/home/me/Payments API',
+      warnings: [{ code: 'VARIABLES_LOST', params: { level: 'request' }, count: 1 }],
+    });
+    const fixture = await renderDialog({ workspaceId: 1, folderId: 0, name: 'Payments API' });
+    await click(fixture, 'Bruno');
+    expect(text(fixture)).toContain('A YAML collection folder (Bruno 3 and later)');
+    expect(text(fixture)).not.toContain('YAML JSON');
+    await click(fixture, 'Export…');
+    expect(backend.argsOf('ExportService.Export')[0][0]).toMatchObject({ format: 'bruno' });
+    expect(text(fixture)).toContain('Request variables have no equivalent in this format.');
+  });
+
   it('stays open when the save dialog is cancelled', async () => {
     const backend = demoBackend().on('ExportService.Export', { path: '', warnings: [] });
     const fixture = await renderDialog({ workspaceId: 1, folderId: 0, name: 'Payments API' }, 'fr');

@@ -1,0 +1,18 @@
+info:
+  name: Ban
+  type: http
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/users/:id/ban"
+  params:
+    - name: id
+      value: ""
+      type: path
+  body:
+    type: xml
+    data: <reason>spam</reason>
+  auth:
+    type: basic
+    username: admin
+    password: secret

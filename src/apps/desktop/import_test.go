@@ -269,7 +269,7 @@ func TestExport(t *testing.T) {
 	if res.Path != "" {
 		t.Errorf("cancelled: %+v", res)
 	}
-	_, err := x.Export(ctx, ExportRequest{WorkspaceID: done.WorkspaceID, Format: "bruno"})
+	_, err := x.Export(ctx, ExportRequest{WorkspaceID: done.WorkspaceID, Format: "insomnia"})
 	wantCode(t, err, CodeExportFormat)
 	if fileName(`a/b:c*`) != "a-b-c" || fileName("..") != "otter" {
 		t.Error("fileName")

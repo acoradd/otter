@@ -58,7 +58,7 @@ describe('Import dialog', () => {
       'Environments: Dev',
       '1 secret value will be left empty: the keyring of your system is not available.',
       'Pre-request scripts are not converted.',
-      'Postman test scripts are not converted.',
+      'Test scripts are not converted.',
       '“oauth2” authentication is not supported',
       'GraphQL bodies become JSON bodies',
     ]) {

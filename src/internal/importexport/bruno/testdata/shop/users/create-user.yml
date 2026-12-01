@@ -1,0 +1,25 @@
+info:
+  name: Create user
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/users?notify=true"
+  params:
+    - name: notify
+      value: "true"
+      type: query
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Ada"
+      }
+  auth: none
+
+settings:
+  encodeUrl: true
+  timeout: 5000
+  followRedirects: true
+  maxRedirects: 5

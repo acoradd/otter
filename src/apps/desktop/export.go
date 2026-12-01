@@ -2,12 +2,16 @@ package main
 
 import (
 	"context"
+	"errors"
 	"os"
+	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/acoradd/otter/src/internal/apperr"
 	"github.com/acoradd/otter/src/internal/importexport"
+	"github.com/acoradd/otter/src/internal/importexport/bruno"
 	"github.com/acoradd/otter/src/internal/importexport/native"
 	"github.com/acoradd/otter/src/internal/importexport/openapi"
 	"github.com/acoradd/otter/src/internal/importexport/postman"
@@ -68,6 +72,8 @@ func (s *ExportService) Export(ctx context.Context, r ExportRequest) (ExportDone
 	case FormatPostman:
 		data, warnings = postman.Marshal(c)
 		ext = ".postman_collection.json"
+	case FormatBruno:
+		return s.exportBruno(ctx, c)
 	case FormatOpenAPI:
 		data, warnings = openapi.Export(c, openapi.ExportOptions{YAML: r.YAML, Examples: r.Examples, Servers: r.Servers})
 		ext = ".openapi.json"
@@ -103,4 +109,38 @@ func fileName(name string) string {
 		return "otter"
 	}
 	return n
+}
+
+// exportBruno asks for a folder and writes the collection folder in it,
+// named after the collection ("name (2)" when taken).
+func (s *ExportService) exportBruno(ctx context.Context, c store.Collection) (ExportDone, error) {
+	files, warnings := bruno.Export(c)
+	dir, _, err := s.db.Setting(ctx, settingExportDir)
+	if err != nil {
+		return ExportDone{}, err
+	}
+	parent, err := s.dialogs.ChooseDirectory(dir)
+	if err != nil || parent == "" {
+		return ExportDone{Warnings: warnings}, err
+	}
+	dest := filepath.Join(parent, fileName(c.Name))
+	for i := 2; ; i++ {
+		if _, err := os.Stat(dest); errors.Is(err, os.ErrNotExist) {
+			break
+		}
+		dest = filepath.Join(parent, fileName(c.Name)+" ("+strconv.Itoa(i)+")")
+	}
+	for name, data := range files {
+		p := filepath.Join(dest, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			return ExportDone{}, apperr.Wrap(CodeWriteFailed, err).With("path", p)
+		}
+		if err := os.WriteFile(p, data, 0o644); err != nil {
+			return ExportDone{}, apperr.Wrap(CodeWriteFailed, err).With("path", p)
+		}
+	}
+	if err := s.db.SetSetting(ctx, settingExportDir, parent); err != nil {
+		return ExportDone{}, err
+	}
+	return ExportDone{Path: dest, Warnings: warnings}, nil
 }

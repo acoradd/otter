@@ -1,0 +1,24 @@
+info:
+  name: Upload
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{SHOP_URL}}/files"
+  body:
+    type: multipart-form
+    data:
+      - name: doc
+        type: file
+        value:
+          - /home/me/a.pdf
+        contentType: application/pdf
+      - name: note
+        type: text
+        value: hello
+  auth:
+    type: apikey
+    key: api_key
+    value: "{{apiKey}}"
+    placement: query

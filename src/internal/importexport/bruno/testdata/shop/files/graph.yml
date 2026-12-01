@@ -1,0 +1,14 @@
+info:
+  name: Graph
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{SHOP_URL}}/graphql"
+  body:
+    type: graphql
+    data:
+      query: "{ me { id } }"
+      variables: '{"a": 1}'
+  auth: inherit
