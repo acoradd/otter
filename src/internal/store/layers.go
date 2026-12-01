@@ -2,6 +2,8 @@ package store
 
 import (
 	"context"
+	"database/sql"
+	"time"
 
 	"github.com/acoradd/otter/src/internal/apperr"
 )
@@ -117,16 +119,51 @@ func (d *DB) DeleteRuntimeVar(ctx context.Context, workspaceID, envID int64, key
 		`DELETE FROM runtime_var WHERE workspace_id = ? AND environment_id = ? AND key = ?`, workspaceID, envID, key))
 }
 
+// RuntimeVar is a runtime variable with the request whose script set it.
+type RuntimeVar struct {
+	Key   string
+	Value string
+	// RequestID is 0 when the request was deleted since; RequestName is then "".
+	RequestID   int64
+	RequestName string
+	// SetAt is when it was set, in Unix milliseconds.
+	SetAt int64
+}
+
+// RuntimeVarList returns the runtime variables of a workspace for an
+// environment (0: none active), by name, with the request that set each.
+func (d *DB) RuntimeVarList(ctx context.Context, workspaceID, envID int64) ([]RuntimeVar, error) {
+	rows, err := d.db.QueryContext(ctx,
+		`SELECT v.key, v.value, COALESCE(r.id, 0), COALESCE(r.name, ''), v.set_at
+		 FROM runtime_var v LEFT JOIN request r ON r.id = v.request_id
+		 WHERE v.workspace_id = ? AND v.environment_id = ? ORDER BY v.key`, workspaceID, envID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	list := []RuntimeVar{}
+	for rows.Next() {
+		var v RuntimeVar
+		if err := rows.Scan(&v.Key, &v.Value, &v.RequestID, &v.RequestName, &v.SetAt); err != nil {
+			return nil, err
+		}
+		list = append(list, v)
+	}
+	return list, rows.Err()
+}
+
 // SetRuntimeVar sets a runtime variable of a workspace for an environment
 // (0: none active): scripts write them, they win over every other source.
-func (d *DB) SetRuntimeVar(ctx context.Context, workspaceID, envID int64, key, value string) error {
+// requestID is the request whose script set it (0: none), at when.
+func (d *DB) SetRuntimeVar(ctx context.Context, workspaceID, envID int64, key, value string, requestID int64, at time.Time) error {
 	if !varKey.MatchString(key) {
 		return apperr.New(CodeInvalidVarKey).With("key", key)
 	}
 	_, err := d.db.ExecContext(ctx,
-		`INSERT INTO runtime_var (workspace_id, environment_id, key, value) VALUES (?, ?, ?, ?)
-		 ON CONFLICT (workspace_id, environment_id, key) DO UPDATE SET value = excluded.value`,
-		workspaceID, envID, key, value)
+		`INSERT INTO runtime_var (workspace_id, environment_id, key, value, request_id, set_at) VALUES (?, ?, ?, ?, ?, ?)
+		 ON CONFLICT (workspace_id, environment_id, key) DO UPDATE
+		 SET value = excluded.value, request_id = excluded.request_id, set_at = excluded.set_at`,
+		workspaceID, envID, key, value, sql.Null[int64]{V: requestID, Valid: requestID != 0}, at.UnixMilli())
 	return err
 }
 

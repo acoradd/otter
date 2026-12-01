@@ -196,4 +196,12 @@ var migrations = []migration{
 		`CREATE INDEX idx_import_item_request ON import_item(request_id)`,
 		`CREATE INDEX idx_import_source_folder ON import_source(folder_id)`,
 	),
+	// The colour of an environment's dot, '' for the default one its name
+	// suggests (EnvColors). The request whose script set a runtime variable,
+	// and when (Unix milliseconds).
+	execAll(
+		`ALTER TABLE environment ADD COLUMN color TEXT NOT NULL DEFAULT ''`,
+		`ALTER TABLE runtime_var ADD COLUMN request_id INTEGER REFERENCES request(id) ON DELETE SET NULL`,
+		`ALTER TABLE runtime_var ADD COLUMN set_at INTEGER NOT NULL DEFAULT 0`,
+	),
 }

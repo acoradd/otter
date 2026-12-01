@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/acoradd/otter/src/internal/apperr"
@@ -15,6 +16,41 @@ type Environment struct {
 	ID          int64
 	WorkspaceID int64
 	Name        string
+	// Color is one of EnvColors, or "" for the colour its name suggests
+	// (DefaultEnvColor).
+	Color string
+}
+
+// EnvColors are the colours an environment's dot can take.
+var EnvColors = []string{"gray", "green", "teal", "blue", "violet", "pink", "red", "orange", "yellow"}
+
+var (
+	stagingName = regexp.MustCompile(`pr[ée]-?prod|stag|uat|recette|\brec\b|\bqa\b|test`)
+	prodName    = regexp.MustCompile(`prod|\bprd\b|live`)
+	localName   = regexp.MustCompile(`local|dev`)
+)
+
+// DefaultEnvColor is the colour an environment's name suggests: red for
+// production, orange for staging, grey for local, teal otherwise.
+func DefaultEnvColor(name string) string {
+	n := strings.ToLower(name)
+	switch {
+	case stagingName.MatchString(n):
+		return "orange"
+	case prodName.MatchString(n):
+		return "red"
+	case localName.MatchString(n):
+		return "gray"
+	}
+	return "teal"
+}
+
+// ShownColor is the colour of the environment's dot.
+func (e Environment) ShownColor() string {
+	if e.Color != "" {
+		return e.Color
+	}
+	return DefaultEnvColor(e.Name)
 }
 
 // EnvVar is a variable of an environment, in its order. Secret values are
@@ -35,7 +71,7 @@ var varKey = regexp.MustCompile(`^[\w.\-]+$`)
 // Environments lists the environments of a workspace in their order.
 func (d *DB) Environments(ctx context.Context, workspaceID int64) ([]Environment, error) {
 	rows, err := d.db.QueryContext(ctx,
-		`SELECT id, workspace_id, name FROM environment WHERE workspace_id = ? ORDER BY seq, id`, workspaceID)
+		`SELECT id, workspace_id, name, color FROM environment WHERE workspace_id = ? ORDER BY seq, id`, workspaceID)
 	if err != nil {
 		return nil, err
 	}
@@ -43,7 +79,7 @@ func (d *DB) Environments(ctx context.Context, workspaceID int64) ([]Environment
 	list := []Environment{}
 	for rows.Next() {
 		var e Environment
-		if err := rows.Scan(&e.ID, &e.WorkspaceID, &e.Name); err != nil {
+		if err := rows.Scan(&e.ID, &e.WorkspaceID, &e.Name, &e.Color); err != nil {
 			return nil, err
 		}
 		list = append(list, e)
@@ -54,8 +90,8 @@ func (d *DB) Environments(ctx context.Context, workspaceID int64) ([]Environment
 // Environment returns an environment, NOT_FOUND when it does not exist.
 func (d *DB) Environment(ctx context.Context, id int64) (Environment, error) {
 	e := Environment{ID: id}
-	err := d.db.QueryRowContext(ctx, `SELECT workspace_id, name FROM environment WHERE id = ?`, id).
-		Scan(&e.WorkspaceID, &e.Name)
+	err := d.db.QueryRowContext(ctx, `SELECT workspace_id, name, color FROM environment WHERE id = ?`, id).
+		Scan(&e.WorkspaceID, &e.Name, &e.Color)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Environment{}, apperr.New(apperr.NotFound)
 	}
@@ -94,6 +130,63 @@ func (d *DB) RenameEnvironment(ctx context.Context, id int64, name string) error
 		return err
 	}
 	return mustAffect(d.db.ExecContext(ctx, `UPDATE environment SET name = ? WHERE id = ?`, name, id))
+}
+
+// DuplicateEnvironment copies an environment with its variables and colour,
+// named "name (2)" (or the next free number), at the end of the list, and
+// returns the copy's ID.
+func (d *DB) DuplicateEnvironment(ctx context.Context, id int64) (int64, error) {
+	var copyID int64
+	err := d.tx(ctx, func(tx *sql.Tx) error {
+		var ws int64
+		var name, color string
+		err := tx.QueryRowContext(ctx, `SELECT workspace_id, name, color FROM environment WHERE id = ?`, id).Scan(&ws, &name, &color)
+		if errors.Is(err, sql.ErrNoRows) {
+			return apperr.New(apperr.NotFound)
+		}
+		if err != nil {
+			return err
+		}
+		taken := map[string]bool{}
+		rows, err := tx.QueryContext(ctx, `SELECT name FROM environment WHERE workspace_id = ?`, ws)
+		if err != nil {
+			return err
+		}
+		for rows.Next() {
+			var n string
+			if err := rows.Scan(&n); err != nil {
+				rows.Close()
+				return err
+			}
+			taken[strings.ToLower(n)] = true
+		}
+		rows.Close()
+		taken[strings.ToLower(name)] = true
+		res, err := tx.ExecContext(ctx,
+			`INSERT INTO environment (workspace_id, name, color, seq)
+			 VALUES (?, ?, ?, (SELECT COALESCE(MAX(seq), -1) + 1 FROM environment WHERE workspace_id = ?))`,
+			ws, freeName(name, taken), color, ws)
+		if err != nil {
+			return err
+		}
+		if copyID, err = res.LastInsertId(); err != nil {
+			return err
+		}
+		_, err = tx.ExecContext(ctx,
+			`INSERT INTO env_var (environment_id, seq, key, value, secret, enabled)
+			 SELECT ?, seq, key, value, secret, enabled FROM env_var WHERE environment_id = ? ORDER BY seq, id`, copyID, id)
+		return err
+	})
+	return copyID, err
+}
+
+// SetEnvironmentColor sets the colour of an environment's dot: one of
+// EnvColors, or "" for the colour its name suggests.
+func (d *DB) SetEnvironmentColor(ctx context.Context, id int64, color string) error {
+	if color != "" && !slices.Contains(EnvColors, color) {
+		return apperr.New(apperr.InvalidInput).With("color", color)
+	}
+	return mustAffect(d.db.ExecContext(ctx, `UPDATE environment SET color = ? WHERE id = ?`, color, id))
 }
 
 // DeleteEnvironment deletes an environment and its variables. A workspace

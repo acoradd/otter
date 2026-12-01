@@ -7,8 +7,9 @@ import { AppSettings } from '../core/settings.store';
 import { WorkspaceStore } from '../core/workspace.store';
 import { WorkspaceSettingsPanel } from './workspace-settings';
 
-async function renderPanel(lang: 'en' | 'fr' = 'en') {
+async function renderPanel(lang: 'en' | 'fr' = 'en', part: 'network' | 'cookies' = 'network') {
   const fixture = await render(WorkspaceSettingsPanel, { lang });
+  fixture.componentRef.setInput('part', part);
   await TestBed.inject(AppSettings).load();
   await TestBed.inject(WorkspaceStore).refresh();
   await settle(fixture);
@@ -29,7 +30,7 @@ describe('Workspace settings', () => {
   it('edits and saves the network settings', async () => {
     const backend = demoBackend().on('EditorService.ChooseFile', '/certs/ca.pem');
     const fixture = await renderPanel();
-    expect(text(fixture)).toContain('Payments API: settings');
+    expect(text(fixture)).not.toContain('Keep cookies');
 
     await type(fixture, fields(fixture)[0], 'http://proxy.corp:3128');
     await click(fixture, 'Choose…'); // the first: the CA
@@ -70,7 +71,7 @@ describe('Workspace settings', () => {
     const backend = demoBackend().on('SendService.GetCookies', [
       { domain: 'api.test', name: 'sid', value: 'abc' },
     ]);
-    const fixture = await renderPanel();
+    const fixture = await renderPanel('en', 'cookies');
     expect(
       [...(fixture.nativeElement as HTMLElement).querySelectorAll('tbody td')].map((td) =>
         td.textContent?.trim(),
@@ -87,7 +88,7 @@ describe('Workspace settings', () => {
       ...fixtures.workspaceSettings(),
       cookieJar: false,
     });
-    const fixture = await renderPanel();
+    const fixture = await renderPanel('en', 'cookies');
     expect(text(fixture)).toContain('Cookies are not kept for this workspace.');
   });
 });

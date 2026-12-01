@@ -9,7 +9,6 @@ import {
 import { TranslocoDirective } from '@jsverse/transloco';
 
 import { WorkspaceStore } from '../core/workspace.store';
-import { envTone } from './env-tone';
 
 /** The top bar's environment button and its menu: pick the active one, or manage them. */
 @Component({
@@ -25,10 +24,9 @@ export class EnvironmentPicker {
   readonly manageEnvironments = output<void>();
 
   protected readonly menuAt = signal<{ x: number; y: number } | null>(null);
-  protected readonly tone = envTone;
-  protected readonly activeName = computed(() => {
+  protected readonly active = computed(() => {
     const v = this.store.view();
-    return v?.environments?.find((e) => e.id === v.activeEnvironmentId)?.name ?? '';
+    return v?.environments?.find((e) => e.id === v.activeEnvironmentId) ?? null;
   });
 
   protected toggle(event: MouseEvent): void {

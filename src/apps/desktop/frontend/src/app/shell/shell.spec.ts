@@ -61,8 +61,9 @@ describe('Shell', () => {
     await click(fixture, 'Manage environments', '[role="menuitem"]');
 
     expect(text(fixture)).toContain('Environments');
+    expect(fixture.nativeElement.querySelector('app-sidebar')).toBeNull();
     expect((find(fixture, 'td input.mono') as HTMLInputElement).value).toBe('baseUrl');
-    await click(fixture, 'Close', '.head button');
+    await click(fixture, 'Back to the collection', 'button.back');
     expect(text(fixture)).toContain('Welcome to Otter');
   });
 

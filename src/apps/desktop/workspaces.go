@@ -32,6 +32,10 @@ type WorkspaceItem struct {
 type EnvironmentItem struct {
 	ID   int64  `json:"id"`
 	Name string `json:"name"`
+	// Color is the colour of its dot (one of EnvColors); Auto when it is
+	// the one its name suggests.
+	Color string `json:"color"`
+	Auto  bool   `json:"auto"`
 }
 
 // WorkspaceView is what the sidebar shows of the open workspace.
@@ -41,6 +45,10 @@ type WorkspaceView struct {
 	// ActiveEnvironmentID is 0 when no environment is active.
 	ActiveEnvironmentID int64             `json:"activeEnvironmentId"`
 	Environments        []EnvironmentItem `json:"environments"`
+	// Requests is the number of requests in the workspace.
+	Requests int `json:"requests"`
+	// RuntimeVars is the number of runtime variables of the active environment.
+	RuntimeVars int `json:"runtimeVars"`
 }
 
 // EnvVarRow is a row of the environment editor.
@@ -97,8 +105,16 @@ func (s *WorkspaceService) GetWorkspaceView(ctx context.Context, id int64) (Work
 	}
 	view := WorkspaceView{ID: w.ID, Name: w.Name, ActiveEnvironmentID: w.ActiveEnvironmentID, Environments: make([]EnvironmentItem, len(envs))}
 	for i, e := range envs {
-		view.Environments[i] = EnvironmentItem{ID: e.ID, Name: e.Name}
+		view.Environments[i] = EnvironmentItem{ID: e.ID, Name: e.Name, Color: e.ShownColor(), Auto: e.Color == ""}
 	}
+	if view.Requests, err = s.db.CountRequests(ctx, id); err != nil {
+		return WorkspaceView{}, err
+	}
+	runtime, err := s.db.RuntimeVars(ctx, id, w.ActiveEnvironmentID)
+	if err != nil {
+		return WorkspaceView{}, err
+	}
+	view.RuntimeVars = len(runtime)
 	return view, nil
 }
 
@@ -163,6 +179,23 @@ func (s *WorkspaceService) RenameEnvironment(ctx context.Context, id int64, name
 	return s.changeEnvironment(ctx, id, func() error { return s.db.RenameEnvironment(ctx, id, name) })
 }
 
+// DuplicateEnvironment copies an environment with its variables and returns
+// the copy's ID.
+func (s *WorkspaceService) DuplicateEnvironment(ctx context.Context, id int64) (int64, error) {
+	var copyID int64
+	err := s.changeEnvironment(ctx, id, func() (err error) {
+		copyID, err = s.db.DuplicateEnvironment(ctx, id)
+		return err
+	})
+	return copyID, err
+}
+
+// SetEnvironmentColor sets the colour of an environment's dot, or "" for
+// the one its name suggests.
+func (s *WorkspaceService) SetEnvironmentColor(ctx context.Context, id int64, color string) error {
+	return s.changeEnvironment(ctx, id, func() error { return s.db.SetEnvironmentColor(ctx, id, color) })
+}
+
 // DeleteEnvironment deletes an environment and its variables.
 func (s *WorkspaceService) DeleteEnvironment(ctx context.Context, id int64) error {
 	return s.changeEnvironment(ctx, id, func() error { return s.db.DeleteEnvironment(ctx, id) })
@@ -207,52 +240,54 @@ func (s *WorkspaceService) changeEnvironment(ctx context.Context, id int64, chan
 	return nil
 }
 
-// DeleteRuntimeVar deletes a runtime variable of the workspace, for its
-// active environment.
-func (s *WorkspaceService) DeleteRuntimeVar(ctx context.Context, workspaceID int64, key string) error {
-	w, err := s.db.Workspace(ctx, workspaceID)
-	if err != nil {
+// DeleteRuntimeVar deletes a runtime variable of a workspace for an
+// environment (0: none).
+func (s *WorkspaceService) DeleteRuntimeVar(ctx context.Context, workspaceID, envID int64, key string) error {
+	if _, err := s.db.Workspace(ctx, workspaceID); err != nil {
 		return err
 	}
-	if err := s.db.DeleteRuntimeVar(ctx, workspaceID, w.ActiveEnvironmentID, key); err != nil {
+	if err := s.db.DeleteRuntimeVar(ctx, workspaceID, envID, key); err != nil {
 		return err
 	}
 	s.emit(EventRuntimeVarsChanged, workspaceID)
 	return nil
 }
 
-// RuntimeVarRow is a runtime variable in the Runtime variables tab.
+// RuntimeVarRow is a runtime variable with the request whose script set it.
 type RuntimeVarRow struct {
 	Key   string `json:"key"`
 	Value string `json:"value"`
+	// SetBy is the name of the request whose script set it, "" when that
+	// request was deleted since.
+	SetBy string `json:"setBy"`
+	// SetAt is when, in Unix milliseconds (0: unknown, set before Otter kept it).
+	SetAt int64 `json:"setAt"`
 }
 
-// GetRuntimeVars lists the runtime variables of a workspace for its active
-// environment, by name.
-func (s *WorkspaceService) GetRuntimeVars(ctx context.Context, workspaceID int64) ([]RuntimeVarRow, error) {
-	w, err := s.db.Workspace(ctx, workspaceID)
-	if err != nil {
+// GetRuntimeVars lists the runtime variables of a workspace for an
+// environment (0: none), by name.
+func (s *WorkspaceService) GetRuntimeVars(ctx context.Context, workspaceID, envID int64) ([]RuntimeVarRow, error) {
+	if _, err := s.db.Workspace(ctx, workspaceID); err != nil {
 		return nil, err
 	}
-	vars, err := s.db.RuntimeVars(ctx, workspaceID, w.ActiveEnvironmentID)
+	vars, err := s.db.RuntimeVarList(ctx, workspaceID, envID)
 	if err != nil {
 		return nil, err
 	}
 	out := make([]RuntimeVarRow, len(vars))
 	for i, v := range vars {
-		out[i] = RuntimeVarRow{Key: v.Key, Value: v.Value}
+		out[i] = RuntimeVarRow{Key: v.Key, Value: v.Value, SetBy: v.RequestName, SetAt: v.SetAt}
 	}
 	return out, nil
 }
 
-// ClearRuntimeVars deletes the runtime variables of a workspace for its
-// active environment.
-func (s *WorkspaceService) ClearRuntimeVars(ctx context.Context, workspaceID int64) error {
-	w, err := s.db.Workspace(ctx, workspaceID)
-	if err != nil {
+// ClearRuntimeVars deletes the runtime variables of a workspace for an
+// environment (0: none).
+func (s *WorkspaceService) ClearRuntimeVars(ctx context.Context, workspaceID, envID int64) error {
+	if _, err := s.db.Workspace(ctx, workspaceID); err != nil {
 		return err
 	}
-	if err := s.db.ClearRuntimeVars(ctx, workspaceID, w.ActiveEnvironmentID); err != nil {
+	if err := s.db.ClearRuntimeVars(ctx, workspaceID, envID); err != nil {
 		return err
 	}
 	s.emit(EventRuntimeVarsChanged, workspaceID)

@@ -15,11 +15,11 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 import * as $models from "./models.js";
 
 /**
- * ClearRuntimeVars deletes the runtime variables of a workspace for its
- * active environment.
+ * ClearRuntimeVars deletes the runtime variables of a workspace for an
+ * environment (0: none).
  */
-export function ClearRuntimeVars(workspaceID: number): $CancellablePromise<void> {
-    return $Call.ByID(2793698841, workspaceID);
+export function ClearRuntimeVars(workspaceID: number, envID: number): $CancellablePromise<void> {
+    return $Call.ByID(2793698841, workspaceID, envID);
 }
 
 /**
@@ -44,11 +44,11 @@ export function DeleteEnvironment(id: number): $CancellablePromise<void> {
 }
 
 /**
- * DeleteRuntimeVar deletes a runtime variable of the workspace, for its
- * active environment.
+ * DeleteRuntimeVar deletes a runtime variable of a workspace for an
+ * environment (0: none).
  */
-export function DeleteRuntimeVar(workspaceID: number, key: string): $CancellablePromise<void> {
-    return $Call.ByID(201331566, workspaceID, key);
+export function DeleteRuntimeVar(workspaceID: number, envID: number, key: string): $CancellablePromise<void> {
+    return $Call.ByID(201331566, workspaceID, envID, key);
 }
 
 /**
@@ -59,6 +59,14 @@ export function DeleteWorkspace(id: number): $CancellablePromise<void> {
 }
 
 /**
+ * DuplicateEnvironment copies an environment with its variables and returns
+ * the copy's ID.
+ */
+export function DuplicateEnvironment(id: number): $CancellablePromise<number> {
+    return $Call.ByID(3484227342, id);
+}
+
+/**
  * GetEnvironmentView returns an environment with its variables.
  */
 export function GetEnvironmentView(id: number): $CancellablePromise<$models.EnvironmentView> {
@@ -66,11 +74,11 @@ export function GetEnvironmentView(id: number): $CancellablePromise<$models.Envi
 }
 
 /**
- * GetRuntimeVars lists the runtime variables of a workspace for its active
- * environment, by name.
+ * GetRuntimeVars lists the runtime variables of a workspace for an
+ * environment (0: none), by name.
  */
-export function GetRuntimeVars(workspaceID: number): $CancellablePromise<$models.RuntimeVarRow[] | null> {
-    return $Call.ByID(1460320846, workspaceID);
+export function GetRuntimeVars(workspaceID: number, envID: number): $CancellablePromise<$models.RuntimeVarRow[] | null> {
+    return $Call.ByID(1460320846, workspaceID, envID);
 }
 
 /**
@@ -136,4 +144,12 @@ export function SaveWorkspaceSettings(workspaceID: number, w: $models.WorkspaceS
  */
 export function SetActiveEnvironment(workspaceID: number, envID: number): $CancellablePromise<void> {
     return $Call.ByID(3828631807, workspaceID, envID);
+}
+
+/**
+ * SetEnvironmentColor sets the colour of an environment's dot, or "" for
+ * the one its name suggests.
+ */
+export function SetEnvironmentColor(id: number, color: string): $CancellablePromise<void> {
+    return $Call.ByID(3403199948, id, color);
 }

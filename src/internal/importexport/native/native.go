@@ -70,8 +70,9 @@ type request struct {
 }
 
 type environment struct {
-	Name string   `json:"name"`
-	Vars []envVar `json:"vars"`
+	Name  string   `json:"name"`
+	Color string   `json:"color,omitempty"`
+	Vars  []envVar `json:"vars"`
 }
 
 type envVar struct {
@@ -93,7 +94,7 @@ func Is(data []byte) bool {
 func Marshal(c store.Collection) []byte {
 	f := file{Otter: Version, Name: c.Name, Root: fromFolder(c.Root), Environments: []environment{}}
 	for _, e := range c.Environments {
-		env := environment{Name: e.Name, Vars: []envVar{}}
+		env := environment{Name: e.Name, Color: e.Color, Vars: []envVar{}}
 		for _, v := range e.Vars {
 			env.Vars = append(env.Vars, envVar{Key: v.Key, Value: v.Value, Secret: v.Secret, Disabled: !v.Enabled})
 		}
@@ -121,7 +122,7 @@ func Unmarshal(data []byte) (store.Collection, error) {
 		c.Name = c.Root.Name
 	}
 	for _, e := range f.Environments {
-		env := store.CollectionEnv{Name: e.Name, Vars: []store.EnvVar{}}
+		env := store.CollectionEnv{Name: e.Name, Color: e.Color, Vars: []store.EnvVar{}}
 		for _, v := range e.Vars {
 			env.Vars = append(env.Vars, store.EnvVar{Key: v.Key, Value: v.Value, Secret: v.Secret, Enabled: !v.Disabled})
 		}

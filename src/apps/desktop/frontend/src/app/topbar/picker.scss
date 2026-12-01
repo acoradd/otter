@@ -41,28 +41,6 @@
   color: var(--color-text-muted);
 }
 
-.dot {
-  width: 7px;
-  height: 7px;
-  flex: none;
-  border-radius: 50%;
-  background: var(--color-accent);
-
-  &.prod {
-    background: var(--color-danger);
-  }
-  &.staging {
-    background: var(--color-warning);
-  }
-  &.local {
-    background: var(--color-text-muted);
-  }
-  &.none {
-    background: transparent;
-    border: 1px solid var(--color-text-muted);
-  }
-}
-
 .menu {
   max-width: 320px;
   max-height: calc(100vh - 80px);

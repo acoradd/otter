@@ -52,7 +52,7 @@ func (d *DB) ExportCollection(ctx context.Context, workspaceID, folderID int64, 
 			}
 			vars[i].Locked = false
 		}
-		c.Environments = append(c.Environments, CollectionEnv{Name: e.Name, Vars: vars})
+		c.Environments = append(c.Environments, CollectionEnv{Name: e.Name, Color: e.Color, Vars: vars})
 	}
 	return c, nil
 }

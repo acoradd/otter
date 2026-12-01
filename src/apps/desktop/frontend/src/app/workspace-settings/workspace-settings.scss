@@ -2,31 +2,14 @@
 
 :host {
   @include stack(var(--space-4));
-  width: 100%;
-  max-width: 820px;
-  padding: var(--space-6);
 }
 
-.head {
-  @include row(var(--space-2));
-  justify-content: space-between;
-
-  h1 {
-    @include ellipsis;
-    margin: 0;
-  }
-}
-
-.card-block {
-  @include stack(var(--space-3));
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
+.card {
+  gap: var(--space-3);
 
   h2 {
     margin: 0;
-    font-size: var(--text-lg);
+    font-size: var(--text-md);
   }
 }
 

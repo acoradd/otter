@@ -19,14 +19,22 @@ const inputs = (fixture: Parameters<typeof find>[0], selector: string) => [
   ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLInputElement>(selector),
 ];
 
+/** Opens the ⋯ menu of the environment and picks an item. */
+async function more(fixture: Parameters<typeof find>[0], label: string): Promise<void> {
+  find(fixture, 'button[aria-label="More actions"]').click();
+  await settle(fixture);
+  await click(fixture, label, '[role="menuitem"]');
+}
+
 describe('Environments', () => {
   it('shows the active environment and its variables, secrets masked', async () => {
     const backend = demoBackend();
     const fixture = await renderEditor();
 
     expect(backend.argsOf('WorkspaceService.GetEnvironmentView')).toEqual([[1]]);
-    expect(find(fixture, '.list-item.active').textContent).toContain('dev');
-    expect(find(fixture, '.list-item.active').textContent).toContain('Active');
+    expect(find(fixture, '.nav-item.active').textContent).toContain('dev');
+    expect(find(fixture, '.nav-item.active').textContent).toContain('active');
+    expect(find(fixture, '.page h1').textContent).toContain('dev');
     expect(inputs(fixture, 'td input.mono[aria-label="Name"]').map((i) => i.value)).toEqual([
       'baseUrl',
       'apiKey',
@@ -88,7 +96,7 @@ describe('Environments', () => {
       '« base url » n’est pas un nom de variable valide',
     );
 
-    await click(fixture, 'Annuler les modifications');
+    await click(fixture, 'Annuler', '.page-head > button');
     expect(inputs(fixture, 'td input.mono[aria-label="Nom"]')[0].value).toBe('baseUrl');
   });
 
@@ -101,12 +109,12 @@ describe('Environments', () => {
     await type(fixture, input(), 'qa');
     await click(fixture, 'Create');
 
-    await click(fixture, 'staging', '.list-item');
+    await click(fixture, 'staging', '.nav-item');
     expect(backend.argsOf('WorkspaceService.GetEnvironmentView').at(-1)).toEqual([2]);
-    await click(fixture, 'Rename', '.editor-head button');
+    await more(fixture, 'Rename');
     await type(fixture, input(), 'preprod');
     await click(fixture, 'Rename', 'app-name-form button');
-    await click(fixture, 'Delete', '.editor-head button');
+    await more(fixture, 'Delete');
     await click(fixture, 'Delete', '.confirm button');
 
     expect(backend.argsOf('WorkspaceService.CreateEnvironment')).toEqual([[1, 'qa']]);
@@ -146,5 +154,54 @@ describe('Environments', () => {
     const fixture = await renderEditor();
 
     expect(text(fixture)).toContain('No environment yet.');
+  });
+
+  it('duplicates an environment and shows the copy', async () => {
+    const backend = demoBackend().on('WorkspaceService.DuplicateEnvironment', 9);
+    const fixture = await renderEditor();
+
+    await click(fixture, 'Duplicate');
+
+    expect(backend.argsOf('WorkspaceService.DuplicateEnvironment')).toEqual([[1]]);
+  });
+
+  it('picks the colour of the dot, or the one the name suggests', async () => {
+    const backend = demoBackend();
+    const fixture = await renderEditor();
+    expect(find(fixture, '.page h1 .env-dot').getAttribute('data-color')).toBe('gray');
+
+    find(fixture, 'button[aria-label="Colour"]').click();
+    await settle(fixture);
+    expect(buttons(fixture, '.swatch').map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Grey',
+      'Green',
+      'Teal',
+      'Blue',
+      'Violet',
+      'Pink',
+      'Red',
+      'Orange',
+      'Yellow',
+    ]);
+    await click(fixture, '', '.swatch[aria-label="Violet"]');
+    find(fixture, 'button[aria-label="Colour"]').click();
+    await settle(fixture);
+    await click(fixture, 'Automatic (from the name)', '[role="menuitemradio"]');
+
+    expect(backend.argsOf('WorkspaceService.SetEnvironmentColor')).toEqual([
+      [1, 'violet'],
+      [1, ''],
+    ]);
+  });
+
+  it('shows the network settings and the cookies of the workspace', async () => {
+    demoBackend();
+    const fixture = await renderEditor();
+
+    await click(fixture, 'Network and certificates', '.nav-item');
+    expect(find(fixture, '.page h1').textContent).toContain('Network and certificates');
+    expect(find(fixture, 'app-workspace-settings').textContent).toContain('Proxy');
+    await click(fixture, 'Cookies received', '.nav-item');
+    expect(find(fixture, 'app-workspace-settings').textContent).toContain('Keep cookies');
   });
 });

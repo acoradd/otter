@@ -4,7 +4,7 @@ import {
   computed,
   effect,
   inject,
-  output,
+  input,
   signal,
   untracked,
 } from '@angular/core';
@@ -35,7 +35,8 @@ type PathField = 'caCertPath' | 'clientCertPath' | 'clientKeyPath';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkspaceSettingsPanel {
-  readonly closed = output<void>();
+  /** The part shown: proxy and certificates, or cookies. */
+  readonly part = input<'network' | 'cookies'>('network');
   protected readonly store = inject(WorkspaceStore);
   private readonly transloco = inject(TranslocoService);
 

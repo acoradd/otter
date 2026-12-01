@@ -39,6 +39,13 @@ export class WorkspaceStore {
           void this.refreshView(event.data);
         }
       }),
+      // The view counts the requests and the runtime variables.
+      Events.On('runtimeVars.changed', (event) => {
+        if (event.data === this.currentId()) {
+          void this.refreshView(event.data);
+        }
+      }),
+      Events.On('tree.changed', () => void this.refreshView(this.currentId())),
     ];
     inject(DestroyRef).onDestroy(() => offs.forEach((off) => off()));
   }

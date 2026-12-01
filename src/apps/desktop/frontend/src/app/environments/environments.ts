@@ -5,6 +5,7 @@ import {
   computed,
   effect,
   inject,
+  input,
   output,
   signal,
   untracked,
@@ -18,6 +19,7 @@ import { backendError } from '../core/backend-error';
 import { errorKey } from '../core/error-key';
 import { WorkspaceStore } from '../core/workspace.store';
 import { NameForm } from '../shared/name-form';
+import { WorkspaceSettingsPanel } from '../workspace-settings/workspace-settings';
 import { RuntimeVars } from './runtime-vars';
 
 /** A variable being edited, with a stable identity for the list. */
@@ -26,6 +28,21 @@ interface Row extends EnvVarRow {
 }
 
 type Mode = 'idle' | 'create' | 'rename' | 'delete';
+/** What the screen shows: an environment, or a workspace setting. */
+export type EnvSection = 'env' | 'network' | 'cookies';
+
+/** The colours of an environment's dot (store.EnvColors). */
+export const ENV_COLORS = [
+  'gray',
+  'green',
+  'teal',
+  'blue',
+  'violet',
+  'pink',
+  'red',
+  'orange',
+  'yellow',
+];
 
 let nextUid = 1;
 const toRows = (vars: EnvVarRow[] | null | undefined): Row[] =>
@@ -34,17 +51,30 @@ const toVars = (rows: Row[]): EnvVarRow[] =>
   rows.map(({ key, value, secret, enabled, locked }) => ({ key, value, secret, enabled, locked }));
 
 /**
- * The environments of the open workspace: the list, then the variables of
- * the selected one (key, value, secret, enabled), saved together.
+ * The environments and settings of the open workspace, in place of the
+ * collection: a column listing the environments and the workspace's
+ * settings, then the variables of the selected environment (key, value,
+ * secret, enabled, saved together) and its runtime variables.
  */
 @Component({
   selector: 'app-environments',
-  imports: [TranslocoDirective, NameForm, RuntimeVars],
+  imports: [TranslocoDirective, NameForm, RuntimeVars, WorkspaceSettingsPanel],
   templateUrl: './environments.html',
   styleUrl: './environments.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:keydown.escape)': 'menuAt.set(null)' },
 })
 export class Environments {
+  /** The section shown first. */
+  readonly initial = input<EnvSection>('env');
+  protected readonly section = signal<EnvSection>('env');
+  protected readonly colors = ENV_COLORS;
+  protected readonly menuAt = signal<{
+    kind: 'colors' | 'more';
+    x: number;
+    right: number;
+    y: number;
+  } | null>(null);
   protected readonly store = inject(WorkspaceStore);
   private readonly transloco = inject(TranslocoService);
   readonly closed = output<void>();
@@ -63,6 +93,10 @@ export class Environments {
     return list[0]?.id ?? 0;
   });
 
+  /** The selected environment as the workspace lists it (its colour). */
+  protected readonly item = computed(
+    () => this.environments().find((e) => e.id === this.selectedId()) ?? null,
+  );
   protected readonly env = signal<EnvironmentView | null>(null);
   protected readonly rows = signal<Row[]>([]);
   protected readonly dirty = computed(() => {
@@ -74,13 +108,15 @@ export class Environments {
   protected readonly mode = signal<Mode>('idle');
   /** The OS keyring can hold the key of secrets: without it, they cannot be saved. */
   protected readonly keyring = signal(true);
-  /** Environments, or the runtime variables of the workspace. */
-  protected readonly tab = signal<'environments' | 'runtime'>('environments');
   protected readonly saveError = signal<{ code: string; params?: Record<string, unknown> } | null>(
     null,
   );
 
   constructor() {
+    effect(() => {
+      const initial = this.initial();
+      untracked(() => this.section.set(initial));
+    });
     void SecretsService.GetSecretsStatus().then(
       (s) => this.keyring.set(s.available),
       () => undefined,
@@ -116,7 +152,44 @@ export class Environments {
 
   protected select(id: number): void {
     this.chosen.set(id);
+    this.section.set('env');
     this.mode.set('idle');
+  }
+
+  protected show(section: EnvSection): void {
+    this.section.set(section);
+    this.mode.set('idle');
+  }
+
+  protected openColors(event: MouseEvent): void {
+    const r = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    this.menuAt.set({ kind: 'colors', x: r.left, right: 0, y: r.bottom + 4 });
+  }
+
+  protected openMenu(event: MouseEvent): void {
+    const r = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    this.menuAt.set({ kind: 'more', x: 0, right: window.innerWidth - r.right, y: r.bottom + 4 });
+  }
+
+  protected menuMode(mode: Mode): void {
+    this.menuAt.set(null);
+    this.mode.set(mode);
+  }
+
+  protected async setColor(color: string): Promise<void> {
+    this.menuAt.set(null);
+    const id = this.selectedId();
+    await this.store.run(() => WorkspaceService.SetEnvironmentColor(id, color));
+  }
+
+  protected async duplicate(): Promise<void> {
+    const id = this.selectedId();
+    let copy = 0;
+    if (
+      await this.store.run(async () => (copy = await WorkspaceService.DuplicateEnvironment(id)))
+    ) {
+      this.chosen.set(copy);
+    }
   }
 
   protected async create(name: string): Promise<void> {
@@ -128,6 +201,7 @@ export class Environments {
       )
     ) {
       this.chosen.set(id);
+      this.section.set('env');
       this.mode.set('idle');
     }
   }

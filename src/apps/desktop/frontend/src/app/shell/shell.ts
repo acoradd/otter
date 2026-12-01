@@ -17,7 +17,6 @@ import { errorKey } from '../core/error-key';
 import { SearchFocus } from '../core/search-focus';
 import { WorkspaceStore } from '../core/workspace.store';
 import { Environments } from '../environments/environments';
-import { WorkspaceSettingsPanel } from '../workspace-settings/workspace-settings';
 import { SettingsMenu } from '../settings-menu/settings-menu';
 import { NameForm } from '../shared/name-form';
 import { Sidebar } from '../sidebar/sidebar';
@@ -40,7 +39,6 @@ import { Transfer } from '../transfer/transfer';
 @Component({
   selector: 'app-shell',
   imports: [
-    WorkspaceSettingsPanel,
     TranslocoDirective,
     Sidebar,
     WorkspacePicker,

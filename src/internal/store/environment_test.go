@@ -24,7 +24,7 @@ func TestEnvironmentLifecycle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []Environment{{dev, ws, "dev"}, {prod, ws, "prod"}}
+	want := []Environment{{dev, ws, "dev", ""}, {prod, ws, "prod", ""}}
 	if !reflect.DeepEqual(list, want) {
 		t.Fatalf("environments = %+v, want %+v (in creation order)", list, want)
 	}
@@ -34,6 +34,21 @@ func TestEnvironmentLifecycle(t *testing.T) {
 	}
 	if e, err := db.Environment(ctx, prod); err != nil || e.Name != "production" || e.WorkspaceID != ws {
 		t.Fatalf("Environment = %+v, %v", e, err)
+	}
+
+	if err := db.SetEnvironmentColor(ctx, prod, "violet"); err != nil {
+		t.Fatal(err)
+	}
+	if e, _ := db.Environment(ctx, prod); e.Color != "violet" || e.ShownColor() != "violet" {
+		t.Fatalf("color = %+v", e)
+	}
+	wantCode(t, db.SetEnvironmentColor(ctx, prod, "chartreuse"), apperr.InvalidInput)
+	wantCode(t, db.SetEnvironmentColor(ctx, 999, "red"), apperr.NotFound)
+	if err := db.SetEnvironmentColor(ctx, prod, ""); err != nil {
+		t.Fatal(err)
+	}
+	if e, _ := db.Environment(ctx, prod); e.ShownColor() != "red" {
+		t.Fatalf("back to the default: %+v", e)
 	}
 
 	if err := db.DeleteEnvironment(ctx, dev); err != nil {
@@ -154,4 +169,42 @@ func TestInvalidVarKeyNamesTheKey(t *testing.T) {
 	if !asErr(err, &e) || e.Params["key"] != "base url" {
 		t.Fatalf("error = %v, want INVALID_VAR_KEY with key", err)
 	}
+}
+
+func TestDefaultEnvColor(t *testing.T) {
+	for name, want := range map[string]string{
+		"prod": "red", "PRD": "red", "production": "red", "live": "red",
+		"préprod": "orange", "preprod": "orange", "recette": "orange", "REC": "orange", "staging": "orange", "QA": "orange",
+		"Local": "gray", "DEV": "gray", "development": "gray",
+		"sandbox": "teal", "record": "teal",
+	} {
+		if got := DefaultEnvColor(name); got != want {
+			t.Errorf("DefaultEnvColor(%q) = %q, want %q", name, got, want)
+		}
+	}
+}
+
+func TestDuplicateEnvironment(t *testing.T) {
+	db := open(t)
+	ws, _ := db.CreateWorkspace(ctx, "API")
+	rec, _ := db.CreateEnvironment(ctx, ws, "recette")
+	db.SetEnvironmentColor(ctx, rec, "blue")
+	vars := []EnvVar{{Key: "baseUrl", Value: "https://rec", Enabled: true}, {Key: "old", Value: "x"}}
+	if err := db.SetEnvVars(ctx, rec, vars); err != nil {
+		t.Fatal(err)
+	}
+	first, err := db.DuplicateEnvironment(ctx, rec)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, _ := db.DuplicateEnvironment(ctx, rec)
+	list, _ := db.Environments(ctx, ws)
+	if len(list) != 3 || list[1] != (Environment{first, ws, "recette (2)", "blue"}) || list[2].ID != second || list[2].Name != "recette (3)" {
+		t.Fatalf("environments = %+v", list)
+	}
+	if got, _ := db.EnvVars(ctx, first); !reflect.DeepEqual(got, vars) {
+		t.Fatalf("copied vars = %+v", got)
+	}
+	_, err = db.DuplicateEnvironment(ctx, 999)
+	wantCode(t, err, apperr.NotFound)
 }

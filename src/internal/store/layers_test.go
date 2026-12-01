@@ -3,6 +3,7 @@ package store
 import (
 	"reflect"
 	"testing"
+	"time"
 
 	"github.com/acoradd/otter/src/internal/apperr"
 )
@@ -68,16 +69,16 @@ func TestRuntimeVars(t *testing.T) {
 func TestSetRuntimeVar(t *testing.T) {
 	f := newTree(t)
 	for _, v := range []string{"a", "b"} {
-		if err := f.db.SetRuntimeVar(ctx, f.ws, 0, "token", v); err != nil {
+		if err := f.db.SetRuntimeVar(ctx, f.ws, 0, "token", v, 0, time.Time{}); err != nil {
 			t.Fatal(err)
 		}
 	}
 	if got, _ := f.db.RuntimeVars(ctx, f.ws, 0); len(got) != 1 || got[0].Value != "b" {
 		t.Fatalf("runtime = %+v: set replaces", got)
 	}
-	wantCode(t, f.db.SetRuntimeVar(ctx, f.ws, 0, "bad key", "x"), CodeInvalidVarKey)
+	wantCode(t, f.db.SetRuntimeVar(ctx, f.ws, 0, "bad key", "x", 0, time.Time{}), CodeInvalidVarKey)
 
-	f.db.SetRuntimeVar(ctx, f.ws, 7, "kept", "x")
+	f.db.SetRuntimeVar(ctx, f.ws, 7, "kept", "x", 0, time.Time{})
 	if err := f.db.ClearRuntimeVars(ctx, f.ws, 0); err != nil {
 		t.Fatal(err)
 	}
@@ -86,5 +87,28 @@ func TestSetRuntimeVar(t *testing.T) {
 	}
 	if got, _ := f.db.RuntimeVars(ctx, f.ws, 7); len(got) != 1 {
 		t.Errorf("another environment's are kept: %+v", got)
+	}
+}
+
+func TestRuntimeVarList(t *testing.T) {
+	f := newTree(t)
+	folder, _ := f.db.CreateFolder(ctx, f.ws, 0, "auth")
+	login, _ := f.db.CreateRequest(ctx, folder, "Login")
+	at := time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC)
+	if err := f.db.SetRuntimeVar(ctx, f.ws, 0, "token", "t", login, at); err != nil {
+		t.Fatal(err)
+	}
+	f.db.SetRuntimeVar(ctx, f.ws, 0, "manual", "m", 0, at)
+	got, _ := f.db.RuntimeVarList(ctx, f.ws, 0)
+	want := []RuntimeVar{{Key: "manual", Value: "m", SetAt: at.UnixMilli()}, {Key: "token", Value: "t", RequestID: login, RequestName: "Login", SetAt: at.UnixMilli()}}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("list = %+v", got)
+	}
+	// The variable outlives the request that set it.
+	if err := f.db.DeleteRequest(ctx, login); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := f.db.RuntimeVarList(ctx, f.ws, 0); len(got) != 2 || got[1].RequestID != 0 || got[1].Value != "t" {
+		t.Fatalf("after delete: %+v", got)
 	}
 }

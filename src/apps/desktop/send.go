@@ -201,7 +201,7 @@ func (s *SendService) SendRequest(ctx context.Context, requestID int64, d Reques
 	view.Saveable = len(res.Body) > 0
 	view.Console = []script.Log{}
 	if strings.TrimSpace(d.PostScript) != "" {
-		s.runScript(context.WithoutCancel(ctx), d.PostScript, res, in, p, r.WorkspaceID, &view)
+		s.runScript(context.WithoutCancel(ctx), d.PostScript, res, in, p, r.WorkspaceID, requestID, sentAt, &view)
 	}
 	return view, nil
 }
@@ -209,7 +209,7 @@ func (s *SendService) SendRequest(ctx context.Context, requestID int64, d Reques
 // runScript runs the post-request script on the response, keeps the
 // runtime variables it set (for the workspace and its active environment)
 // and puts its console in the view.
-func (s *SendService) runScript(ctx context.Context, source string, res *httpx.Response, in resolve.Input, p resolve.Preview, workspaceID int64, view *ResponseView) {
+func (s *SendService) runScript(ctx context.Context, source string, res *httpx.Response, in resolve.Input, p resolve.Preview, workspaceID, requestID int64, sentAt time.Time, view *ResponseView) {
 	resolved := map[string]string{}
 	for _, v := range p.Vars {
 		if v.Source != nil {
@@ -238,7 +238,7 @@ func (s *SendService) runScript(ctx context.Context, source string, res *httpx.R
 	view.Console = result.Logs
 	view.ScriptError = string(result.Error)
 	for _, v := range result.Vars {
-		if err := s.db.SetRuntimeVar(ctx, workspaceID, envID, v.Key, v.Value); err != nil {
+		if err := s.db.SetRuntimeVar(ctx, workspaceID, envID, v.Key, v.Value, requestID, sentAt); err != nil {
 			view.Console = append(view.Console, script.Log{Level: "error", Message: "bru.setVar " + v.Key + ": " + string(apperr.CodeOf(err))})
 		}
 	}

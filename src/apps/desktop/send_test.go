@@ -24,6 +24,7 @@ type sendFixture struct {
 	dialogs *fakeDialogs
 	s       *SendService
 	ws, req int64
+	env     int64
 	draft   RequestDraft
 }
 
@@ -62,7 +63,7 @@ func newSendFixture(t *testing.T, baseURL string) sendFixture {
 	}
 	tr.Proxy = nil // the test server is local, whatever the environment says
 	s.transport = tr
-	return sendFixture{db: db, rec: rec, dialogs: dialogs, s: s, ws: ws, req: req, draft: draft}
+	return sendFixture{db: db, rec: rec, dialogs: dialogs, s: s, ws: ws, env: env, req: req, draft: draft}
 }
 
 // fixedClock moves 42 ms at each reading, from a fixed instant.
@@ -301,8 +302,8 @@ func TestPostRequestScript(t *testing.T) {
 		t.Fatalf("console = %+v, error %q", view.Console, view.ScriptError)
 	}
 	ws := NewWorkspaceService(f.db, func(string, any) {})
-	vars := must(ws.GetRuntimeVars(ctx, f.ws))
-	if len(vars) != 1 || vars[0] != (RuntimeVarRow{"firstId", "1"}) {
+	vars := must(ws.GetRuntimeVars(ctx, f.ws, f.env))
+	if len(vars) != 1 || vars[0] != (RuntimeVarRow{"firstId", "1", "list", view.SentAt}) {
 		t.Fatalf("runtime vars = %+v", vars)
 	}
 	if names := f.rec.names(); !reflect.DeepEqual(names, []string{EventHistoryChanged, EventRuntimeVarsChanged}) {
@@ -317,10 +318,10 @@ func TestPostRequestScript(t *testing.T) {
 		t.Errorf("url %s console %+v", view.URL, view.Console)
 	}
 
-	if err := ws.ClearRuntimeVars(ctx, f.ws); err != nil {
+	if err := ws.ClearRuntimeVars(ctx, f.ws, f.env); err != nil {
 		t.Fatal(err)
 	}
-	if vars := must(ws.GetRuntimeVars(ctx, f.ws)); len(vars) != 0 {
+	if vars := must(ws.GetRuntimeVars(ctx, f.ws, f.env)); len(vars) != 0 {
 		t.Errorf("after clear: %+v", vars)
 	}
 }
@@ -341,7 +342,7 @@ func TestPostRequestScriptFailures(t *testing.T) {
 		t.Fatalf("error: the response stays: %+v", view)
 	}
 	// The variable set before the timeout was kept.
-	if vars := must(NewWorkspaceService(f.db, func(string, any) {}).GetRuntimeVars(ctx, f.ws)); len(vars) != 1 {
+	if vars := must(NewWorkspaceService(f.db, func(string, any) {}).GetRuntimeVars(ctx, f.ws, f.env)); len(vars) != 1 {
 		t.Errorf("vars = %+v", vars)
 	}
 }

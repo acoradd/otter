@@ -5,7 +5,6 @@ import { demoBackend } from '../../testing/workspace';
 import { AppSettings } from '../core/settings.store';
 import { WorkspaceStore } from '../core/workspace.store';
 import { EnvironmentPicker } from './environment-picker';
-import { envTone } from './env-tone';
 
 async function renderPicker() {
   const fixture = await render(EnvironmentPicker);
@@ -75,22 +74,5 @@ describe('EnvironmentPicker', () => {
     await settle(fixture);
 
     expect(backend.argsOf('WorkspaceService.GetWorkspaceView').length).toBe(before + 1);
-  });
-});
-
-describe('envTone', () => {
-  it.each([
-    ['prod', 'prod'],
-    ['PRD', 'prod'],
-    ['production', 'prod'],
-    ['préprod', 'staging'],
-    ['recette', 'staging'],
-    ['REC', 'staging'],
-    ['staging', 'staging'],
-    ['Local', 'local'],
-    ['DEV', 'local'],
-    ['sandbox', 'other'],
-  ])('%s is %s', (name, tone) => {
-    expect(envTone(name)).toBe(tone);
   });
 });

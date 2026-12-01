@@ -87,7 +87,8 @@ export class MergedVars {
 
   protected async deleteRuntime(v: ResolvedVar): Promise<void> {
     const ws = this.workspaces.currentId();
-    await this.workspaces.run(() => WorkspaceService.DeleteRuntimeVar(ws, v.key));
+    const env = this.workspaces.view()?.activeEnvironmentId ?? 0;
+    await this.workspaces.run(() => WorkspaceService.DeleteRuntimeVar(ws, env, v.key));
   }
 
   protected masked(v: ResolvedVar): string {

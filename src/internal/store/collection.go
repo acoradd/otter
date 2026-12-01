@@ -6,6 +6,7 @@ import (
 	"database/sql"
 	"encoding/hex"
 	"encoding/json"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -43,7 +44,9 @@ type CollectionRequest struct {
 // clear here: they are encrypted when written.
 type CollectionEnv struct {
 	Name string
-	Vars []EnvVar
+	// Color is "" for the colour the name suggests (Environment.Color).
+	Color string
+	Vars  []EnvVar
 }
 
 // Count returns the number of folders and requests under a folder, itself
@@ -244,7 +247,7 @@ func (d *DB) importEnvironments(ctx context.Context, tx *sql.Tx, ws int64, activ
 			return 0, err
 		}
 		name = freeName(name, taken)
-		r, err := tx.ExecContext(ctx, `INSERT INTO environment (workspace_id, name, seq) VALUES (?, ?, ?)`, ws, name, seq+i)
+		r, err := tx.ExecContext(ctx, `INSERT INTO environment (workspace_id, name, seq, color) VALUES (?, ?, ?, ?)`, ws, name, seq+i, envColor(e.Color))
 		if err != nil {
 			return 0, err
 		}
@@ -456,4 +459,12 @@ func RequestHash(name string, e RequestEdit) string {
 	}{strings.TrimSpace(name), e})
 	sum := sha256.Sum256(b)
 	return hex.EncodeToString(sum[:])
+}
+
+// envColor keeps an imported colour Otter knows, else the default.
+func envColor(c string) string {
+	if slices.Contains(EnvColors, c) {
+		return c
+	}
+	return ""
 }

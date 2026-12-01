@@ -26,7 +26,7 @@ func TestRoundTrip(t *testing.T) {
 			Requests: []store.CollectionRequest{},
 			Folders: []store.CollectionFolder{{Name: "Files", Vars: []store.Var{}, Headers: []store.Header{{Key: "X", Value: "y", Enabled: true}},
 				Folders: []store.CollectionFolder{}, Requests: []store.CollectionRequest{r, plain}}}},
-		Environments: []store.CollectionEnv{{Name: "dev", Vars: []store.EnvVar{{Key: "token", Value: "s", Secret: true, Enabled: true}}}},
+		Environments: []store.CollectionEnv{{Name: "dev", Color: "violet", Vars: []store.EnvVar{{Key: "token", Value: "s", Secret: true, Enabled: true}}}},
 	}
 	b := Marshal(c)
 	if !Is(b) || Is([]byte(`{"info":{}}`)) {

@@ -65,19 +65,16 @@
   }
 
   <div class="body">
-    <aside class="sidebar">
-      <app-sidebar />
-    </aside>
-    <main class="content">
-      @if (store.view() && panel() === 'workspace') {
-        <div class="panel">
-          <app-workspace-settings (closed)="panel.set('home')" />
-        </div>
-      } @else if (store.view() && panel() === 'environments') {
-        <div class="panel">
-          <app-environments (closed)="panel.set('home')" />
-        </div>
-      } @else {
+    @if (store.view() && panel() !== 'home') {
+      <app-environments
+        [initial]="panel() === 'workspace' ? 'network' : 'env'"
+        (closed)="panel.set('home')"
+      />
+    } @else {
+      <aside class="sidebar">
+        <app-sidebar />
+      </aside>
+      <main class="content">
         @if (tabs.tabs().length) {
           <app-tab-bar (closeRequested)="requestClose($event)" />
         }
@@ -117,8 +114,8 @@
             }
           </div>
         }
-      }
-    </main>
+      </main>
+    }
   </div>
 
   @if (transfer.importing()) {

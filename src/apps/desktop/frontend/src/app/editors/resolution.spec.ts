@@ -209,7 +209,7 @@ describe('Resolution in the request editor', () => {
     expect(cells(first)).toContain('session runtime abc');
     (first.querySelector('button') as HTMLButtonElement).click();
     await settle(fixture);
-    expect(backend.argsOf('WorkspaceService.DeleteRuntimeVar')).toEqual([[1, 'session']]);
+    expect(backend.argsOf('WorkspaceService.DeleteRuntimeVar')).toEqual([[1, 1, 'session']]);
   });
 
   it('shows warnings in words, braces included', async () => {

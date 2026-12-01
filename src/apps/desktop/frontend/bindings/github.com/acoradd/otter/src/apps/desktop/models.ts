@@ -98,6 +98,13 @@ export interface EnvVarRow {
 export interface EnvironmentItem {
     "id": number;
     "name": string;
+
+    /**
+     * Color is the colour of its dot (one of EnvColors); Auto when it is
+     * the one its name suggests.
+     */
+    "color": string;
+    "auto": boolean;
 }
 
 /**
@@ -434,11 +441,22 @@ export interface ResyncAnalysis {
 }
 
 /**
- * RuntimeVarRow is a runtime variable in the Runtime variables tab.
+ * RuntimeVarRow is a runtime variable with the request whose script set it.
  */
 export interface RuntimeVarRow {
     "key": string;
     "value": string;
+
+    /**
+     * SetBy is the name of the request whose script set it, "" when that
+     * request was deleted since.
+     */
+    "setBy": string;
+
+    /**
+     * SetAt is when, in Unix milliseconds (0: unknown, set before Otter kept it).
+     */
+    "setAt": number;
 }
 
 /**
@@ -579,4 +597,14 @@ export interface WorkspaceView {
      */
     "activeEnvironmentId": number;
     "environments": EnvironmentItem[] | null;
+
+    /**
+     * Requests is the number of requests in the workspace.
+     */
+    "requests": number;
+
+    /**
+     * RuntimeVars is the number of runtime variables of the active environment.
+     */
+    "runtimeVars": number;
 }

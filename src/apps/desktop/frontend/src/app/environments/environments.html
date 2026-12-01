@@ -1,108 +1,159 @@
 <ng-container *transloco="let t">
-  <header class="head">
-    <h1>{{ t('environments.title') }}</h1>
-    <button type="button" class="btn" (click)="closed.emit()">{{ t('common.close') }}</button>
-  </header>
+  <aside class="nav-col">
+    <nav class="side-nav" [attr.aria-label]="t('environments.title')">
+      <button type="button" class="back" (click)="closed.emit()">
+        <svg viewBox="0 0 8 8" aria-hidden="true"><path d="M5 1.5L2.5 4 5 6.5" /></svg>
+        {{ t('environments.back') }}
+      </button>
 
-  <div class="seg" role="tablist">
-    <button
-      type="button"
-      role="tab"
-      [class.active]="tab() === 'environments'"
-      (click)="tab.set('environments')"
-    >
-      {{ t('environments.title') }}
-    </button>
-    <button
-      type="button"
-      role="tab"
-      [class.active]="tab() === 'runtime'"
-      (click)="tab.set('runtime')"
-    >
-      {{ t('runtime.title') }}
-    </button>
-  </div>
+      <span class="nav-label">{{ t('environments.title') }}</span>
+      @for (e of environments(); track e.id) {
+        <button
+          type="button"
+          class="nav-item"
+          [class.active]="section() === 'env' && e.id === selectedId()"
+          [attr.aria-current]="section() === 'env' && e.id === selectedId() ? 'page' : null"
+          (click)="select(e.id)"
+        >
+          <span class="env-dot" [attr.data-color]="e.color"></span>
+          <span class="name">{{ e.name }}</span>
+          @if (e.id === store.view()?.activeEnvironmentId) {
+            <span class="tag">{{ t('environments.active') }}</span>
+          }
+        </button>
+      }
+      @if (mode() === 'create') {
+        <app-name-form
+          [label]="t('environments.namePlaceholder')"
+          [submitLabel]="t('common.create')"
+          (submitted)="create($event)"
+          (cancelled)="mode.set('idle')"
+        />
+      } @else {
+        <button type="button" class="btn add new-env" (click)="mode.set('create')">
+          + {{ t('environments.new') }}
+        </button>
+      }
 
-  @if (tab() === 'runtime') {
-    <app-runtime-vars />
-  } @else {
-    <div class="layout">
-      <nav class="list" [attr.aria-label]="t('environments.title')">
-        @for (e of environments(); track e.id) {
-          <button
-            type="button"
-            class="list-item"
-            [class.active]="e.id === selectedId()"
-            (click)="select(e.id)"
-          >
-            <span class="name">{{ e.name }}</span>
-            @if (e.id === store.view()?.activeEnvironmentId) {
-              <span class="pill">{{ t('environments.active') }}</span>
-            }
-          </button>
-        }
-        @if (mode() === 'create') {
-          <app-name-form
-            [label]="t('environments.namePlaceholder')"
-            [submitLabel]="t('common.create')"
-            (submitted)="create($event)"
-            (cancelled)="mode.set('idle')"
-          />
-        } @else {
-          <button type="button" class="btn" (click)="mode.set('create')">
-            {{ t('environments.new') }}
-          </button>
-        }
-      </nav>
+      <span class="spacer"></span>
+      <span class="nav-label">{{ t('environments.workspace') }}</span>
+      <button
+        type="button"
+        class="nav-item"
+        [class.active]="section() === 'network'"
+        (click)="show('network')"
+      >
+        <span class="name">{{ t('environments.network') }}</span>
+      </button>
+      <button
+        type="button"
+        class="nav-item"
+        [class.active]="section() === 'cookies'"
+        (click)="show('cookies')"
+      >
+        <span class="name">{{ t('network.cookies') }}</span>
+      </button>
+    </nav>
+  </aside>
 
-      <section class="editor">
-        @if (env(); as e) {
-          <div class="editor-head">
-            @switch (mode()) {
-              @case ('rename') {
-                <app-name-form
-                  [label]="t('environments.namePlaceholder')"
-                  [submitLabel]="t('common.rename')"
-                  [value]="e.name"
-                  (submitted)="rename($event)"
-                  (cancelled)="mode.set('idle')"
-                />
-              }
-              @case ('delete') {
-                <div class="confirm" role="alertdialog">
-                  <span>{{ t('environments.deleteConfirm', { name: e.name }) }}</span>
-                  <button type="button" class="btn danger" (click)="delete()">
-                    {{ t('common.delete') }}
-                  </button>
-                  <button type="button" class="btn" (click)="mode.set('idle')">
-                    {{ t('common.cancel') }}
-                  </button>
-                </div>
-              }
-              @default {
-                <h2>{{ e.name }}</h2>
-                <button type="button" class="btn" (click)="mode.set('rename')">
-                  {{ t('common.rename') }}
+  <main class="main">
+    @if (section() !== 'env') {
+      <div class="page">
+        <div class="page-head">
+          <div class="page-title">
+            <p class="crumbs">{{ store.view()?.name }}</p>
+            <h1>
+              {{ t(section() === 'network' ? 'environments.network' : 'network.cookies') }}
+            </h1>
+          </div>
+        </div>
+        <app-workspace-settings [part]="section() === 'network' ? 'network' : 'cookies'" />
+      </div>
+    } @else if (env(); as e) {
+      <div class="page">
+        <div class="page-head">
+          <div class="page-title">
+            <p class="crumbs">{{ store.view()?.name }} › {{ t('environments.title') }}</p>
+            @if (mode() === 'rename') {
+              <app-name-form
+                [label]="t('environments.namePlaceholder')"
+                [submitLabel]="t('common.rename')"
+                [value]="e.name"
+                (submitted)="rename($event)"
+                (cancelled)="mode.set('idle')"
+              />
+            } @else {
+              <h1>
+                <button
+                  type="button"
+                  class="dot-btn"
+                  aria-haspopup="menu"
+                  [attr.aria-label]="t('environments.color')"
+                  [attr.title]="t('environments.color')"
+                  (click)="openColors($event)"
+                >
+                  <span class="env-dot" [attr.data-color]="item()?.color"></span>
                 </button>
-                <button type="button" class="btn" (click)="mode.set('delete')">
-                  {{ t('common.delete') }}
-                </button>
-              }
+                <span class="title-name">{{ e.name }}</span>
+              </h1>
             }
           </div>
-
-          @if (!keyring() && hasSecrets()) {
-            <div class="alert" role="alert">{{ t('environments.noKeyring') }}</div>
+          @if (dirty()) {
+            <span class="unsaved">{{ t('common.unsaved') }}</span>
+            <button type="button" class="btn" (click)="revert()">{{ t('common.cancel') }}</button>
           }
-          <table class="vars">
+          <button
+            type="button"
+            class="icon-btn"
+            aria-haspopup="menu"
+            [attr.aria-label]="t('environments.more')"
+            [attr.title]="t('environments.more')"
+            (click)="openMenu($event)"
+          >
+            <svg viewBox="0 0 12 12" aria-hidden="true">
+              <circle cx="2" cy="6" r=".9" />
+              <circle cx="6" cy="6" r=".9" />
+              <circle cx="10" cy="6" r=".9" />
+            </svg>
+          </button>
+          <button type="button" class="btn" (click)="duplicate()">
+            {{ t('environments.duplicate') }}
+          </button>
+          <button type="button" class="btn primary" [disabled]="!dirty()" (click)="save()">
+            {{ t('common.save') }}
+          </button>
+        </div>
+
+        @if (mode() === 'delete') {
+          <div class="alert confirm" role="alertdialog">
+            <span>{{ t('environments.deleteConfirm', { name: e.name }) }}</span>
+            <button type="button" class="btn" (click)="mode.set('idle')">
+              {{ t('common.cancel') }}
+            </button>
+            <button type="button" class="btn danger" (click)="delete()">
+              {{ t('common.delete') }}
+            </button>
+          </div>
+        }
+        @if (!keyring() && hasSecrets()) {
+          <div class="alert" role="alert">{{ t('environments.noKeyring') }}</div>
+        }
+        @if (saveError(); as err) {
+          <div class="alert" role="alert">{{ t(errorKey(err.code), err.params ?? {}) }}</div>
+        }
+
+        <section class="card">
+          <div class="card-head">
+            <h2>{{ t('environments.variables') }}</h2>
+            <span class="hint">{{ t('environments.secretsHint') }}</span>
+          </div>
+          <table class="grid-table vars">
             <thead>
               <tr>
-                <th class="col-check">
-                  <span class="sr-only">{{ t('environments.enabled') }}</span>
-                </th>
                 <th>{{ t('environments.key') }}</th>
                 <th>{{ t('environments.value') }}</th>
-                <th class="col-secret">{{ t('environments.secret') }}</th>
+                <th class="col-switch">{{ t('environments.secret') }}</th>
+                <th class="col-switch">{{ t('environments.enabled') }}</th>
                 <th class="col-actions">
                   <span class="sr-only">{{ t('common.actions') }}</span>
                 </th>
@@ -111,14 +162,6 @@
             <tbody>
               @for (row of rows(); track row.uid) {
                 <tr [class.disabled]="!row.enabled">
-                  <td class="col-check">
-                    <input
-                      type="checkbox"
-                      [checked]="row.enabled"
-                      [attr.aria-label]="t('environments.enabled')"
-                      (change)="edit(row.uid, { enabled: $any($event.target).checked })"
-                    />
-                  </td>
                   <td>
                     <input
                       class="input mono"
@@ -160,12 +203,22 @@
                       }
                     </div>
                   </td>
-                  <td class="col-secret">
+                  <td class="col-switch">
                     <input
                       type="checkbox"
+                      class="switch"
                       [checked]="row.secret"
                       [attr.aria-label]="t('environments.secret')"
                       (change)="edit(row.uid, { secret: $any($event.target).checked })"
+                    />
+                  </td>
+                  <td class="col-switch">
+                    <input
+                      type="checkbox"
+                      class="switch"
+                      [checked]="row.enabled"
+                      [attr.aria-label]="t('environments.enabled')"
+                      (change)="edit(row.uid, { enabled: $any($event.target).checked })"
                     />
                   </td>
                   <td class="col-actions">
@@ -189,32 +242,58 @@
               }
             </tbody>
           </table>
+          <button type="button" class="btn add" (click)="addRow()">
+            + {{ t('environments.addVar') }}
+          </button>
+        </section>
 
-          @if (saveError(); as err) {
-            <div class="alert" role="alert">{{ t(errorKey(err.code), err.params ?? {}) }}</div>
+        <app-runtime-vars [envId]="e.id" />
+      </div>
+    } @else if (!environments().length) {
+      <div class="page">
+        <p class="empty none">{{ t('environments.none') }}</p>
+      </div>
+    }
+  </main>
+
+  @if (menuAt(); as at) {
+    <div class="backdrop clear" (click)="menuAt.set(null)"></div>
+    @if (at.kind === 'colors') {
+      <div class="menu colors" role="menu" [style.left.px]="at.x" [style.top.px]="at.y">
+        <div class="swatches">
+          @for (c of colors; track c) {
+            <button
+              type="button"
+              role="menuitemradio"
+              class="swatch"
+              [attr.aria-checked]="!item()?.auto && item()?.color === c"
+              [attr.aria-label]="t('environments.colors.' + c)"
+              [attr.title]="t('environments.colors.' + c)"
+              (click)="setColor(c)"
+            >
+              <span class="env-dot" [attr.data-color]="c"></span>
+            </button>
           }
-
-          <div class="actions">
-            <button type="button" class="btn" (click)="addRow()">
-              {{ t('environments.addVar') }}
-            </button>
-            <span class="spacer"></span>
-            @if (dirty()) {
-              <span class="unsaved">{{ t('common.unsaved') }}</span>
-            }
-            <button type="button" class="btn" [disabled]="!dirty()" (click)="revert()">
-              {{ t('common.revert') }}
-            </button>
-            <button type="button" class="btn primary" [disabled]="!dirty()" (click)="save()">
-              {{ t('common.save') }}
-            </button>
-          </div>
-        } @else if (!environments().length) {
-          <div class="empty">
-            <p>{{ t('environments.none') }}</p>
-          </div>
-        }
-      </section>
-    </div>
+        </div>
+        <hr />
+        <button
+          type="button"
+          role="menuitemradio"
+          [attr.aria-checked]="!!item()?.auto"
+          (click)="setColor('')"
+        >
+          {{ t('environments.colorAuto') }}
+        </button>
+      </div>
+    } @else {
+      <div class="menu" role="menu" [style.right.px]="at.right" [style.top.px]="at.y">
+        <button type="button" role="menuitem" (click)="menuMode('rename')">
+          {{ t('common.rename') }}
+        </button>
+        <button type="button" role="menuitem" class="danger" (click)="menuMode('delete')">
+          {{ t('common.delete') }}
+        </button>
+      </div>
+    }
   }
 </ng-container>

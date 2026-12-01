@@ -97,3 +97,11 @@ func (d *DB) SetActiveEnvironment(ctx context.Context, workspaceID, envID int64)
 			`UPDATE workspace SET active_environment_id = ? WHERE id = ?`, active, workspaceID))
 	})
 }
+
+// CountRequests returns the number of requests in a workspace.
+func (d *DB) CountRequests(ctx context.Context, workspaceID int64) (int, error) {
+	var n int
+	err := d.db.QueryRowContext(ctx,
+		`SELECT COUNT(*) FROM request r JOIN folder f ON f.id = r.folder_id WHERE f.workspace_id = ?`, workspaceID).Scan(&n)
+	return n, err
+}

@@ -47,18 +47,17 @@
     "namePlaceholder": "Nom de l’espace de travail",
     "deleteConfirm": "Supprimer « {name} » et tout son contenu ? Cette action est définitive.",
     "settings": "Réglages de l’espace de travail",
-    "settingsTitle": "{name} : réglages",
     "import": "Importer…",
     "export": "Exporter…"
   },
   "environments": {
     "title": "Environnements",
     "manage": "Gérer les environnements",
-    "active": "Actif",
+    "active": "actif",
     "new": "Nouvel environnement",
     "namePlaceholder": "Nom de l’environnement",
     "deleteConfirm": "Supprimer « {name} » et ses variables ?",
-    "enabled": "Active",
+    "enabled": "Actif",
     "key": "Nom",
     "keyPlaceholder": "baseUrl",
     "value": "Valeur",
@@ -71,7 +70,27 @@
     "none": "Aucun environnement. Créez-en un pour définir des variables comme baseUrl ou token.",
     "locked": "Illisible ici : saisissez-le à nouveau",
     "lockedHint": "Ce secret a été chiffré avec une autre clé (un autre ordinateur, ou un trousseau réinitialisé).",
-    "noKeyring": "Le trousseau de votre système n’est pas disponible : les valeurs secrètes ne peuvent pas être enregistrées. Otter ne les stocke jamais en clair."
+    "noKeyring": "Le trousseau de votre système n’est pas disponible : les valeurs secrètes ne peuvent pas être enregistrées. Otter ne les stocke jamais en clair.",
+    "back": "Retour à la collection",
+    "workspace": "Workspace",
+    "network": "Réseau et certificats",
+    "duplicate": "Dupliquer",
+    "more": "Autres actions",
+    "color": "Couleur",
+    "colorAuto": "Automatique (d’après le nom)",
+    "variables": "Variables",
+    "secretsHint": "Les secrets sont chiffrés, la clé reste dans le trousseau du système",
+    "colors": {
+      "gray": "Gris",
+      "green": "Vert",
+      "teal": "Turquoise",
+      "blue": "Bleu",
+      "violet": "Violet",
+      "pink": "Rose",
+      "red": "Rouge",
+      "orange": "Orange",
+      "yellow": "Jaune"
+    }
   },
   "home": {
     "title": "Bienvenue dans Otter",
@@ -294,9 +313,11 @@
   },
   "runtime": {
     "title": "Variables runtime",
-    "hint": "Posées par les scripts post-request, pour l’environnement {env}. Elles passent devant toutes les autres définitions et sont conservées entre les sessions.",
     "none": "Aucune variable runtime. Un script en pose une avec bru.setVar(nom, valeur).",
-    "clear": "Toutes les supprimer"
+    "clear": "Tout effacer",
+    "subtitle": "posées par les scripts, prioritaires sur tout le reste",
+    "setBy": "Posée par",
+    "deletedRequest": "Une requête supprimée"
   },
   "search": {
     "placeholder": "Rechercher (Ctrl+K)",
@@ -305,7 +326,6 @@
     "none": "Rien ne correspond à « {query} »."
   },
   "network": {
-    "title": "Réseau",
     "proxy": "Proxy",
     "proxySystem": "Le proxy du système",
     "proxyHint": "http://, https:// ou socks5://hôte:port. Vide : le proxy du système (HTTP_PROXY, HTTPS_PROXY, NO_PROXY).",

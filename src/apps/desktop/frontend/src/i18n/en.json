@@ -47,18 +47,17 @@
     "namePlaceholder": "Workspace name",
     "deleteConfirm": "Delete “{name}” and everything in it? This cannot be undone.",
     "settings": "Workspace settings",
-    "settingsTitle": "{name}: settings",
     "import": "Import…",
     "export": "Export…"
   },
   "environments": {
     "title": "Environments",
     "manage": "Manage environments",
-    "active": "Active",
+    "active": "active",
     "new": "New environment",
     "namePlaceholder": "Environment name",
     "deleteConfirm": "Delete “{name}” and its variables?",
-    "enabled": "Enabled",
+    "enabled": "Active",
     "key": "Name",
     "keyPlaceholder": "baseUrl",
     "value": "Value",
@@ -71,7 +70,27 @@
     "none": "No environment yet. Create one to define variables such as baseUrl or token.",
     "locked": "Cannot be read here: enter it again",
     "lockedHint": "This secret was encrypted with another key (another computer, or a keyring that was reset).",
-    "noKeyring": "The keyring of your system is not available: secret values cannot be saved. Otter never stores them in clear."
+    "noKeyring": "The keyring of your system is not available: secret values cannot be saved. Otter never stores them in clear.",
+    "back": "Back to the collection",
+    "workspace": "Workspace",
+    "network": "Network and certificates",
+    "duplicate": "Duplicate",
+    "more": "More actions",
+    "color": "Colour",
+    "colorAuto": "Automatic (from the name)",
+    "variables": "Variables",
+    "secretsHint": "Secrets are encrypted, the key stays in the system keyring",
+    "colors": {
+      "gray": "Grey",
+      "green": "Green",
+      "teal": "Teal",
+      "blue": "Blue",
+      "violet": "Violet",
+      "pink": "Pink",
+      "red": "Red",
+      "orange": "Orange",
+      "yellow": "Yellow"
+    }
   },
   "home": {
     "title": "Welcome to Otter",
@@ -294,9 +313,11 @@
   },
   "runtime": {
     "title": "Runtime variables",
-    "hint": "Set by post-request scripts, for the environment {env}. They win over every other definition and are kept between sessions.",
     "none": "No runtime variable. A script sets one with bru.setVar(name, value).",
-    "clear": "Delete them all"
+    "clear": "Clear all",
+    "subtitle": "set by scripts, they win over everything else",
+    "setBy": "Set by",
+    "deletedRequest": "A deleted request"
   },
   "search": {
     "placeholder": "Search (Ctrl+K)",
@@ -305,7 +326,6 @@
     "none": "Nothing matches “{query}”."
   },
   "network": {
-    "title": "Network",
     "proxy": "Proxy",
     "proxySystem": "The system's proxy",
     "proxyHint": "http://, https:// or socks5://host:port. Empty: the proxy of the system (HTTP_PROXY, HTTPS_PROXY, NO_PROXY).",

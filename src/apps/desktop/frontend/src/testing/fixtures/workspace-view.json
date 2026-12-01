@@ -5,15 +5,23 @@
   "environments": [
     {
       "id": 1,
-      "name": "dev"
+      "name": "dev",
+      "color": "gray",
+      "auto": true
     },
     {
       "id": 2,
-      "name": "staging"
+      "name": "staging",
+      "color": "orange",
+      "auto": true
     },
     {
       "id": 3,
-      "name": "production"
+      "name": "production",
+      "color": "red",
+      "auto": true
     }
-  ]
+  ],
+  "requests": 4,
+  "runtimeVars": 1
 }

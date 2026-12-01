@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"testing"
+	"time"
 
 	"github.com/acoradd/otter/src/internal/apperr"
 	"github.com/acoradd/otter/src/internal/store"
@@ -164,7 +165,7 @@ func TestEnvironmentCommands(t *testing.T) {
 	}
 
 	view := must(s.GetWorkspaceView(ctx, ws))
-	wantView := WorkspaceView{ID: ws, Name: "API", ActiveEnvironmentID: prod, Environments: []EnvironmentItem{{dev, "dev"}, {prod, "production"}}}
+	wantView := WorkspaceView{ID: ws, Name: "API", ActiveEnvironmentID: prod, Environments: []EnvironmentItem{{dev, "dev", "gray", true}, {prod, "production", "red", true}}}
 	if !reflect.DeepEqual(view, wantView) {
 		t.Fatalf("workspace view = %+v, want %+v", view, wantView)
 	}
@@ -196,12 +197,12 @@ func TestDeleteRuntimeVar(t *testing.T) {
 	rec := &emitted{}
 	s := NewWorkspaceService(db, rec.emit)
 	ws := must(s.CreateWorkspace(ctx, "API"))
-	wantCode(t, s.DeleteRuntimeVar(ctx, ws, "token"), apperr.NotFound)
-	wantCode(t, s.DeleteRuntimeVar(ctx, 999, "token"), apperr.NotFound)
+	wantCode(t, s.DeleteRuntimeVar(ctx, ws, 0, "token"), apperr.NotFound)
+	wantCode(t, s.DeleteRuntimeVar(ctx, 999, 0, "token"), apperr.NotFound)
 	rec.events = nil
 	// Scripts write runtime variables (step 7); here, through the preview's loader.
 	seedRuntime(t, db, ws, "token")
-	if err := s.DeleteRuntimeVar(ctx, ws, "token"); err != nil {
+	if err := s.DeleteRuntimeVar(ctx, ws, 0, "token"); err != nil {
 		t.Fatal(err)
 	}
 	if len(rec.events) != 1 || rec.events[0] != (event{EventRuntimeVarsChanged, ws}) {
@@ -211,7 +212,7 @@ func TestDeleteRuntimeVar(t *testing.T) {
 
 func seedRuntime(t *testing.T, db *store.DB, ws int64, key string) {
 	t.Helper()
-	if err := db.SetRuntimeVar(ctx, ws, 0, key, "value"); err != nil {
+	if err := db.SetRuntimeVar(ctx, ws, 0, key, "value", 0, time.Time{}); err != nil {
 		t.Fatal(err)
 	}
 }
