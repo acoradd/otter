@@ -1,7 +1,7 @@
 <ng-container *transloco="let t">
   <header class="topbar" [class.mac]="isMac" (dblclick)="onTitleDoubleClick($event)">
     <div class="brand">
-      <img class="brand-logo" src="favicon.png" alt="" />
+      <img class="brand-logo" src="logo.svg" alt="" />
       <span class="brand-name">{{ t('app.name') }}</span>
     </div>
     @if (store.workspaces().length) {

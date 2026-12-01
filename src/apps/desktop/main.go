@@ -22,6 +22,11 @@ import (
 //go:embed all:frontend/dist
 var assets embed.FS
 
+// The app's icon (docs/design/logo.svg), for its windows and the task bar.
+//
+//go:embed build/appicon.png
+var appIcon []byte
+
 // MainWindowName names the only window.
 const MainWindowName = "main"
 
@@ -69,6 +74,7 @@ func main() {
 	app := application.New(application.Options{
 		Name:        "Otter",
 		Description: "Lightweight HTTP client for large collections",
+		Icon:        appIcon,
 		Services: []application.Service{
 			service(NewAppService()),
 			service(NewSettingsService(db, emit)),
