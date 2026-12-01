@@ -5,12 +5,8 @@
     "name": "customers",
     "method": "",
     "url": "",
-    "pathIds": [
-      1
-    ],
-    "path": [
-      "customers"
-    ],
+    "pathIds": [1],
+    "path": ["customers"],
     "requests": 3
   },
   {
@@ -19,12 +15,8 @@
     "name": "List customers",
     "method": "GET",
     "url": "",
-    "pathIds": [
-      1
-    ],
-    "path": [
-      "customers"
-    ],
+    "pathIds": [1],
+    "path": ["customers"],
     "requests": 0
   },
   {
@@ -33,12 +25,8 @@
     "name": "Create customer",
     "method": "POST",
     "url": "{{baseUrl}}/v1/customers?expand=cards",
-    "pathIds": [
-      1
-    ],
-    "path": [
-      "customers"
-    ],
+    "pathIds": [1],
+    "path": ["customers"],
     "requests": 0
   }
 ]

@@ -3,9 +3,7 @@
   "workspaceId": 1,
   "folderId": 1,
   "name": "Create customer",
-  "path": [
-    "customers"
-  ],
+  "path": ["customers"],
   "draft": {
     "method": "POST",
     "url": "{{baseUrl}}/v1/customers?expand=cards",

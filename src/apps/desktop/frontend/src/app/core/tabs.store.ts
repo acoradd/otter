@@ -168,6 +168,48 @@ export class TabsStore {
     }
   }
 
+  /**
+   * Opens a tab again as it was left (session.store.ts): with its unsaved
+   * draft, if any. Returns its key, or null when it is gone.
+   */
+  async restore(
+    kind: TabKind,
+    id: number,
+    preview: boolean,
+    draft?: RequestDraft | FolderDraft | null,
+  ): Promise<string | null> {
+    const key = tabKey({ kind, id });
+    if (this.all().some((t) => tabKey(t) === key)) {
+      return key;
+    }
+    const tab = await this.load(kind, id, true);
+    if (!tab || tab === 'gone') {
+      return null;
+    }
+    tab.preview = preview && !draft;
+    if (draft) {
+      tab.draft = draft;
+    }
+    this.all.update((tabs) => (tabs.some((t) => tabKey(t) === key) ? tabs : [...tabs, tab]));
+    return key;
+  }
+
+  /** Opens again a request that was not saved yet; returns its new key. */
+  restoreNew(name: string, draft: RequestDraft): string {
+    const tab: Tab = {
+      kind: 'request',
+      id: nextNewId--,
+      workspaceId: this.workspaces.currentId(),
+      name,
+      path: [],
+      saved: newDraft(),
+      draft,
+      error: null,
+    };
+    this.all.update((tabs) => [...tabs, tab]);
+    return tabKey(tab);
+  }
+
   /** Keeps a preview tab: the next preview no longer replaces it. */
   pin(key: string): void {
     this.setTab(key, (t) => (t.preview ? { ...t, preview: false } : t));

@@ -25,9 +25,7 @@
         "kind": "folder",
         "id": 1,
         "name": "customers",
-        "path": [
-          "customers"
-        ]
+        "path": ["customers"]
       },
       "shadowed": [],
       "secret": false,
@@ -57,9 +55,7 @@
       },
       "shadowed": [],
       "secret": true,
-      "usedIn": [
-        "header:Authorization"
-      ]
+      "usedIn": ["header:Authorization"]
     }
   ],
   "headers": [
@@ -71,9 +67,7 @@
         "kind": "folder",
         "id": 1,
         "name": "customers",
-        "path": [
-          "customers"
-        ]
+        "path": ["customers"]
       },
       "shadowed": [],
       "ignored": false,

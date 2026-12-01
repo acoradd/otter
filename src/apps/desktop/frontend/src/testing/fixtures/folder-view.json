@@ -2,9 +2,7 @@
   "id": 1,
   "workspaceId": 1,
   "name": "customers",
-  "path": [
-    "customers"
-  ],
+  "path": ["customers"],
   "draft": {
     "vars": [
       {

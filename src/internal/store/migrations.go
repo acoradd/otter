@@ -204,4 +204,12 @@ var migrations = []migration{
 		`ALTER TABLE runtime_var ADD COLUMN request_id INTEGER REFERENCES request(id) ON DELETE SET NULL`,
 		`ALTER TABLE runtime_var ADD COLUMN set_at INTEGER NOT NULL DEFAULT 0`,
 	),
+	// What a workspace showed when Otter closed (open tabs, unsaved
+	// changes, expanded folders), as JSON the app reads back.
+	execAll(
+		`CREATE TABLE workspace_session (
+		  workspace_id INTEGER PRIMARY KEY REFERENCES workspace(id) ON DELETE CASCADE,
+		  data TEXT NOT NULL
+		)`,
+	),
 }

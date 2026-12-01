@@ -82,6 +82,14 @@ export function GetRuntimeVars(workspaceID: number, envID: number): $Cancellable
 }
 
 /**
+ * GetSession returns what the workspace showed when last left; empty the
+ * first time, or when what was stored cannot be read.
+ */
+export function GetSession(workspaceID: number): $CancellablePromise<$models.Session> {
+    return $Call.ByID(2789406864, workspaceID);
+}
+
+/**
  * GetWorkspaceSettings returns the network settings of a workspace.
  */
 export function GetWorkspaceSettings(workspaceID: number): $CancellablePromise<$models.WorkspaceSettings> {
@@ -128,6 +136,14 @@ export function RenameWorkspace(id: number, name: string): $CancellablePromise<v
  */
 export function SaveEnvironmentVars(id: number, vars: $models.EnvVarRow[] | null): $CancellablePromise<void> {
     return $Call.ByID(1331264044, id, vars);
+}
+
+/**
+ * SaveSession stores what the workspace shows. No event: only the app
+ * that shows it reads it back, at the next start.
+ */
+export function SaveSession(workspaceID: number, session: $models.Session): $CancellablePromise<void> {
+    return $Call.ByID(725839703, workspaceID, session);
 }
 
 /**

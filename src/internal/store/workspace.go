@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"strings"
 
 	"github.com/acoradd/otter/src/internal/apperr"
 )
@@ -104,4 +105,29 @@ func (d *DB) CountRequests(ctx context.Context, workspaceID int64) (int, error) 
 	err := d.db.QueryRowContext(ctx,
 		`SELECT COUNT(*) FROM request r JOIN folder f ON f.id = r.folder_id WHERE f.workspace_id = ?`, workspaceID).Scan(&n)
 	return n, err
+}
+
+// Session returns what a workspace showed when last left, as stored by
+// SetSession; "" when nothing was stored.
+func (d *DB) Session(ctx context.Context, workspaceID int64) (string, error) {
+	var data string
+	err := d.db.QueryRowContext(ctx, `SELECT data FROM workspace_session WHERE workspace_id = ?`, workspaceID).Scan(&data)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	return data, err
+}
+
+// SetSession stores what a workspace shows, replacing the previous one.
+func (d *DB) SetSession(ctx context.Context, workspaceID int64, data string) error {
+	_, err := d.db.ExecContext(ctx,
+		`INSERT INTO workspace_session (workspace_id, data) VALUES (?, ?)
+		 ON CONFLICT (workspace_id) DO UPDATE SET data = excluded.data`, workspaceID, data)
+	if err != nil {
+		if strings.Contains(err.Error(), "FOREIGN KEY") {
+			return apperr.New(apperr.NotFound)
+		}
+		return err
+	}
+	return nil
 }

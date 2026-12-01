@@ -235,3 +235,36 @@ func seedRuntime(t *testing.T, db *store.DB, ws int64, key string) {
 		t.Fatal(err)
 	}
 }
+
+func TestSession(t *testing.T) {
+	db := openDB(t)
+	s := NewWorkspaceService(db, func(string, any) {})
+	ws := must(s.CreateWorkspace(ctx, "API"))
+	if got := must(s.GetSession(ctx, ws)); len(got.Tabs) != 0 || len(got.Expanded) != 0 || got.Active != "" {
+		t.Fatalf("first session = %+v", got)
+	}
+	draft := RequestDraft{Method: "POST", URL: "https://api.test/x"}
+	want := Session{
+		Tabs: []SessionTab{
+			{Kind: "request", ID: 4, Preview: true},
+			{Kind: "request", ID: -1, Name: "New request", Request: &draft},
+			{Kind: "folder", ID: 2, Folder: &FolderDraft{}},
+		},
+		Active:   "request:-1",
+		Expanded: []int64{2, 3},
+	}
+	if err := s.SaveSession(ctx, ws, want); err != nil {
+		t.Fatal(err)
+	}
+	if got := must(s.GetSession(ctx, ws)); !reflect.DeepEqual(got, want) {
+		t.Errorf("session = %+v\nwant %+v", got, want)
+	}
+	// Unreadable data: start afresh.
+	if err := db.SetSession(ctx, ws, "[1,2"); err != nil {
+		t.Fatal(err)
+	}
+	if got := must(s.GetSession(ctx, ws)); len(got.Tabs) != 0 {
+		t.Errorf("broken session = %+v", got)
+	}
+	wantCode(t, s.SaveSession(ctx, 999, Session{}), apperr.NotFound)
+}

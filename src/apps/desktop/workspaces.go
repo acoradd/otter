@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"net/url"
 	"strconv"
 	"strings"
@@ -336,4 +337,57 @@ func (s *WorkspaceService) SaveWorkspaceSettings(ctx context.Context, workspaceI
 	}
 	s.emit(EventWorkspacesChanged, workspaceID)
 	return nil
+}
+
+// SessionTab is a tab open in a workspace. Its draft is kept only when it
+// holds changes not saved, or when the request is not saved yet (ID < 0).
+type SessionTab struct {
+	Kind    string        `json:"kind"`
+	ID      int64         `json:"id"`
+	Preview bool          `json:"preview"`
+	Name    string        `json:"name,omitempty"`
+	Request *RequestDraft `json:"request,omitempty"`
+	Folder  *FolderDraft  `json:"folder,omitempty"`
+}
+
+// Session is what a workspace shows, given back at the next start: its
+// tabs, the active one, and the expanded folders of the tree.
+type Session struct {
+	Tabs     []SessionTab `json:"tabs"`
+	Active   string       `json:"active"`
+	Expanded []int64      `json:"expanded"`
+}
+
+// GetSession returns what the workspace showed when last left; empty the
+// first time, or when what was stored cannot be read.
+func (s *WorkspaceService) GetSession(ctx context.Context, workspaceID int64) (Session, error) {
+	out := Session{Tabs: []SessionTab{}, Expanded: []int64{}}
+	data, err := s.db.Session(ctx, workspaceID)
+	if err != nil || data == "" {
+		return out, err
+	}
+	var stored Session
+	if json.Unmarshal([]byte(data), &stored) != nil {
+		return out, nil // an older shape: start afresh
+	}
+	for _, t := range stored.Tabs {
+		if t.Kind == "request" || t.Kind == "folder" {
+			out.Tabs = append(out.Tabs, t)
+		}
+	}
+	out.Active = stored.Active
+	if stored.Expanded != nil {
+		out.Expanded = stored.Expanded
+	}
+	return out, nil
+}
+
+// SaveSession stores what the workspace shows. No event: only the app
+// that shows it reads it back, at the next start.
+func (s *WorkspaceService) SaveSession(ctx context.Context, workspaceID int64, session Session) error {
+	data, err := json.Marshal(session)
+	if err != nil {
+		return err
+	}
+	return s.db.SetSession(ctx, workspaceID, string(data))
 }

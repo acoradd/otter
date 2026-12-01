@@ -60,6 +60,8 @@ export type {
     RuntimeVarRow,
     SearchHit,
     SecretsStatus,
+    Session,
+    SessionTab,
     Settings,
     TreeChange,
     TreeNode,

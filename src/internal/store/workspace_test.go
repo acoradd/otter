@@ -98,3 +98,29 @@ func TestSetActiveEnvironment(t *testing.T) {
 		t.Fatalf("active = %d after clearing, want 0", w.ActiveEnvironmentID)
 	}
 }
+
+func TestSession(t *testing.T) {
+	db := open(t)
+	ws, _ := db.CreateWorkspace(ctx, "API")
+	if s, err := db.Session(ctx, ws); err != nil || s != "" {
+		t.Fatalf("no session yet: %q, %v", s, err)
+	}
+	for _, data := range []string{`{"tabs":[]}`, `{"tabs":[1]}`} {
+		if err := db.SetSession(ctx, ws, data); err != nil {
+			t.Fatal(err)
+		}
+		if s, _ := db.Session(ctx, ws); s != data {
+			t.Errorf("session = %q, want %q", s, data)
+		}
+	}
+	wantCode(t, db.SetSession(ctx, 999, "{}"), apperr.NotFound)
+	// Deleting the workspace deletes its session.
+	if err := db.DeleteWorkspace(ctx, ws); err != nil {
+		t.Fatal(err)
+	}
+	var n int
+	db.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM workspace_session`).Scan(&n)
+	if n != 0 {
+		t.Errorf("%d sessions left", n)
+	}
+}

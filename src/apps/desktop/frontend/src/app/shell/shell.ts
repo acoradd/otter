@@ -25,6 +25,7 @@ import { NameForm } from '../shared/name-form';
 import { Sidebar } from '../sidebar/sidebar';
 import { FolderAnswer, FolderDialog } from '../shared/folder-dialog';
 import { TreeStore } from '../core/tree.store';
+import { SessionStore } from '../core/session.store';
 import { SearchPalette } from '../search/search-palette';
 import { EnvironmentPicker } from '../topbar/environment-picker';
 import { WorkspacePicker } from '../topbar/workspace-picker';
@@ -90,11 +91,15 @@ export class Shell {
   private readonly requestEditor = viewChild(RequestEditor);
   protected readonly searchFocus = inject(SearchFocus);
   protected readonly tree = inject(TreeStore);
+  /** Gives each workspace back as it was left, and keeps it. */
+  private readonly session = inject(SessionStore);
   /** The new request being saved: where it goes is asked. */
   protected readonly placing = computed(() => {
     const key = this.tabs.placing();
     const tab = key ? this.tabs.tabs().find((t) => tabKey(t) === key) : undefined;
-    return key && tab ? { key, workspaceId: tab.workspaceId, name: tab.name, error: tab.error } : null;
+    return key && tab
+      ? { key, workspaceId: tab.workspaceId, name: tab.name, error: tab.error }
+      : null;
   });
 
   protected async place(key: string, answer: FolderAnswer): Promise<void> {

@@ -511,6 +511,29 @@ export interface SecretsStatus {
 }
 
 /**
+ * Session is what a workspace shows, given back at the next start: its
+ * tabs, the active one, and the expanded folders of the tree.
+ */
+export interface Session {
+    "tabs": SessionTab[] | null;
+    "active": string;
+    "expanded": number[] | null;
+}
+
+/**
+ * SessionTab is a tab open in a workspace. Its draft is kept only when it
+ * holds changes not saved, or when the request is not saved yet (ID < 0).
+ */
+export interface SessionTab {
+    "kind": string;
+    "id": number;
+    "preview": boolean;
+    "name"?: string;
+    "request"?: RequestDraft | null;
+    "folder"?: FolderDraft | null;
+}
+
+/**
  * Settings are the app's preferences, stored in otter.db.
  */
 export interface Settings {

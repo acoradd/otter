@@ -90,7 +90,8 @@ export function demoBackend(): FakeBackend {
     .on('SearchService.Search', fixtures.searchCust())
     .on('WorkspaceService.GetWorkspaceSettings', fixtures.workspaceSettings())
     .on('SendService.GetCookies', [])
-    .on('SecretsService.GetSecretsStatus', { available: true });
+    .on('SecretsService.GetSecretsStatus', { available: true })
+    .on('WorkspaceService.GetSession', { tabs: [], active: '', expanded: [] });
 }
 
 /** Go with no workspace yet. */

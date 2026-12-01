@@ -36,9 +36,7 @@
         "kind": "folder",
         "id": 1,
         "name": "customers",
-        "path": [
-          "customers"
-        ]
+        "path": ["customers"]
       },
       "shadowed": [],
       "secret": false,
@@ -55,9 +53,7 @@
       },
       "shadowed": [],
       "secret": false,
-      "usedIn": [
-        "url"
-      ]
+      "usedIn": ["url"]
     },
     {
       "key": "apiKey",
@@ -70,9 +66,7 @@
       },
       "shadowed": [],
       "secret": true,
-      "usedIn": [
-        "header:Authorization"
-      ]
+      "usedIn": ["header:Authorization"]
     },
     {
       "key": "requestId",
@@ -81,9 +75,7 @@
       "source": null,
       "shadowed": [],
       "secret": false,
-      "usedIn": [
-        "header:Idempotency-Key"
-      ]
+      "usedIn": ["header:Idempotency-Key"]
     }
   ],
   "headers": [
@@ -95,9 +87,7 @@
         "kind": "folder",
         "id": 1,
         "name": "customers",
-        "path": [
-          "customers"
-        ]
+        "path": ["customers"]
       },
       "shadowed": [],
       "ignored": false,
@@ -200,9 +190,7 @@
       "secret": false
     }
   ],
-  "missing": [
-    "requestId"
-  ],
+  "missing": ["requestId"],
   "warnings": [
     {
       "code": "UNRESOLVED_VAR",
@@ -220,9 +208,7 @@
         "kind": "folder",
         "id": 1,
         "name": "customers",
-        "path": [
-          "customers"
-        ]
+        "path": ["customers"]
       },
       "shadowed": [],
       "secret": false,
@@ -264,9 +250,7 @@
         "kind": "folder",
         "id": 1,
         "name": "customers",
-        "path": [
-          "customers"
-        ]
+        "path": ["customers"]
       },
       "shadowed": [],
       "ignored": false,
