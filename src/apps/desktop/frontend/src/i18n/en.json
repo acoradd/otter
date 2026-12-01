@@ -332,7 +332,9 @@
     "curlCopied": "Copied",
     "preview": "Preview",
     "runScripts": "Run its JavaScript",
-    "scriptsHint": "Inline scripts only: nothing is loaded from the network, and the page cannot reach Otter."
+    "scriptsHint": "Inline scripts only: nothing is loaded from the network, and the page cannot reach Otter.",
+    "loadResources": "Load its stylesheets and images",
+    "resourcesHint": "Stylesheets, images, fonts and media are fetched from their servers, which then know the page was opened. Scripts from the network and the requests of scripts stay blocked."
   },
   "codegen": {
     "title": "Generate code",

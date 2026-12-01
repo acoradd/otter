@@ -332,7 +332,9 @@
     "curlCopied": "Copié",
     "preview": "Aperçu",
     "runScripts": "Exécuter son JavaScript",
-    "scriptsHint": "Scripts intégrés seulement : rien n’est chargé depuis le réseau, et la page n’a pas accès à Otter."
+    "scriptsHint": "Scripts intégrés seulement : rien n’est chargé depuis le réseau, et la page n’a pas accès à Otter.",
+    "loadResources": "Charger ses styles et images",
+    "resourcesHint": "Feuilles de style, images, polices et médias sont récupérés sur leurs serveurs, qui savent alors que la page a été ouverte. Les scripts venant du réseau et les appels des scripts restent bloqués."
   },
   "codegen": {
     "title": "Générer le code",

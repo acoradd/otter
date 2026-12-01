@@ -45,11 +45,17 @@ export class ResponsePanel {
   /** An HTML body drawn, in a sandbox: no request leaves it, scripts only when allowed. */
   protected readonly preview = signal(false);
   protected readonly scripts = signal(false);
+  /** Stylesheets, images, fonts and media of the page, loaded when asked. */
+  protected readonly resources = signal(false);
   protected readonly previewing = computed(() => this.preview() && this.language() === 'html');
   protected readonly previewDoc = computed(() =>
     this.previewing()
       ? this.sanitizer.bypassSecurityTrustHtml(
-          sandboxed(this.response()?.body ?? '', this.scripts()),
+          sandboxed(this.response()?.body ?? '', {
+            scripts: this.scripts(),
+            resources: this.resources(),
+            baseUrl: this.response()?.url ?? '',
+          }),
         )
       : '',
   );
@@ -164,24 +170,41 @@ export class ResponsePanel {
   }
 }
 
+/** What an HTML preview may do beyond drawing the page. */
+export interface PreviewOptions {
+  /** Inline scripts run (never scripts from the network). */
+  scripts: boolean;
+  /** Stylesheets, images, fonts and media load from the network. */
+  resources: boolean;
+  /** The response's URL: relative paths of the resources start there. */
+  baseUrl: string;
+}
+
 /**
  * An HTML body made safe to draw: a Content-Security-Policy, first in the
  * document, lets nothing load from the network (images, styles, scripts,
- * fonts, frames, requests); inline styles and data: images stay. Inline
- * scripts run only when allowed, and the iframe's sandbox keeps them away
- * from Otter either way.
+ * fonts, frames, requests); inline styles and data: images stay. When
+ * asked, stylesheets, images, fonts and media load too, relative to the
+ * response's URL; scripts from the network and the requests of scripts
+ * never do. Inline scripts run only when allowed, and the iframe's sandbox
+ * keeps them away from Otter either way.
  */
-export function sandboxed(html: string, scripts: boolean): string {
+export function sandboxed(html: string, o: PreviewOptions): string {
+  const net = o.resources ? ' http: https:' : '';
   const policy = [
     "default-src 'none'",
-    "style-src 'unsafe-inline'",
-    'img-src data:',
-    'font-src data:',
-    `script-src ${scripts ? "'unsafe-inline'" : "'none'"}`,
+    `style-src 'unsafe-inline'${net}`,
+    `img-src data:${net}`,
+    `font-src data:${net}`,
+    `media-src${net || " 'none'"}`,
+    `script-src ${o.scripts ? "'unsafe-inline'" : "'none'"}`,
     "form-action 'none'",
   ].join('; ');
   // Drawn as a browser would: light, unless the page says otherwise.
-  const base =
+  let head =
     '<meta name="color-scheme" content="light"><style>html{background:#fff;color:#000}</style>';
-  return `<meta http-equiv="Content-Security-Policy" content="${policy}">` + base + html;
+  if (o.resources && /^https?:\/\//i.test(o.baseUrl)) {
+    head = `<base href="${o.baseUrl.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}">` + head;
+  }
+  return `<meta http-equiv="Content-Security-Policy" content="${policy}">` + head + html;
 }

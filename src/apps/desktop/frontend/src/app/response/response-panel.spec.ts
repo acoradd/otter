@@ -77,6 +77,18 @@ describe('Sending', () => {
     expect(frame.srcdoc).toContain("script-src 'unsafe-inline'");
     expect(frame.srcdoc).toContain("default-src 'none'"); // still nothing from the network
 
+    // Stylesheets and images when asked, relative to the response's URL; never scripts from the network.
+    expect(frame.srcdoc).not.toContain('<base');
+    expect(frame.srcdoc).toContain('img-src data:;');
+    (find(fixture, 'app-response-panel .scripts:nth-of-type(2) input') as HTMLInputElement).click();
+    await settle(fixture);
+    frame = find(fixture, 'app-response-panel iframe') as HTMLIFrameElement;
+    expect(frame.srcdoc).toContain(`<base href="${fixtures.responseView().url}">`);
+    expect(frame.srcdoc).toContain("style-src 'unsafe-inline' http: https:");
+    expect(frame.srcdoc).toContain('img-src data: http: https:');
+    expect(frame.srcdoc).toContain("script-src 'unsafe-inline';"); // inline only
+    expect(frame.srcdoc).toContain("default-src 'none'"); // no requests from scripts
+
     await click(fixture, 'Raw', 'app-response-panel .seg button');
     expect(fixture.nativeElement.querySelector('app-response-panel iframe')).toBeNull();
   });

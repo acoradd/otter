@@ -159,6 +159,14 @@
                     />
                     {{ t('response.runScripts') }}
                   </label>
+                  <label class="check scripts" [attr.title]="t('response.resourcesHint')">
+                    <input
+                      type="checkbox"
+                      [checked]="resources()"
+                      (change)="resources.set($any($event.target).checked)"
+                    />
+                    {{ t('response.loadResources') }}
+                  </label>
                 }
                 @if (format().detected) {
                   <span
