@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strconv"
 	"testing"
 
 	"github.com/acoradd/otter/src/internal/apperr"
@@ -56,7 +57,7 @@ func TestOpenSetsUpTheDatabase(t *testing.T) {
 	}
 	for name, want := range map[string]string{
 		"application_id": "1330926674", // "OTTR"
-		"user_version":   "1",
+		"user_version":   strconv.Itoa(len(migrations)),
 		"journal_mode":   "wal",
 		"foreign_keys":   "1",
 	} {

@@ -4,6 +4,7 @@
 import * as AppService from "./appservice.js";
 import * as CodeService from "./codeservice.js";
 import * as EditorService from "./editorservice.js";
+import * as ExportService from "./exportservice.js";
 import * as ImportService from "./importservice.js";
 import * as PreviewService from "./previewservice.js";
 import * as SearchService from "./searchservice.js";
@@ -16,6 +17,7 @@ export {
     AppService,
     CodeService,
     EditorService,
+    ExportService,
     ImportService,
     PreviewService,
     SearchService,
@@ -39,14 +41,22 @@ export type {
     EnvVarRow,
     EnvironmentItem,
     EnvironmentView,
+    ExportDone,
+    ExportRequest,
     FolderChoice,
     FolderDraft,
     FolderView,
     HeaderRow,
     HistoryItem,
+    ImportAnalysis,
+    ImportDestination,
+    ImportDone,
+    ImportInput,
     RequestDraft,
     RequestView,
     ResponseView,
+    ResyncAdded,
+    ResyncAnalysis,
     RuntimeVarRow,
     SearchHit,
     SecretsStatus,

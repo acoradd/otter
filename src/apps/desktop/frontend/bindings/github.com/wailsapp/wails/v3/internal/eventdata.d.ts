@@ -15,6 +15,7 @@ declare module "@wailsio/runtime" {
             "environment.changed": number;
             "folder.changed": number;
             "history.changed": number;
+            "import.filesDropped": string[] | null;
             "request.changed": number;
             "runtimeVars.changed": number;
             "settings.changed": main$0.Settings;

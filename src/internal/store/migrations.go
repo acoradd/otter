@@ -180,4 +180,20 @@ var migrations = []migration{
 		  INSERT INTO request_fts_tri(rowid, name, url) VALUES (new.id, new.name, new.url);
 		END`,
 	),
+	// Requests created by a resynchronizable import, with the hash of each as
+	// imported: a request whose hash changed was edited locally. A request
+	// deleted locally keeps its row (request_id NULL), so a resync does not
+	// bring it back.
+	execAll(
+		`CREATE TABLE import_item (
+		  id INTEGER PRIMARY KEY,
+		  source_id INTEGER NOT NULL REFERENCES import_source(id) ON DELETE CASCADE,
+		  request_id INTEGER REFERENCES request(id) ON DELETE SET NULL,
+		  key TEXT NOT NULL,
+		  hash TEXT NOT NULL,
+		  UNIQUE (source_id, key)
+		)`,
+		`CREATE INDEX idx_import_item_request ON import_item(request_id)`,
+		`CREATE INDEX idx_import_source_folder ON import_source(folder_id)`,
+	),
 }

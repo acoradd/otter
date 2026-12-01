@@ -1,0 +1,189 @@
+<ng-container *transloco="let t">
+  <div class="backdrop" (click)="close()"></div>
+  <div class="dialog transfer" role="dialog" [attr.aria-label]="t('transfer.importTitle')">
+    <h2>{{ t('transfer.importTitle') }}</h2>
+
+    @if (dropped()) {
+      <p class="alert" role="status">{{ t('transfer.secretsDropped', { count: dropped() }) }}</p>
+      <div class="dialog-actions">
+        <button type="button" class="btn primary" (click)="close()">{{ t('common.close') }}</button>
+      </div>
+    } @else {
+      <section class="field">
+        <span class="label">{{ t('transfer.source') }}</span>
+        <div class="seg" role="group" [attr.aria-label]="t('transfer.source')">
+          @for (s of sources; track s) {
+            <button type="button" [class.active]="source() === s" (click)="setSource(s)">
+              {{ t('transfer.sources.' + s) }}
+            </button>
+          }
+        </div>
+      </section>
+
+      @switch (source()) {
+        @case ('file') {
+          <section class="field">
+            <div class="row">
+              <button type="button" class="btn" (click)="chooseFiles()">
+                {{ t('transfer.chooseFiles') }}
+              </button>
+              @if (paths().length) {
+                <ul class="files">
+                  @for (p of paths(); track p) {
+                    <li [attr.title]="p">{{ fileName(p) }}</li>
+                  }
+                </ul>
+              }
+            </div>
+            @if (!paths().length) {
+              <p class="hint">{{ t('transfer.noFiles') }}</p>
+            }
+          </section>
+        }
+        @case ('url') {
+          <section class="field">
+            <label class="label" for="import-url">{{ t('transfer.urlLabel') }}</label>
+            <div class="row">
+              <input
+                id="import-url"
+                class="input grow mono"
+                placeholder="https://api.example.com/openapi.json"
+                [value]="url()"
+                (input)="url.set($any($event.target).value); reset()"
+                (keydown.enter)="canAnalyze() && analyze()"
+              />
+              <button
+                type="button"
+                class="btn"
+                [disabled]="!canAnalyze() || busy()"
+                (click)="analyze()"
+              >
+                {{ t(busy() && !analysis() ? 'transfer.analyzing' : 'transfer.analyze') }}
+              </button>
+            </div>
+            <p class="hint">{{ t('transfer.urlHint') }}</p>
+          </section>
+        }
+        @case ('text') {
+          <section class="field">
+            <label class="label" for="import-text">{{ t('transfer.textLabel') }}</label>
+            <textarea
+              id="import-text"
+              class="input mono"
+              rows="6"
+              [placeholder]="t('transfer.textPlaceholder')"
+              [value]="text()"
+              (input)="text.set($any($event.target).value); reset()"
+            ></textarea>
+            <div class="row end">
+              <button
+                type="button"
+                class="btn"
+                [disabled]="!canAnalyze() || busy()"
+                (click)="analyze()"
+              >
+                {{ t(busy() && !analysis() ? 'transfer.analyzing' : 'transfer.analyze') }}
+              </button>
+            </div>
+          </section>
+        }
+      }
+
+      @if (analysis(); as a) {
+        <section class="card analysis" aria-live="polite">
+          <p class="what">
+            <strong>{{ a.name }}</strong>
+            <span class="pill muted">{{ t('transfer.formats.' + a.format) }}</span>
+          </p>
+          <p>{{ t('transfer.summary', { folders: a.folders, requests: a.requests }) }}</p>
+          @if (a.environments?.length) {
+            <p>{{ t('transfer.environments', { names: names(a.environments) }) }}</p>
+          }
+          @if (a.noKeyring) {
+            <p class="alert">{{ t('transfer.noKeyring', { count: a.secrets }) }}</p>
+          }
+          <app-transfer-warnings [warnings]="a.warnings" />
+        </section>
+
+        <section class="field">
+          <span class="label">{{ t('transfer.destination') }}</span>
+          <div class="seg" role="group" [attr.aria-label]="t('transfer.destination')">
+            <button type="button" [class.active]="target() === 'new'" (click)="target.set('new')">
+              {{ t('transfer.newWorkspace') }}
+            </button>
+            <button
+              type="button"
+              [class.active]="target() === 'existing'"
+              [disabled]="!store.workspaces().length"
+              (click)="target.set('existing')"
+            >
+              {{ t('transfer.existingWorkspace') }}
+            </button>
+          </div>
+        </section>
+        @if (target() === 'existing') {
+          <div class="grid">
+            <label class="label" for="import-ws">{{ t('transfer.workspace') }}</label>
+            <select
+              id="import-ws"
+              class="input"
+              (change)="workspaceId.set(+$any($event.target).value); parentId.set(0)"
+            >
+              @for (w of store.workspaces(); track w.id) {
+                <option [value]="w.id" [selected]="w.id === workspaceId()">{{ w.name }}</option>
+              }
+            </select>
+            <label class="label" for="import-folder">{{ t('transfer.folder') }}</label>
+            <select
+              id="import-folder"
+              class="input"
+              (change)="parentId.set(+$any($event.target).value)"
+            >
+              <option value="0" [selected]="parentId() === 0">{{ t('tree.root') }}</option>
+              @for (f of folders(); track f.id) {
+                <option [value]="f.id" [selected]="f.id === parentId()">
+                  {{ folderLabel(f) }}
+                </option>
+              }
+            </select>
+          </div>
+        }
+        <div class="grid">
+          <label class="label" for="import-name">{{ t('transfer.name') }}</label>
+          <input
+            id="import-name"
+            class="input"
+            [value]="name()"
+            (input)="name.set($any($event.target).value)"
+          />
+        </div>
+        @if (a.resyncable) {
+          <label class="check">
+            <input
+              type="checkbox"
+              [checked]="keepUrl()"
+              (change)="keepUrl.set($any($event.target).checked)"
+            />
+            {{ t('transfer.keepUrl') }}
+          </label>
+        }
+      }
+
+      @if (error(); as err) {
+        <div class="alert" role="alert">{{ t(errorKey(err.code), err.params ?? {}) }}</div>
+      }
+
+      <div class="dialog-actions">
+        <button type="button" class="btn" (click)="close()">{{ t('common.cancel') }}</button>
+        <button
+          type="button"
+          class="btn primary"
+          [disabled]="!analysis() || busy()"
+          (click)="run()"
+        >
+          {{ t(busy() && analysis() ? 'transfer.importing' : 'transfer.import') }}
+        </button>
+      </div>
+    }
+  </div>
+</ng-container>

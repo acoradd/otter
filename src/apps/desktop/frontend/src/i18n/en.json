@@ -49,7 +49,10 @@
     "namePlaceholder": "Workspace name",
     "deleteConfirm": "Delete “{name}” and everything in it? This cannot be undone.",
     "settings": "Workspace settings",
-    "settingsTitle": "{name}: settings"
+    "settingsTitle": "{name}: settings",
+    "more": "More actions",
+    "import": "Import…",
+    "export": "Export…"
   },
   "environments": {
     "title": "Environments",
@@ -77,7 +80,8 @@
     "title": "Welcome to Otter",
     "subtitle": "Select a request in the sidebar, or create one.",
     "noWorkspace": "Create a workspace to organise your requests.",
-    "version": "Version {version}"
+    "version": "Version {version}",
+    "import": "Import a collection"
   },
   "errors": {
     "INTERNAL": "Something went wrong. Try again; if it persists, restart Otter.",
@@ -113,7 +117,17 @@
     "KEYRING_UNAVAILABLE": "The keyring of your system is not available: secret values cannot be saved.",
     "SECRET_UNREADABLE": "A secret cannot be read here: enter it again.",
     "INVALID_PROXY": "“{url}” is not a proxy Otter can use (http://, https:// or socks5://host:port).",
-    "CLIENT_KEY_REQUIRED": "A client certificate needs its key, and a key its certificate."
+    "CLIENT_KEY_REQUIRED": "A client certificate needs its key, and a key its certificate.",
+    "IMPORT_UNKNOWN_FORMAT": "Otter does not recognize this format. It reads Otter collections, OpenAPI 3 and Swagger 2, Postman collections v2 and environments, and cURL commands.",
+    "IMPORT_INVALID_FILE": "{reason, select, json {The file is not valid JSON.} yaml {The file is not valid YAML or JSON.} openapi {The document is not an OpenAPI 3 or Swagger 2 document.} postmanV1 {Postman v1 collections are not supported: export it again from Postman as v2.1.} other {The file cannot be read.}}",
+    "IMPORT_TOO_NEW": "This file was written by a newer Otter: update Otter to import it.",
+    "IMPORT_EXPIRED": "This analysis is no longer available: analyze again.",
+    "IMPORT_SEVERAL_COLLECTIONS": "Choose one collection at a time, with its environments.",
+    "IMPORT_EMPTY": "There is nothing to import.",
+    "FILE_UNREADABLE": "“{path}” cannot be read.",
+    "FETCH_STATUS": "The server answered {status}.",
+    "FETCH_TOO_LARGE": "The document is too large (over 50 MB).",
+    "EXPORT_FORMAT": "Otter cannot export to this format."
   },
   "tree": {
     "title": "Requests",
@@ -130,7 +144,12 @@
     "moveFilter": "Filter folders",
     "root": "Workspace root",
     "noMatch": "No matching folder",
-    "editFolder": "Folder variables and headers"
+    "editFolder": "Folder variables and headers",
+    "importHere": "Import here…",
+    "exportFolder": "Export this folder…",
+    "resync": "Resynchronize…",
+    "synced": "Imported from an OpenAPI URL",
+    "import": "Import…"
   },
   "tabs": {
     "close": "Close {name}",
@@ -307,5 +326,93 @@
     "cookieName": "Name",
     "noCookies": "No cookie received since Otter started.",
     "jarOff": "Cookies are not kept for this workspace."
+  },
+  "transfer": {
+    "importTitle": "Import",
+    "source": "Source",
+    "sources": {
+      "file": "Files",
+      "url": "URL",
+      "text": "Paste"
+    },
+    "chooseFiles": "Choose files…",
+    "noFiles": "Otter collections, OpenAPI 3 and Swagger 2, Postman collections and environments, cURL commands. You can also drop files on the window.",
+    "urlLabel": "Document URL",
+    "urlHint": "Fetched with the network settings of the open workspace.",
+    "textLabel": "Content",
+    "textPlaceholder": "Paste cURL commands, or a collection in JSON or YAML",
+    "analyze": "Analyze",
+    "analyzing": "Analyzing…",
+    "formats": {
+      "otter": "Otter collection",
+      "openapi": "OpenAPI document",
+      "postman": "Postman",
+      "curl": "cURL commands"
+    },
+    "summary": "{folders, plural, =0 {No folder} one {# folder} other {# folders}}, {requests, plural, =0 {no request} one {# request} other {# requests}}",
+    "environments": "Environments: {names}",
+    "noKeyring": "{count, plural, one {# secret value will be left empty} other {# secret values will be left empty}}: the keyring of your system is not available.",
+    "warningsTitle": "Converted with losses",
+    "times": "×{count}",
+    "destination": "Destination",
+    "newWorkspace": "New workspace",
+    "existingWorkspace": "Existing workspace",
+    "workspace": "Workspace",
+    "folder": "In folder",
+    "name": "Name",
+    "keepUrl": "Keep the URL to resynchronize later",
+    "import": "Import",
+    "importing": "Importing…",
+    "secretsDropped": "Imported. {count, plural, one {# secret value was left empty: enter it again} other {# secret values were left empty: enter them again}} in the environments.",
+    "exportTitle": "Export “{name}”",
+    "format": "Format",
+    "exportFormats": {
+      "otter": "Otter",
+      "openapi": "OpenAPI 3.1",
+      "postman": "Postman v2.1"
+    },
+    "exportHints": {
+      "otter": "Everything, environments included, read back by Otter without loss.",
+      "openapi": "Folders become tags and requests operations. Scripts, ignored headers and variables are lost.",
+      "postman": "Folder headers go on each request. Environments, scripts and variables below the root are lost."
+    },
+    "fileFormat": "File",
+    "examples": "Request bodies as examples",
+    "servers": "Environments as servers",
+    "includeSecrets": "Include secret values",
+    "secretsWarning": "Secret values will be written in clear in the file: anyone who gets it can read them.",
+    "export": "Export…",
+    "exporting": "Exporting…",
+    "exported": "Exported to:",
+    "resyncTitle": "Resynchronize “{name}”",
+    "reading": "Reading the document…",
+    "lastSync": "Last synchronized: {date}",
+    "same": "The document has not changed since the last synchronization.",
+    "added": "{count, plural, one {# request to add} other {# requests to add}}",
+    "updated": "{count, plural, one {# request to update} other {# requests to update}}",
+    "conflicts": "{count, plural, one {# request changed in the document but edited here: left as it is} other {# requests changed in the document but edited here: left as they are}}",
+    "removed": "{count, plural, one {# request gone from the document: delete it yourself if you want} other {# requests gone from the document: delete them yourself if you want}}",
+    "unchanged": "{count, plural, one {# request unchanged} other {# requests unchanged}}",
+    "apply": "Apply",
+    "applying": "Applying…",
+    "nothing": "Nothing to apply.",
+    "warnings": {
+      "AUTH_NOT_SUPPORTED": "“{type}” authentication is not supported: set its header by hand.",
+      "BASIC_AUTH_VARIABLES": "Basic authentication made of variables: set a basicAuth variable to the Base64 of user:password.",
+      "SCRIPT_NOT_CONVERTED": "{kind, select, test {Postman test scripts} prerequest {Pre-request scripts} other {Post-request scripts}} are not converted.",
+      "GRAPHQL_AS_JSON": "GraphQL bodies become JSON bodies (query and variables).",
+      "IGNORED_HEADER_LOST": "Ignored headers have no equivalent: left out.",
+      "VARIABLES_LOST": "{level, select, folder {Folder variables} other {Request variables}} have no equivalent in Postman.",
+      "ENVIRONMENTS_LOST": "Environments are not written: a Postman collection holds none.",
+      "FILE_PATH_MISSING": "A body file has no path: choose it again.",
+      "OAUTH_MANUAL": "“{scheme}” uses OAuth2 or OpenID Connect: set the accessToken variable by hand.",
+      "EXTERNAL_REF": "“{ref}” points to another file: left out.",
+      "OPTIONAL_QUERY_SKIPPED": "Optional query parameters are left out of the URLs.",
+      "NO_SERVER": "The document has no server: set baseUrl by hand.",
+      "RELATIVE_SERVER": "The server “{url}” is relative: set baseUrl to a full URL.",
+      "MERGED_OPERATIONS": "Requests with the same method and path are merged into one operation.",
+      "VARIABLE_INHERITANCE_LOST": "Folder and request variables are not written: OpenAPI has none.",
+      "REQUEST_WITHOUT_URL": "Requests without a URL are left out."
+    }
   }
 }

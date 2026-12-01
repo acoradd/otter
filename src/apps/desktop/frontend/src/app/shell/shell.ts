@@ -22,6 +22,10 @@ import { FolderTab, RequestTab, Tab, TabsStore, isDirty, tabKey } from '../core/
 import { FolderEditor } from '../editors/folder-editor';
 import { RequestEditor } from '../editors/request-editor';
 import { TabBar } from '../editors/tab-bar';
+import { ExportDialog } from '../transfer/export-dialog';
+import { ImportDialog } from '../transfer/import-dialog';
+import { ResyncDialog } from '../transfer/resync-dialog';
+import { Transfer } from '../transfer/transfer';
 
 /**
  * Main window: the top bar (it is the window's title bar, see main.go), the
@@ -39,15 +43,19 @@ import { TabBar } from '../editors/tab-bar';
     TabBar,
     RequestEditor,
     FolderEditor,
+    ImportDialog,
+    ExportDialog,
+    ResyncDialog,
   ],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(document:keydown)': 'onKeydown($event)' },
+  host: { '(document:keydown)': 'onKeydown($event)', 'data-file-drop-target': '' },
 })
 export class Shell {
   protected readonly store = inject(WorkspaceStore);
   protected readonly tabs = inject(TabsStore);
+  protected readonly transfer = inject(Transfer);
   private readonly transloco = inject(TranslocoService);
 
   // On Windows and Linux the bar holds the window buttons; on macOS the

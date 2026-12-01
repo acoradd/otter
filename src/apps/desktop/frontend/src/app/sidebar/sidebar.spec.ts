@@ -1,9 +1,10 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { choose, click, find, render, settle, text, type } from '../../testing/render';
+import { buttons, choose, click, find, render, settle, text, type } from '../../testing/render';
 import { demoBackend } from '../../testing/workspace';
 import { AppSettings } from '../core/settings.store';
 import { WorkspaceStore } from '../core/workspace.store';
+import { Transfer } from '../transfer/transfer';
 import { Sidebar } from './sidebar';
 
 async function renderSidebar() {
@@ -12,6 +13,13 @@ async function renderSidebar() {
   await TestBed.inject(WorkspaceStore).refresh();
   await settle(fixture);
   return fixture;
+}
+
+/** Opens the workspace menu and picks an action. */
+async function menu(fixture: ComponentFixture<Sidebar>, label: string): Promise<void> {
+  find(fixture, 'button[aria-label="More actions"]').click();
+  await settle(fixture);
+  await click(fixture, label, '[role="menuitem"]');
 }
 
 describe('Sidebar', () => {
@@ -53,20 +61,44 @@ describe('Sidebar', () => {
     await type(fixture, input(), 'Orders');
     await click(fixture, 'Create');
 
-    find(fixture, 'button[aria-label="Rename workspace"]').click();
-    await settle(fixture);
+    await menu(fixture, 'Rename workspace');
     expect(input().value).toBe('Payments API');
     await type(fixture, input(), 'Payments');
     await click(fixture, 'Rename');
 
-    find(fixture, 'button[aria-label="Delete workspace"]').click();
-    await settle(fixture);
+    await menu(fixture, 'Delete workspace');
     expect(text(fixture)).toContain('Delete “Payments API” and everything in it?');
     await click(fixture, 'Delete');
 
     expect(backend.argsOf('WorkspaceService.CreateWorkspace')).toEqual([['Orders']]);
     expect(backend.argsOf('WorkspaceService.RenameWorkspace')).toEqual([[1, 'Payments']]);
     expect(backend.argsOf('WorkspaceService.DeleteWorkspace')).toEqual([[1]]);
+  });
+
+  it('opens the settings, the import and the export from the workspace menu', async () => {
+    demoBackend();
+    const fixture = await renderSidebar();
+    const transfer = TestBed.inject(Transfer);
+    let settings = 0;
+    fixture.componentInstance.workspaceSettings.subscribe(() => settings++);
+
+    find(fixture, 'button[aria-label="More actions"]').click();
+    await settle(fixture);
+    expect(buttons(fixture, '[role="menuitem"]').map((b) => b.textContent?.trim())).toEqual([
+      'Rename workspace',
+      'Workspace settings',
+      'Import…',
+      'Export…',
+      'Delete workspace',
+    ]);
+    await click(fixture, 'Workspace settings', '[role="menuitem"]');
+    expect(settings).toBe(1);
+    expect(buttons(fixture, '[role="menuitem"]')).toEqual([]);
+
+    await menu(fixture, 'Import…');
+    expect(transfer.importing()).toEqual({ workspaceId: 1, parentId: 0, paths: [] });
+    await menu(fixture, 'Export…');
+    expect(transfer.exporting()).toEqual({ workspaceId: 1, folderId: 0, name: 'Payments API' });
   });
 
   it('refetches the workspace when Go says its environments changed', async () => {

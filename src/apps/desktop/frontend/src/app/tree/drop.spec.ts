@@ -11,6 +11,7 @@ const folder = (id: number, name: string): TreeNode => ({
   name,
   method: '',
   hasChildren: true,
+  synced: false,
 });
 const request = (id: number, name: string): TreeNode => ({
   kind: R,
@@ -18,6 +19,7 @@ const request = (id: number, name: string): TreeNode => ({
   name,
   method: 'GET',
   hasChildren: false,
+  synced: false,
 });
 
 // root: users (expanded: admin (expanded: purge), list, create), orders

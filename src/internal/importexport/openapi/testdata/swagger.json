@@ -1,0 +1,37 @@
+{
+  "swagger": "2.0",
+  "info": { "title": "Legacy", "version": "1" },
+  "basePath": "/api",
+  "schemes": ["http"],
+  "consumes": ["application/json"],
+  "securityDefinitions": {
+    "key": { "type": "apiKey", "in": "query", "name": "api_key" },
+    "basic": { "type": "basic" }
+  },
+  "security": [{ "key": [] }],
+  "paths": {
+    "/users/{id}": {
+      "put": {
+        "tags": ["users"],
+        "operationId": "updateUser",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "type": "integer", "default": 7 },
+          { "name": "body", "in": "body", "schema": { "$ref": "#/definitions/User" } }
+        ]
+      }
+    },
+    "/avatar": {
+      "post": {
+        "security": [{ "basic": [] }],
+        "consumes": ["multipart/form-data"],
+        "parameters": [
+          { "name": "image", "in": "formData", "type": "file" },
+          { "name": "alt", "in": "formData", "type": "string", "default": "me" }
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "User": { "type": "object", "properties": { "name": { "type": "string" }, "admin": { "type": "boolean" } } }
+  }
+}

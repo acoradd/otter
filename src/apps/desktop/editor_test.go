@@ -22,6 +22,14 @@ func (f *fakeDialogs) SaveFile(dir, name string) (string, error) {
 	return f.save, nil
 }
 
+func (f *fakeDialogs) OpenFiles(dir string) ([]string, error) {
+	f.dirs = append(f.dirs, dir)
+	if f.answer == "" {
+		return nil, nil
+	}
+	return []string{f.answer}, nil
+}
+
 func (f *fakeDialogs) OpenFile(dir string) (string, error) {
 	f.dirs = append(f.dirs, dir)
 	return f.answer, nil

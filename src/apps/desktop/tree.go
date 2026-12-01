@@ -35,6 +35,9 @@ type TreeNode struct {
 	Method string `json:"method"`
 	// HasChildren: a folder that can be expanded.
 	HasChildren bool `json:"hasChildren"`
+	// Synced: a folder imported from an OpenAPI URL, that can be
+	// resynchronized.
+	Synced bool `json:"synced"`
 }
 
 // FolderChoice is a folder offered by "Move to", with its path from the root.
@@ -62,7 +65,7 @@ func (s *TreeService) GetChildren(ctx context.Context, workspaceID, folderID int
 	}
 	out := make([]TreeNode, len(nodes))
 	for i, n := range nodes {
-		out[i] = TreeNode{Kind: NodeKind(n.Kind), ID: n.ID, Name: n.Name, Method: n.Method, HasChildren: n.HasChildren}
+		out[i] = TreeNode{Kind: NodeKind(n.Kind), ID: n.ID, Name: n.Name, Method: n.Method, HasChildren: n.HasChildren, Synced: n.Synced}
 	}
 	return out, nil
 }

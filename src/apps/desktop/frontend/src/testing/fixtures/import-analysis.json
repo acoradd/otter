@@ -1,0 +1,40 @@
+{
+  "token": "import-token",
+  "format": "postman",
+  "name": "Shop API",
+  "folders": 2,
+  "requests": 7,
+  "environments": [
+    "Dev"
+  ],
+  "secrets": 1,
+  "noKeyring": true,
+  "warnings": [
+    {
+      "code": "SCRIPT_NOT_CONVERTED",
+      "params": {
+        "kind": "prerequest"
+      },
+      "count": 1
+    },
+    {
+      "code": "SCRIPT_NOT_CONVERTED",
+      "params": {
+        "kind": "test"
+      },
+      "count": 1
+    },
+    {
+      "code": "AUTH_NOT_SUPPORTED",
+      "params": {
+        "type": "oauth2"
+      },
+      "count": 1
+    },
+    {
+      "code": "GRAPHQL_AS_JSON",
+      "count": 1
+    }
+  ],
+  "resyncable": false
+}

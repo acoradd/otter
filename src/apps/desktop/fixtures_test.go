@@ -117,7 +117,24 @@ func TestWriteFrontendFixtures(t *testing.T) {
 		}
 	})
 	response := must(send.SendRequest(ctx, createCustomer, draft))
+	// Import and resync of the samples, with fixed tokens.
+	docs := fakeFetch{"https://pets.test/openapi.yaml": specV1}
+	imports := importService(db, docs, nil, false)
+	analysis := must(imports.AnalyzeImport(ctx, ImportInput{Paths: []string{postmanDir + "shop.postman_collection.json", postmanDir + "dev.postman_environment.json"}}))
+	analysis.Token = "import-token"
+	pets := must(imports.AnalyzeImport(ctx, ImportInput{URL: "https://pets.test/openapi.yaml"}))
+	petsImport := must(imports.RunImport(ctx, pets.Token, ImportDestination{KeepURL: true}))
+	petsFolder := petsImport.FolderID
+	docs["https://pets.test/openapi.yaml"] = specV2
+	resync := must(imports.AnalyzeResync(ctx, petsFolder))
+	resync.Token = "resync-token"
+	if err := db.DeleteWorkspace(ctx, petsImport.WorkspaceID); err != nil {
+		t.Fatal(err)
+	}
+
 	fixtures := map[string]any{
+		"import-analysis":    analysis,
+		"resync-analysis":    resync,
 		"app-info":           AppInfo{Version: "1.0.0"},
 		"settings":           must(settings.GetSettings(ctx)),
 		"workspaces":         must(workspaces.ListWorkspaces(ctx)),

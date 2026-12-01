@@ -143,49 +143,18 @@ func (d *DB) LoadRequest(ctx context.Context, id int64) (Request, error) {
 // SaveRequest checks and stores what the editor sends, in one transaction.
 // The method is upper-cased; blank rows are dropped.
 func (d *DB) SaveRequest(ctx context.Context, id int64, e RequestEdit) error {
-	e.Method = strings.ToUpper(strings.TrimSpace(e.Method))
-	if !methodToken.MatchString(e.Method) {
-		return apperr.New(CodeInvalidMethod).With("method", e.Method)
-	}
-	if !bodyTypes[e.BodyType] {
-		return apperr.New(apperr.InvalidInput)
-	}
-	if e.TimeoutMS < 1 || e.TimeoutMS > maxTimeoutMS {
-		return apperr.New(CodeInvalidTimeout)
-	}
-	if e.MaxRedirects < 0 || e.MaxRedirects > maxMaxRedirects {
-		return apperr.New(CodeInvalidMaxRedirects)
-	}
-	vars, err := cleanVars(e.Vars)
+	e, err := checkRequest(e)
 	if err != nil {
 		return err
 	}
-	headers, err := cleanHeaders(e.Headers)
-	if err != nil {
-		return err
-	}
-	fields := make([]BodyField, 0, len(e.BodyFields))
-	for _, f := range e.BodyFields {
-		f.Key = strings.TrimSpace(f.Key)
-		f.ContentType = strings.TrimSpace(f.ContentType)
-		if f.Key == "" && f.Value == "" {
-			continue
-		}
-		if f.Key == "" {
-			return apperr.New(CodeFieldNameRequired)
-		}
-		if f.File && e.BodyType != BodyMultipart {
-			return apperr.New(apperr.InvalidInput) // files only travel in multipart
-		}
-		fields = append(fields, f)
-	}
+	vars, headers, fields := e.Vars, e.Headers, e.BodyFields
 
 	return d.tx(ctx, func(tx *sql.Tx) error {
 		if err := mustAffect(tx.ExecContext(ctx,
 			`UPDATE request SET method = ?, url = ?, body_type = ?, body = ?, body_file = ?, post_script = ?,
 			   encode_url = ?, follow_redirects = ?, max_redirects = ?, timeout_ms = ?
 			 WHERE id = ?`,
-			e.Method, e.URL, e.BodyType, e.Body, strings.TrimSpace(e.BodyFile), e.PostScript,
+			e.Method, e.URL, e.BodyType, e.Body, e.BodyFile, e.PostScript,
 			e.EncodeURL, e.FollowRedirects, e.MaxRedirects, e.TimeoutMS, id)); err != nil {
 			return err
 		}
@@ -215,6 +184,49 @@ func (d *DB) SaveRequest(ctx context.Context, id int64, e RequestEdit) error {
 		}
 		return nil
 	})
+}
+
+// checkRequest checks a request and returns it cleaned: method
+// upper-cased, blank rows dropped, names trimmed.
+func checkRequest(e RequestEdit) (RequestEdit, error) {
+	e.Method = strings.ToUpper(strings.TrimSpace(e.Method))
+	if !methodToken.MatchString(e.Method) {
+		return e, apperr.New(CodeInvalidMethod).With("method", e.Method)
+	}
+	if !bodyTypes[e.BodyType] {
+		return e, apperr.New(apperr.InvalidInput)
+	}
+	if e.TimeoutMS < 1 || e.TimeoutMS > maxTimeoutMS {
+		return e, apperr.New(CodeInvalidTimeout)
+	}
+	if e.MaxRedirects < 0 || e.MaxRedirects > maxMaxRedirects {
+		return e, apperr.New(CodeInvalidMaxRedirects)
+	}
+	e.BodyFile = strings.TrimSpace(e.BodyFile)
+	var err error
+	if e.Vars, err = cleanVars(e.Vars); err != nil {
+		return e, err
+	}
+	if e.Headers, err = cleanHeaders(e.Headers); err != nil {
+		return e, err
+	}
+	fields := make([]BodyField, 0, len(e.BodyFields))
+	for _, f := range e.BodyFields {
+		f.Key = strings.TrimSpace(f.Key)
+		f.ContentType = strings.TrimSpace(f.ContentType)
+		if f.Key == "" && f.Value == "" {
+			continue
+		}
+		if f.Key == "" {
+			return e, apperr.New(CodeFieldNameRequired)
+		}
+		if f.File && e.BodyType != BodyMultipart {
+			return e, apperr.New(apperr.InvalidInput) // files only travel in multipart
+		}
+		fields = append(fields, f)
+	}
+	e.BodyFields = fields
+	return e, nil
 }
 
 // FolderEdit is what the folder editor saves.

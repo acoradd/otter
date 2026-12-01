@@ -91,6 +91,8 @@ type Dialogs interface {
 	OpenFile(dir string) (string, error)
 	// SaveFile asks where to save a file, suggesting name; "" when cancelled.
 	SaveFile(dir, name string) (string, error)
+	// OpenFiles asks for one or more files; empty when cancelled.
+	OpenFiles(dir string) ([]string, error)
 }
 
 // EditorService loads and saves requests and folders for their editors.
@@ -114,7 +116,11 @@ func (s *EditorService) GetRequestView(ctx context.Context, id int64) (RequestVi
 	if err != nil {
 		return RequestView{}, err
 	}
-	e := r.RequestEdit
+	return RequestView{ID: id, WorkspaceID: r.Ref.WorkspaceID, FolderID: r.Ref.FolderID, Name: r.Ref.Name, Path: path, Draft: toDraft(r.RequestEdit)}, nil
+}
+
+// toDraft turns a stored request into what its editor shows.
+func toDraft(e store.RequestEdit) RequestDraft {
 	d := RequestDraft{
 		Method: e.Method, URL: e.URL, BodyType: e.BodyType, Body: e.Body, BodyFile: e.BodyFile,
 		PostScript: e.PostScript, EncodeURL: e.EncodeURL, FollowRedirects: e.FollowRedirects,
@@ -124,7 +130,7 @@ func (s *EditorService) GetRequestView(ctx context.Context, id int64) (RequestVi
 	for i, f := range e.BodyFields {
 		d.BodyFields[i] = BodyFieldRow(f)
 	}
-	return RequestView{ID: id, WorkspaceID: r.Ref.WorkspaceID, FolderID: r.Ref.FolderID, Name: r.Ref.Name, Path: path, Draft: d}, nil
+	return d
 }
 
 // SaveRequest stores what the request editor sends.

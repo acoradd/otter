@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
 
 	"github.com/acoradd/otter/src/internal/secrets"
 	"github.com/acoradd/otter/src/internal/store"
@@ -33,6 +34,7 @@ func init() {
 	application.RegisterEvent[int64](EventFolderChanged)
 	application.RegisterEvent[int64](EventRuntimeVarsChanged)
 	application.RegisterEvent[int64](EventHistoryChanged)
+	application.RegisterEvent[[]string](EventFilesDropped)
 }
 
 func main() {
@@ -75,7 +77,8 @@ func main() {
 			service(NewEditorService(db, emit, nativeDialogs{})),
 			service(previews),
 			service(NewSendService(db, previews, emit, time.Now, nativeDialogs{})),
-			service(NewImportService()),
+			service(NewImportService(db, emit, time.Now, nativeDialogs{}, fetchHTTP, vault.Available)),
+			service(NewExportService(db, nativeDialogs{})),
 			service(NewCodeService(previews, nativeDialogs{})),
 			service(NewSearchService(db)),
 			service(NewSecretsService(vault)),
@@ -89,7 +92,7 @@ func main() {
 		},
 	})
 
-	app.Window.NewWithOptions(application.WebviewWindowOptions{
+	win := app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:      MainWindowName,
 		Title:     "Otter",
 		Width:     1440,
@@ -104,10 +107,16 @@ func main() {
 		// (it draws its own window buttons), native traffic lights over it on
 		// macOS. It drags the window and maximises on double-click.
 		Frameless: runtime.GOOS != "darwin",
+		// Files dropped on the app open the import (data-file-drop-target).
+		EnableFileDrop: true,
 		Mac: application.MacWindow{
 			TitleBar:                application.MacTitleBarHiddenInset,
 			InvisibleTitleBarHeight: 40,
 		},
+	})
+
+	win.OnWindowEvent(events.Common.WindowFilesDropped, func(e *application.WindowEvent) {
+		emit(EventFilesDropped, e.Context().DroppedFiles())
 	})
 
 	if err := app.Run(); err != nil {

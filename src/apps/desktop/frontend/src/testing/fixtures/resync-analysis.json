@@ -1,0 +1,37 @@
+{
+  "token": "resync-token",
+  "url": "https://pets.test/openapi.yaml",
+  "lastSyncAt": 1700000000000,
+  "same": false,
+  "added": [
+    {
+      "name": "Order",
+      "key": "POST /orders",
+      "path": [
+        "store"
+      ]
+    }
+  ],
+  "updated": [
+    {
+      "requestId": 6,
+      "name": "List pets",
+      "key": "GET /pets"
+    },
+    {
+      "requestId": 7,
+      "name": "Get pet",
+      "key": "GET /pets/{id}"
+    }
+  ],
+  "conflicts": [],
+  "removed": [
+    {
+      "requestId": 5,
+      "name": "Old",
+      "key": "GET /old"
+    }
+  ],
+  "unchanged": 1,
+  "warnings": []
+}

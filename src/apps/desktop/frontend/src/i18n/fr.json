@@ -49,7 +49,10 @@
     "namePlaceholder": "Nom de l’espace de travail",
     "deleteConfirm": "Supprimer « {name} » et tout son contenu ? Cette action est définitive.",
     "settings": "Réglages de l’espace de travail",
-    "settingsTitle": "{name} : réglages"
+    "settingsTitle": "{name} : réglages",
+    "more": "Plus d’actions",
+    "import": "Importer…",
+    "export": "Exporter…"
   },
   "environments": {
     "title": "Environnements",
@@ -77,7 +80,8 @@
     "title": "Bienvenue dans Otter",
     "subtitle": "Sélectionnez une requête dans la barre latérale, ou créez-en une.",
     "noWorkspace": "Créez un espace de travail pour organiser vos requêtes.",
-    "version": "Version {version}"
+    "version": "Version {version}",
+    "import": "Importer une collection"
   },
   "errors": {
     "INTERNAL": "Une erreur est survenue. Réessayez ; si elle persiste, redémarrez Otter.",
@@ -113,7 +117,17 @@
     "KEYRING_UNAVAILABLE": "Le trousseau de votre système n’est pas disponible : les valeurs secrètes ne peuvent pas être enregistrées.",
     "SECRET_UNREADABLE": "Un secret est illisible ici : saisissez-le à nouveau.",
     "INVALID_PROXY": "« {url} » n’est pas un proxy utilisable (http://, https:// ou socks5://hôte:port).",
-    "CLIENT_KEY_REQUIRED": "Un certificat client a besoin de sa clé, et une clé de son certificat."
+    "CLIENT_KEY_REQUIRED": "Un certificat client a besoin de sa clé, et une clé de son certificat.",
+    "IMPORT_UNKNOWN_FORMAT": "Otter ne reconnaît pas ce format. Il lit les collections Otter, OpenAPI 3 et Swagger 2, les collections v2 et environnements Postman, et les commandes cURL.",
+    "IMPORT_INVALID_FILE": "{reason, select, json {Le fichier n’est pas un JSON valide.} yaml {Le fichier n’est pas un YAML ou JSON valide.} openapi {Le document n’est pas un document OpenAPI 3 ou Swagger 2.} postmanV1 {Les collections Postman v1 ne sont pas prises en charge : exportez-la à nouveau depuis Postman en v2.1.} other {Le fichier ne peut pas être lu.}}",
+    "IMPORT_TOO_NEW": "Ce fichier a été écrit par un Otter plus récent : mettez Otter à jour pour l’importer.",
+    "IMPORT_EXPIRED": "Cette analyse n’est plus disponible : analysez à nouveau.",
+    "IMPORT_SEVERAL_COLLECTIONS": "Choisissez une collection à la fois, avec ses environnements.",
+    "IMPORT_EMPTY": "Il n’y a rien à importer.",
+    "FILE_UNREADABLE": "« {path} » ne peut pas être lu.",
+    "FETCH_STATUS": "Le serveur a répondu {status}.",
+    "FETCH_TOO_LARGE": "Le document est trop volumineux (plus de 50 Mo).",
+    "EXPORT_FORMAT": "Otter ne peut pas exporter dans ce format."
   },
   "tree": {
     "title": "Requêtes",
@@ -130,7 +144,12 @@
     "moveFilter": "Filtrer les dossiers",
     "root": "Racine de l’espace de travail",
     "noMatch": "Aucun dossier ne correspond",
-    "editFolder": "Variables et headers du dossier"
+    "editFolder": "Variables et headers du dossier",
+    "importHere": "Importer ici…",
+    "exportFolder": "Exporter ce dossier…",
+    "resync": "Resynchroniser…",
+    "synced": "Importé depuis une URL OpenAPI",
+    "import": "Importer…"
   },
   "tabs": {
     "close": "Fermer {name}",
@@ -307,5 +326,93 @@
     "cookieName": "Nom",
     "noCookies": "Aucun cookie reçu depuis le lancement d’Otter.",
     "jarOff": "Les cookies ne sont pas conservés pour cet espace de travail."
+  },
+  "transfer": {
+    "importTitle": "Importer",
+    "source": "Source",
+    "sources": {
+      "file": "Fichiers",
+      "url": "URL",
+      "text": "Coller"
+    },
+    "chooseFiles": "Choisir des fichiers…",
+    "noFiles": "Collections Otter, OpenAPI 3 et Swagger 2, collections et environnements Postman, commandes cURL. Vous pouvez aussi déposer des fichiers sur la fenêtre.",
+    "urlLabel": "URL du document",
+    "urlHint": "Récupéré avec les réglages réseau du workspace ouvert.",
+    "textLabel": "Contenu",
+    "textPlaceholder": "Collez des commandes cURL, ou une collection en JSON ou YAML",
+    "analyze": "Analyser",
+    "analyzing": "Analyse…",
+    "formats": {
+      "otter": "Collection Otter",
+      "openapi": "Document OpenAPI",
+      "postman": "Postman",
+      "curl": "Commandes cURL"
+    },
+    "summary": "{folders, plural, =0 {Aucun dossier} one {# dossier} other {# dossiers}}, {requests, plural, =0 {aucune requête} one {# requête} other {# requêtes}}",
+    "environments": "Environnements : {names}",
+    "noKeyring": "{count, plural, one {# valeur secrète restera vide} other {# valeurs secrètes resteront vides}} : le trousseau du système n’est pas disponible.",
+    "warningsTitle": "Converti avec des pertes",
+    "times": "×{count}",
+    "destination": "Destination",
+    "newWorkspace": "Nouveau workspace",
+    "existingWorkspace": "Workspace existant",
+    "workspace": "Workspace",
+    "folder": "Dans le dossier",
+    "name": "Nom",
+    "keepUrl": "Garder l’URL pour resynchroniser plus tard",
+    "import": "Importer",
+    "importing": "Import…",
+    "secretsDropped": "Importé. {count, plural, one {# valeur secrète est restée vide : saisissez-la à nouveau} other {# valeurs secrètes sont restées vides : saisissez-les à nouveau}} dans les environnements.",
+    "exportTitle": "Exporter « {name} »",
+    "format": "Format",
+    "exportFormats": {
+      "otter": "Otter",
+      "openapi": "OpenAPI 3.1",
+      "postman": "Postman v2.1"
+    },
+    "exportHints": {
+      "otter": "Tout, environnements compris, relu par Otter sans perte.",
+      "openapi": "Les dossiers deviennent des tags et les requêtes des opérations. Scripts, headers ignorés et variables sont perdus.",
+      "postman": "Les headers des dossiers vont sur chaque requête. Environnements, scripts et variables sous la racine sont perdus."
+    },
+    "fileFormat": "Fichier",
+    "examples": "Bodies des requêtes en exemples",
+    "servers": "Environnements en serveurs",
+    "includeSecrets": "Inclure les valeurs secrètes",
+    "secretsWarning": "Les valeurs secrètes seront écrites en clair dans le fichier : quiconque l’obtient peut les lire.",
+    "export": "Exporter…",
+    "exporting": "Export…",
+    "exported": "Exporté dans :",
+    "resyncTitle": "Resynchroniser « {name} »",
+    "reading": "Lecture du document…",
+    "lastSync": "Dernière synchronisation : {date}",
+    "same": "Le document n’a pas changé depuis la dernière synchronisation.",
+    "added": "{count, plural, one {# requête à ajouter} other {# requêtes à ajouter}}",
+    "updated": "{count, plural, one {# requête à mettre à jour} other {# requêtes à mettre à jour}}",
+    "conflicts": "{count, plural, one {# requête modifiée dans le document mais aussi ici : laissée telle quelle} other {# requêtes modifiées dans le document mais aussi ici : laissées telles quelles}}",
+    "removed": "{count, plural, one {# requête absente du document : supprimez-la vous-même si besoin} other {# requêtes absentes du document : supprimez-les vous-même si besoin}}",
+    "unchanged": "{count, plural, one {# requête inchangée} other {# requêtes inchangées}}",
+    "apply": "Appliquer",
+    "applying": "Application…",
+    "nothing": "Rien à appliquer.",
+    "warnings": {
+      "AUTH_NOT_SUPPORTED": "L’authentification « {type} » n’est pas prise en charge : définissez son header à la main.",
+      "BASIC_AUTH_VARIABLES": "Authentification Basic faite de variables : définissez une variable basicAuth égale au Base64 de utilisateur:mot de passe.",
+      "SCRIPT_NOT_CONVERTED": "{kind, select, test {Les scripts de test Postman ne sont pas convertis.} prerequest {Les scripts pre-request ne sont pas convertis.} other {Les scripts post-request ne sont pas convertis.}}",
+      "GRAPHQL_AS_JSON": "Les bodies GraphQL deviennent des bodies JSON (query et variables).",
+      "IGNORED_HEADER_LOST": "Les headers ignorés n’ont pas d’équivalent : laissés de côté.",
+      "VARIABLES_LOST": "{level, select, folder {Les variables de dossier n’ont} other {Les variables de requête n’ont}} pas d’équivalent dans Postman.",
+      "ENVIRONMENTS_LOST": "Les environnements ne sont pas écrits : une collection Postman n’en contient pas.",
+      "FILE_PATH_MISSING": "Un fichier de body n’a pas de chemin : choisissez-le à nouveau.",
+      "OAUTH_MANUAL": "« {scheme} » utilise OAuth2 ou OpenID Connect : définissez la variable accessToken à la main.",
+      "EXTERNAL_REF": "« {ref} » pointe vers un autre fichier : laissé de côté.",
+      "OPTIONAL_QUERY_SKIPPED": "Les paramètres de query optionnels sont laissés hors des URLs.",
+      "NO_SERVER": "Le document n’a pas de serveur : définissez baseUrl à la main.",
+      "RELATIVE_SERVER": "Le serveur « {url} » est relatif : donnez à baseUrl une URL complète.",
+      "MERGED_OPERATIONS": "Les requêtes de même méthode et même chemin sont fusionnées en une opération.",
+      "VARIABLE_INHERITANCE_LOST": "Les variables de dossier et de requête ne sont pas écrites : OpenAPI n’en a pas.",
+      "REQUEST_WITHOUT_URL": "Les requêtes sans URL sont laissées de côté."
+    }
   }
 }

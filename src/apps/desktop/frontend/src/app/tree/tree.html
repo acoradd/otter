@@ -70,6 +70,12 @@
         />
       } @else {
         <span class="name" [attr.title]="row.node.name">{{ row.node.name }}</span>
+        @if (row.node.synced) {
+          <svg class="synced" viewBox="0 0 12 12" role="img" [attr.aria-label]="t('tree.synced')">
+            <title>{{ t('tree.synced') }}</title>
+            <path d="M10 4.5A4 4 0 0 0 2.6 3.2M2 7.5a4 4 0 0 0 7.4 1.3M2.5 1v2.5H5M9.5 11V8.5H7" />
+          </svg>
+        }
       }
     </div>
   </cdk-virtual-scroll-viewport>
@@ -95,6 +101,11 @@
     ></div>
     <div class="menu" role="menu" [style.left.px]="m.x" [style.top.px]="m.y">
       <button type="button" role="menuitem" (click)="newFolder()">{{ t('tree.newFolder') }}</button>
+      @if (!m.row) {
+        <button type="button" role="menuitem" (click)="importHere(0)">
+          {{ t('tree.import') }}
+        </button>
+      }
       @if (m.row) {
         <button type="button" role="menuitem" (click)="newRequest()">
           {{ t('tree.newRequest') }}
@@ -114,6 +125,20 @@
         <button type="button" role="menuitem" (click)="askMove(m.row.node)">
           {{ t('tree.moveTo') }}
         </button>
+        @if (isFolder(m.row.node)) {
+          <hr />
+          <button type="button" role="menuitem" (click)="importHere(m.row.node.id)">
+            {{ t('tree.importHere') }}
+          </button>
+          <button type="button" role="menuitem" (click)="exportFolder(m.row.node)">
+            {{ t('tree.exportFolder') }}
+          </button>
+          @if (m.row.node.synced) {
+            <button type="button" role="menuitem" (click)="resync(m.row.node)">
+              {{ t('tree.resync') }}
+            </button>
+          }
+        }
         <hr />
         <button type="button" role="menuitem" class="danger" (click)="askDelete(m.row.node)">
           {{ t('common.delete') }}

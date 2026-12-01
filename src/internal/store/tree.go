@@ -30,6 +30,8 @@ type Node struct {
 	Method string
 	// HasChildren: a folder that holds folders or requests.
 	HasChildren bool
+	// Synced: a folder created by an import that can be resynchronized.
+	Synced bool
 }
 
 // Folder is a folder row.
@@ -62,7 +64,8 @@ type FolderPath struct {
 func (d *DB) Children(ctx context.Context, workspaceID, folderID int64) ([]Node, error) {
 	nodes := []Node{}
 	const folders = `SELECT f.id, f.name,
-	  EXISTS (SELECT 1 FROM folder c WHERE c.parent_id = f.id) OR EXISTS (SELECT 1 FROM request r WHERE r.folder_id = f.id)
+	  EXISTS (SELECT 1 FROM folder c WHERE c.parent_id = f.id) OR EXISTS (SELECT 1 FROM request r WHERE r.folder_id = f.id),
+	  EXISTS (SELECT 1 FROM import_source s WHERE s.folder_id = f.id)
 	  FROM folder f WHERE f.workspace_id = ? AND f.parent_id IS ? ORDER BY f.seq, f.id`
 	var parent any
 	if folderID != 0 {
@@ -74,7 +77,7 @@ func (d *DB) Children(ctx context.Context, workspaceID, folderID int64) ([]Node,
 	}
 	for rows.Next() {
 		n := Node{Kind: KindFolder}
-		if err := rows.Scan(&n.ID, &n.Name, &n.HasChildren); err != nil {
+		if err := rows.Scan(&n.ID, &n.Name, &n.HasChildren, &n.Synced); err != nil {
 			rows.Close()
 			return nil, err
 		}

@@ -6,6 +6,9 @@
 import * as httpx$0 from "../../internal/httpx/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as importexport$0 from "../../internal/importexport/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as resolve$0 from "../../internal/resolve/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -108,6 +111,44 @@ export interface EnvironmentView {
 }
 
 /**
+ * ExportDone is where the export went and what it lost; Path is "" when
+ * the save dialog was cancelled.
+ */
+export interface ExportDone {
+    "path": string;
+    "warnings": importexport$0.Warning[] | null;
+}
+
+/**
+ * ExportRequest says what to export and how.
+ */
+export interface ExportRequest {
+    "workspaceId": number;
+
+    /**
+     * FolderID is the folder to export, 0 for the whole workspace.
+     */
+    "folderId": number;
+
+    /**
+     * Format is otter, openapi or postman.
+     */
+    "format": string;
+
+    /**
+     * IncludeSecrets writes secret values in clear.
+     */
+    "includeSecrets": boolean;
+
+    /**
+     * OpenAPI options.
+     */
+    "yaml": boolean;
+    "examples": boolean;
+    "servers": boolean;
+}
+
+/**
  * FolderChoice is a folder offered by "Move to", with its path from the root.
  */
 export interface FolderChoice {
@@ -161,6 +202,88 @@ export interface HistoryItem {
     "durationMs": number;
     "size": number;
     "error": string;
+}
+
+/**
+ * ImportAnalysis is what an import would create, before anything is
+ * written.
+ */
+export interface ImportAnalysis {
+    /**
+     * Token names this analysis for RunImport.
+     */
+    "token": string;
+    "format": string;
+    "name": string;
+    "folders": number;
+    "requests": number;
+    "environments": string[] | null;
+
+    /**
+     * Secrets counts secret values; NoKeyring says they will be left empty.
+     */
+    "secrets": number;
+    "noKeyring": boolean;
+    "warnings": importexport$0.Warning[] | null;
+
+    /**
+     * Resyncable: an OpenAPI document read from a URL, whose URL can be kept.
+     */
+    "resyncable": boolean;
+}
+
+/**
+ * ImportDestination is where an analysed import goes.
+ */
+export interface ImportDestination {
+    /**
+     * WorkspaceID 0 creates a workspace.
+     */
+    "workspaceId": number;
+
+    /**
+     * ParentID is the folder it goes in, 0 for the workspace root.
+     */
+    "parentId": number;
+
+    /**
+     * Name replaces the collection's name when set.
+     */
+    "name": string;
+
+    /**
+     * KeepURL keeps an OpenAPI URL for a resync.
+     */
+    "keepUrl": boolean;
+}
+
+/**
+ * ImportDone is what an import created.
+ */
+export interface ImportDone {
+    "workspaceId": number;
+
+    /**
+     * FolderID is the folder holding the import, 0 when its folders went to
+     * the root of a new workspace.
+     */
+    "folderId": number;
+    "secretsDropped": number;
+}
+
+/**
+ * ImportInput is what to import: files, a URL or pasted text.
+ */
+export interface ImportInput {
+    "paths": string[] | null;
+    "url": string;
+    "text": string;
+
+    /**
+     * WorkspaceID gives the network settings a URL is fetched with (0: the
+     * system's).
+     */
+    "workspaceId": number;
 }
 
 /**
@@ -278,6 +401,39 @@ export interface ResponseView {
 }
 
 /**
+ * ResyncAdded is a request a resync adds.
+ */
+export interface ResyncAdded {
+    "name": string;
+    "key": string;
+    "path": string[] | null;
+}
+
+/**
+ * ResyncAnalysis is what a resync would change.
+ */
+export interface ResyncAnalysis {
+    "token": string;
+    "url": string;
+
+    /**
+     * LastSyncAt is the previous sync, epoch ms.
+     */
+    "lastSyncAt": number;
+
+    /**
+     * Same: the document did not change since the last sync.
+     */
+    "same": boolean;
+    "added": ResyncAdded[] | null;
+    "updated": importexport$0.ResyncItem[] | null;
+    "conflicts": importexport$0.ResyncItem[] | null;
+    "removed": importexport$0.ResyncItem[] | null;
+    "unchanged": number;
+    "warnings": importexport$0.Warning[] | null;
+}
+
+/**
  * RuntimeVarRow is a runtime variable in the Runtime variables tab.
  */
 export interface RuntimeVarRow {
@@ -367,6 +523,12 @@ export interface TreeNode {
      * HasChildren: a folder that can be expanded.
      */
     "hasChildren": boolean;
+
+    /**
+     * Synced: a folder imported from an OpenAPI URL, that can be
+     * resynchronized.
+     */
+    "synced": boolean;
 }
 
 /**

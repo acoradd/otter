@@ -96,3 +96,8 @@
   max-width: 420px;
   margin: auto;
 }
+
+.welcome-actions {
+  @include row(var(--space-2), true);
+  justify-content: center;
+}

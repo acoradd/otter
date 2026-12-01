@@ -57,37 +57,16 @@
             <button
               type="button"
               class="icon-btn"
-              [attr.aria-label]="t('workspace.rename')"
-              [attr.title]="t('workspace.rename')"
-              (click)="mode.set('rename')"
+              aria-haspopup="menu"
+              [attr.aria-expanded]="!!menuAt()"
+              [attr.aria-label]="t('workspace.more')"
+              [attr.title]="t('workspace.more')"
+              (click)="openMenu($event)"
             >
               <svg viewBox="0 0 12 12" aria-hidden="true">
-                <path d="M8 1.5l2.5 2.5L4 10.5H1.5V8z" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              class="icon-btn"
-              [attr.aria-label]="t('workspace.settings')"
-              [attr.title]="t('workspace.settings')"
-              (click)="workspaceSettings.emit()"
-            >
-              <svg viewBox="0 0 12 12" aria-hidden="true">
-                <circle cx="6" cy="6" r="1.7" />
-                <path
-                  d="M6 .8v1.4M6 9.8v1.4M.8 6h1.4M9.8 6h1.4M2.3 2.3l1 1M8.7 8.7l1 1M2.3 9.7l1-1M8.7 3.3l1-1"
-                />
-              </svg>
-            </button>
-            <button
-              type="button"
-              class="icon-btn"
-              [attr.aria-label]="t('workspace.delete')"
-              [attr.title]="t('workspace.delete')"
-              (click)="mode.set('delete')"
-            >
-              <svg viewBox="0 0 12 12" aria-hidden="true">
-                <path d="M2 3h8M4.5 3V1.5h3V3M3 3l.5 7.5h5L9 3" />
+                <circle cx="2" cy="6" r=".9" />
+                <circle cx="6" cy="6" r=".9" />
+                <circle cx="10" cy="6" r=".9" />
               </svg>
             </button>
           </div>
@@ -135,5 +114,28 @@
     }
   } @else if (store.loaded()) {
     <p class="empty">{{ t('sidebar.noWorkspace') }}</p>
+  }
+
+  @if (menuAt(); as at) {
+    <div class="backdrop clear" (click)="menuAt.set(null)"></div>
+    <div class="menu" role="menu" [style.right.px]="at.right" [style.top.px]="at.y">
+      <button type="button" role="menuitem" (click)="menuAction('rename')">
+        {{ t('workspace.rename') }}
+      </button>
+      <button type="button" role="menuitem" (click)="menuAction('settings')">
+        {{ t('workspace.settings') }}
+      </button>
+      <hr />
+      <button type="button" role="menuitem" (click)="menuAction('import')">
+        {{ t('workspace.import') }}
+      </button>
+      <button type="button" role="menuitem" (click)="menuAction('export')">
+        {{ t('workspace.export') }}
+      </button>
+      <hr />
+      <button type="button" role="menuitem" class="danger" (click)="menuAction('delete')">
+        {{ t('workspace.delete') }}
+      </button>
+    </div>
   }
 </ng-container>

@@ -19,6 +19,7 @@ import { NameForm } from '../shared/name-form';
 import { DropPosition, dropMove, dropPosition } from './drop';
 import { MoveDialog } from './move-dialog';
 import { TabsStore } from '../core/tabs.store';
+import { Transfer } from '../transfer/transfer';
 
 /** Fixed row height of the virtual scroll, in px (tree.scss). */
 export const ROW_HEIGHT = 26;
@@ -67,6 +68,7 @@ export class Tree {
   protected readonly store = inject(TreeStore);
   private readonly tabs = inject(TabsStore);
   private readonly transloco = inject(TranslocoService);
+  private readonly transfer = inject(Transfer);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly viewport = viewChild(CdkVirtualScrollViewport);
 
@@ -157,6 +159,22 @@ export class Tree {
 
   closeMenu(): void {
     this.menu.set(null);
+  }
+
+  /** Imports into a folder, or the workspace root (folderId 0). */
+  protected importHere(folderId: number): void {
+    this.closeMenu();
+    this.transfer.startImport(this.store.workspaceId(), folderId);
+  }
+
+  protected exportFolder(node: TreeNode): void {
+    this.closeMenu();
+    this.transfer.startExport(this.store.workspaceId(), node.id, node.name);
+  }
+
+  protected resync(node: TreeNode): void {
+    this.closeMenu();
+    this.transfer.startResync(node.id, node.name);
   }
 
   /** The folder new nodes go into from the menu: the row's folder, or the root. */

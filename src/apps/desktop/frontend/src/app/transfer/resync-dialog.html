@@ -1,0 +1,89 @@
+<ng-container *transloco="let t">
+  <div class="backdrop" (click)="close()"></div>
+  <div
+    class="dialog transfer"
+    role="dialog"
+    [attr.aria-label]="t('transfer.resyncTitle', { name: start.name })"
+  >
+    <h2>{{ t('transfer.resyncTitle', { name: start.name }) }}</h2>
+
+    @if (analysis(); as a) {
+      <p class="path" [attr.title]="a.url">{{ a.url }}</p>
+      @if (a.lastSyncAt) {
+        <p class="hint">{{ t('transfer.lastSync', { date: date(a.lastSyncAt) }) }}</p>
+      }
+      @if (a.same) {
+        <p role="status">{{ t('transfer.same') }}</p>
+      }
+      @if (a.added?.length) {
+        <section class="list">
+          <strong>{{ t('transfer.added', { count: a.added!.length }) }}</strong>
+          <ul>
+            @for (r of a.added!; track r.key) {
+              <li>
+                {{ r.name }}
+                @if (r.path?.length) {
+                  <span class="hint">· {{ path(r.path) }}</span>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      }
+      @if (a.updated?.length) {
+        <section class="list">
+          <strong>{{ t('transfer.updated', { count: a.updated!.length }) }}</strong>
+          <ul>
+            @for (r of a.updated!; track r.key) {
+              <li>{{ r.name }}</li>
+            }
+          </ul>
+        </section>
+      }
+      @if (a.conflicts?.length) {
+        <section class="list">
+          <strong>{{ t('transfer.conflicts', { count: a.conflicts!.length }) }}</strong>
+          <ul>
+            @for (r of a.conflicts!; track r.key) {
+              <li>{{ r.name }}</li>
+            }
+          </ul>
+        </section>
+      }
+      @if (a.removed?.length) {
+        <section class="list">
+          <strong>{{ t('transfer.removed', { count: a.removed!.length }) }}</strong>
+          <ul>
+            @for (r of a.removed!; track r.key) {
+              <li>{{ r.name }}</li>
+            }
+          </ul>
+        </section>
+      }
+      @if (a.unchanged) {
+        <p class="hint">{{ t('transfer.unchanged', { count: a.unchanged }) }}</p>
+      }
+      @if (!changes() && !a.same) {
+        <p>{{ t('transfer.nothing') }}</p>
+      }
+      <app-transfer-warnings [warnings]="a.warnings" />
+    } @else if (busy()) {
+      <p role="status">{{ t('transfer.reading') }}</p>
+    }
+
+    @if (error(); as err) {
+      <div class="alert" role="alert">{{ t(errorKey(err.code), err.params ?? {}) }}</div>
+    }
+
+    <div class="dialog-actions">
+      <button type="button" class="btn" (click)="close()">
+        {{ t(changes() ? 'common.cancel' : 'common.close') }}
+      </button>
+      @if (changes()) {
+        <button type="button" class="btn primary" [disabled]="busy()" (click)="apply()">
+          {{ t(busy() ? 'transfer.applying' : 'transfer.apply') }}
+        </button>
+      }
+    </div>
+  </div>
+</ng-container>

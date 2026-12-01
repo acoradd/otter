@@ -24,6 +24,11 @@ export const FolderChanged = "folder.changed";
 export const HistoryChanged = "history.changed";
 
 /**
+ * Name of the custom event "import.filesDropped".
+ */
+export const ImportFilesDropped = "import.filesDropped";
+
+/**
  * Name of the custom event "request.changed".
  */
 export const RequestChanged = "request.changed";

@@ -96,9 +96,14 @@
                   (cancelled)="creating.set(false)"
                 />
               } @else {
-                <button type="button" class="btn primary" (click)="creating.set(true)">
-                  {{ t('workspace.create') }}
-                </button>
+                <div class="welcome-actions">
+                  <button type="button" class="btn primary" (click)="creating.set(true)">
+                    {{ t('workspace.create') }}
+                  </button>
+                  <button type="button" class="btn" (click)="transfer.startImport(0)">
+                    {{ t('home.import') }}
+                  </button>
+                </div>
               }
             } @else {
               <p>{{ t('home.subtitle') }}</p>
@@ -111,6 +116,16 @@
       }
     </main>
   </div>
+
+  @if (transfer.importing()) {
+    <app-import-dialog />
+  }
+  @if (transfer.exporting()) {
+    <app-export-dialog />
+  }
+  @if (transfer.resyncing()) {
+    <app-resync-dialog />
+  }
 
   @if (closing(); as tab) {
     <div class="backdrop" (click)="closing.set(null)"></div>

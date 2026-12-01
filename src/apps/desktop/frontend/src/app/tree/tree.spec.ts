@@ -6,6 +6,7 @@ import { buttons, click, drag, find, render, settle, text, type } from '../../te
 import { demoBackend, fixtures } from '../../testing/workspace';
 import { AppSettings } from '../core/settings.store';
 import { WorkspaceStore } from '../core/workspace.store';
+import { Transfer } from '../transfer/transfer';
 import { Tree } from './tree';
 
 async function renderTree(lang: 'en' | 'fr' = 'en') {
@@ -99,9 +100,40 @@ describe('Tree', () => {
     await contextMenu(fixture, find(fixture, 'cdk-virtual-scroll-viewport'));
     expect(buttons(fixture, '[role="menuitem"]').map((b) => b.textContent?.trim())).toEqual([
       'New folder',
+      'Import…',
     ]);
     await click(fixture, 'New folder', '[role="menuitem"]');
     expect(backend.argsOf('TreeService.CreateFolder')).toEqual([[1, 0, 'New folder']]);
+  });
+
+  it('imports, exports and resynchronizes folders from the menu', async () => {
+    const root = fixtures.tree().get(0)!;
+    root[2] = { ...root[2], synced: true }; // webhooks: imported from an OpenAPI URL
+    demoBackend().on('TreeService.GetChildren', (_ws: number, folder: number) =>
+      folder === 0 ? root : (fixtures.tree().get(folder) ?? []),
+    );
+    const fixture = await renderTree();
+    const transfer = TestBed.inject(Transfer);
+    expect(row(fixture, 'folder:3').querySelector('svg.synced')?.getAttribute('aria-label')).toBe(
+      'Imported from an OpenAPI URL',
+    );
+    expect(row(fixture, 'folder:2').querySelector('svg.synced')).toBeNull();
+
+    await contextMenu(fixture, row(fixture, 'folder:2'));
+    const items = buttons(fixture, '[role="menuitem"]').map((b) => b.textContent?.trim());
+    expect(items).toContain('Import here…');
+    expect(items).toContain('Export this folder…');
+    expect(items).not.toContain('Resynchronize…');
+    await click(fixture, 'Import here…', '[role="menuitem"]');
+    expect(transfer.importing()).toEqual({ workspaceId: 1, parentId: 2, paths: [] });
+
+    await contextMenu(fixture, row(fixture, 'folder:3'));
+    await click(fixture, 'Export this folder…', '[role="menuitem"]');
+    expect(transfer.exporting()).toEqual({ workspaceId: 1, folderId: 3, name: 'webhooks' });
+    await contextMenu(fixture, row(fixture, 'folder:3'));
+    await click(fixture, 'Resynchronize…', '[role="menuitem"]');
+    expect(transfer.resyncing()).toEqual({ folderId: 3, name: 'webhooks' });
+    expect(transfer.exporting()).toBeNull();
   });
 
   it('renames in place with F2 and Enter', async () => {

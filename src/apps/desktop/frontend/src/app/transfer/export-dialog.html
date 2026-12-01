@@ -1,0 +1,80 @@
+<ng-container *transloco="let t">
+  <div class="backdrop" (click)="close()"></div>
+  <div
+    class="dialog transfer"
+    role="dialog"
+    [attr.aria-label]="t('transfer.exportTitle', { name: start.name })"
+  >
+    <h2>{{ t('transfer.exportTitle', { name: start.name }) }}</h2>
+
+    @if (done(); as d) {
+      <p role="status">{{ t('transfer.exported') }}</p>
+      <p class="path" [attr.title]="d.path">{{ d.path }}</p>
+      <app-transfer-warnings [warnings]="d.warnings" />
+      <div class="dialog-actions">
+        <button type="button" class="btn primary" (click)="close()">{{ t('common.close') }}</button>
+      </div>
+    } @else {
+      <section class="field">
+        <span class="label">{{ t('transfer.format') }}</span>
+        <div class="seg" role="group" [attr.aria-label]="t('transfer.format')">
+          @for (f of formats; track f) {
+            <button type="button" [class.active]="format() === f" (click)="format.set(f)">
+              {{ t('transfer.exportFormats.' + f) }}
+            </button>
+          }
+        </div>
+        <p class="hint">{{ t('transfer.exportHints.' + format()) }}</p>
+      </section>
+
+      @if (openapi()) {
+        <section class="field">
+          <span class="label">{{ t('transfer.fileFormat') }}</span>
+          <div class="seg" role="group" [attr.aria-label]="t('transfer.fileFormat')">
+            <button type="button" [class.active]="yaml()" (click)="yaml.set(true)">YAML</button>
+            <button type="button" [class.active]="!yaml()" (click)="yaml.set(false)">JSON</button>
+          </div>
+        </section>
+        <label class="check">
+          <input
+            type="checkbox"
+            [checked]="examples()"
+            (change)="examples.set($any($event.target).checked)"
+          />
+          {{ t('transfer.examples') }}
+        </label>
+        <label class="check">
+          <input
+            type="checkbox"
+            [checked]="servers()"
+            (change)="servers.set($any($event.target).checked)"
+          />
+          {{ t('transfer.servers') }}
+        </label>
+      }
+
+      <label class="check">
+        <input
+          type="checkbox"
+          [checked]="includeSecrets()"
+          (change)="includeSecrets.set($any($event.target).checked)"
+        />
+        {{ t('transfer.includeSecrets') }}
+      </label>
+      @if (includeSecrets()) {
+        <p class="alert">{{ t('transfer.secretsWarning') }}</p>
+      }
+
+      @if (error(); as err) {
+        <div class="alert" role="alert">{{ t(errorKey(err.code), err.params ?? {}) }}</div>
+      }
+
+      <div class="dialog-actions">
+        <button type="button" class="btn" (click)="close()">{{ t('common.cancel') }}</button>
+        <button type="button" class="btn primary" [disabled]="busy()" (click)="run()">
+          {{ t(busy() ? 'transfer.exporting' : 'transfer.export') }}
+        </button>
+      </div>
+    }
+  </div>
+</ng-container>

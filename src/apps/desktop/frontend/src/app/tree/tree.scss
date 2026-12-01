@@ -127,3 +127,16 @@
   font-size: var(--text-sm);
   pointer-events: none;
 }
+
+// A folder imported from an OpenAPI URL, that can be resynchronized.
+.synced {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  margin-left: auto;
+  fill: none;
+  stroke: var(--color-text-muted);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

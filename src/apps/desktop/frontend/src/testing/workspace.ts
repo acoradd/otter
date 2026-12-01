@@ -3,6 +3,8 @@ import {
   FolderChoice,
   FolderView,
   HistoryItem,
+  ImportAnalysis,
+  ResyncAnalysis,
   ResponseView,
   SearchHit,
   WorkspaceSettings,
@@ -20,6 +22,8 @@ import environmentView from './fixtures/environment-view.json';
 import folderChoices from './fixtures/folder-choices.json';
 import folderView from './fixtures/folder-view.json';
 import history from './fixtures/history.json';
+import importAnalysis from './fixtures/import-analysis.json';
+import resyncAnalysis from './fixtures/resync-analysis.json';
 import responseView from './fixtures/response-view.json';
 import searchCust from './fixtures/search-cust.json';
 import workspaceSettings from './fixtures/workspace-settings.json';
@@ -61,6 +65,10 @@ export const fixtures = {
   /** Search "cust": the folder customers, then List customers and Create customer. */
   searchCust: (): SearchHit[] => structuredClone(searchCust) as SearchHit[],
   workspaceSettings: (): WorkspaceSettings => structuredClone(workspaceSettings),
+  /** The Postman sample with its environment, analysed without a keyring. */
+  importAnalysis: (): ImportAnalysis => structuredClone(importAnalysis),
+  /** An OpenAPI folder whose document changed: one added, two updated, one removed. */
+  resyncAnalysis: (): ResyncAnalysis => structuredClone(resyncAnalysis),
 };
 
 /** Go with the demo workspace open ("Payments API", environment dev active). */
