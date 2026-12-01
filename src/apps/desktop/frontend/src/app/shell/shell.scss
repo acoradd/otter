@@ -113,6 +113,20 @@
   overflow: hidden;
 }
 
+.col-resizer {
+  flex: none;
+  width: 5px;
+  margin-left: -3px;
+  margin-right: -2px;
+  z-index: 5;
+  cursor: col-resize;
+  touch-action: none;
+
+  &:hover {
+    background: color-mix(in srgb, var(--color-accent) 40%, transparent);
+  }
+}
+
 .content {
   flex: 1;
   min-width: 0;

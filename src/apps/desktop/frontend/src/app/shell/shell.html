@@ -90,6 +90,13 @@
       <aside class="sidebar">
         <app-sidebar (runtimeVars)="panel.set('environments')" />
       </aside>
+      <div
+        class="col-resizer"
+        role="separator"
+        aria-orientation="vertical"
+        [attr.aria-label]="t('window.resizeSidebar')"
+        (pointerdown)="resizeSidebar($event)"
+      ></div>
       <main class="content">
         @if (tabs.tabs().length) {
           <app-tab-bar (closeRequested)="requestClose($event)" />

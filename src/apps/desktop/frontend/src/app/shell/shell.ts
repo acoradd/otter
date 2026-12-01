@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   afterNextRender,
   inject,
@@ -15,6 +16,8 @@ import { MONACO_LOADER } from '../code-editor/code-editor';
 
 import { errorKey } from '../core/error-key';
 import { SearchFocus } from '../core/search-focus';
+import { AppSettings } from '../core/settings.store';
+import { dragResize } from '../core/resize';
 import { WorkspaceStore } from '../core/workspace.store';
 import { Environments } from '../environments/environments';
 import { SettingsMenu } from '../settings-menu/settings-menu';
@@ -61,7 +64,11 @@ export const DOUBLE_SHIFT_MS = 400;
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(document:keydown)': 'onKeydown($event)', 'data-file-drop-target': '' },
+  host: {
+    '(document:keydown)': 'onKeydown($event)',
+    'data-file-drop-target': '',
+    '[style.--sidebar-width.px]': 'sidebarWidth()',
+  },
 })
 export class Shell {
   protected readonly store = inject(WorkspaceStore);
@@ -79,6 +86,12 @@ export class Shell {
   protected readonly creating = signal(false);
   private readonly requestEditor = viewChild(RequestEditor);
   protected readonly searchFocus = inject(SearchFocus);
+  private readonly settings = inject(AppSettings);
+  /** The sidebar's width while dragging its edge; else the remembered one. */
+  private readonly draggedWidth = signal<number | null>(null);
+  protected readonly sidebarWidth = computed(
+    () => this.draggedWidth() ?? this.settings.value()?.sidebarWidth ?? 300,
+  );
   /** The tab with unsaved changes the user asked to close. */
   protected readonly closing = signal<Tab | null>(null);
   protected readonly asRequest = (t: Tab) => t as RequestTab;
@@ -146,6 +159,20 @@ export class Shell {
         this.requestClose(tabKey(active));
       }
     }
+  }
+
+  /** Drags the sidebar's right edge; the width is remembered. */
+  protected resizeSidebar(event: PointerEvent): void {
+    dragResize(
+      event,
+      (e) => this.draggedWidth.set(Math.min(640, Math.max(200, e.clientX))),
+      () => {
+        const w = this.draggedWidth();
+        if (w !== null) {
+          void this.settings.setPanelSize('sidebar', w).then(() => this.draggedWidth.set(null));
+        }
+      },
+    );
   }
 
   /** When Shift was last pressed alone, 0 once another key came. */

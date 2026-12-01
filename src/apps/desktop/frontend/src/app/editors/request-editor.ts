@@ -20,6 +20,8 @@ import { errorKey } from '../core/error-key';
 import { PreviewStore, varMap } from '../core/preview.store';
 import { RequestTab, TabsStore, isDirty, tabKey } from '../core/tabs.store';
 import { WorkspaceStore } from '../core/workspace.store';
+import { AppSettings } from '../core/settings.store';
+import { dragResize } from '../core/resize';
 import { VarInput } from '../shared/var-input';
 import { BodyFields } from './body-fields';
 import { MergedHeaders } from './merged-headers';
@@ -67,7 +69,12 @@ export class RequestEditor {
   private readonly workspaces = inject(WorkspaceStore);
   protected readonly sending = computed(() => this.sends.state(this.tab().id).sending);
   /** Height of the request part, in % of the editor; the response gets the rest. */
-  protected readonly split = signal(55);
+  private readonly settings = inject(AppSettings);
+  /** The split while dragging; else the remembered one. */
+  private readonly dragged = signal<number | null>(null);
+  protected readonly split = computed(
+    () => this.dragged() ?? this.settings.value()?.responseSplit ?? 55,
+  );
   /** The Generate code panel is open. */
   protected readonly codeOpen = signal(false);
   /** The notice after a cURL paste: what was ignored, and the draft to go back to. */
@@ -230,22 +237,24 @@ export class RequestEditor {
     this.sends.cancel(this.tab().id);
   }
 
-  /** Drags the splitter between the request and its response (pointer events). */
+  /** Drags the splitter between the request and its response; the split is remembered. */
   protected startResize(event: PointerEvent): void {
     const host = (event.target as HTMLElement).parentElement!;
     const box = host.getBoundingClientRect();
-    const move = (e: PointerEvent) => {
-      if (box.height > 0) {
-        this.split.set(Math.min(85, Math.max(20, ((e.clientY - box.top) / box.height) * 100)));
-      }
-    };
-    const up = () => {
-      document.removeEventListener('pointermove', move);
-      document.removeEventListener('pointerup', up);
-    };
-    document.addEventListener('pointermove', move);
-    document.addEventListener('pointerup', up);
-    event.preventDefault();
+    dragResize(
+      event,
+      (e) => {
+        if (box.height > 0) {
+          this.dragged.set(Math.min(85, Math.max(20, ((e.clientY - box.top) / box.height) * 100)));
+        }
+      },
+      () => {
+        const size = this.dragged();
+        if (size !== null) {
+          void this.settings.setPanelSize('responseSplit', size).then(() => this.dragged.set(null));
+        }
+      },
+    );
   }
 
   protected save(): void {

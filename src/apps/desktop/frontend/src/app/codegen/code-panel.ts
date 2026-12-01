@@ -19,6 +19,7 @@ import { CodeEditor, CodeLanguage } from '../code-editor/code-editor';
 import { BackendError, backendError } from '../core/backend-error';
 import { errorKey } from '../core/error-key';
 import { PREVIEW_DEBOUNCE } from '../core/preview.store';
+import { dragResize } from '../core/resize';
 import { AppSettings } from '../core/settings.store';
 
 /**
@@ -31,7 +32,11 @@ import { AppSettings } from '../core/settings.store';
   templateUrl: './code-panel.html',
   styleUrl: './code-panel.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { role: 'dialog', '(keydown.escape)': 'closed.emit()' },
+  host: {
+    role: 'dialog',
+    '(keydown.escape)': 'closed.emit()',
+    '[style.width.px]': 'width()',
+  },
 })
 export class CodePanel {
   readonly requestId = input.required<number>();
@@ -39,6 +44,26 @@ export class CodePanel {
   readonly closed = output<void>();
 
   private readonly settings = inject(AppSettings);
+  /** The width while dragging the left edge; else the remembered one. */
+  private readonly dragged = signal<number | null>(null);
+  protected readonly width = computed(
+    () => this.dragged() ?? this.settings.value()?.codePanelWidth ?? 560,
+  );
+
+  /** Drags the left edge; the width is remembered. */
+  protected resize(event: PointerEvent): void {
+    const right = (event.currentTarget as HTMLElement).parentElement!.getBoundingClientRect().right;
+    dragResize(
+      event,
+      (e) => this.dragged.set(Math.min(1200, Math.max(320, right - e.clientX))),
+      () => {
+        const w = this.dragged();
+        if (w !== null) {
+          void this.settings.setPanelSize('codePanel', w).then(() => this.dragged.set(null));
+        }
+      },
+    );
+  }
   private readonly transloco = inject(TranslocoService);
 
   protected readonly languages = signal<Language[]>([]);

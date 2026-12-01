@@ -533,6 +533,19 @@ export interface Settings {
      * CodeLanguage is the last language of the Generate code panel.
      */
     "codeLanguage": string;
+
+    /**
+     * TreeLabel is what the tree shows of a request: "name" or "url".
+     */
+    "treeLabel": string;
+
+    /**
+     * Panel sizes: the sidebar and the Generate code panel in px, the
+     * request's share of the editor in %.
+     */
+    "sidebarWidth": number;
+    "codePanelWidth": number;
+    "responseSplit": number;
 }
 
 /**

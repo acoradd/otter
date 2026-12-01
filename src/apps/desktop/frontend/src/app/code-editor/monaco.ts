@@ -52,6 +52,11 @@ export function defineThemes(m: Monaco): void {
       'editor.foreground': token('--color-text'),
       'editorLineNumber.foreground': token('--color-text-muted'),
       'editorCursor.foreground': token('--color-accent'),
+      // Opaque hovers: a variable's value must be readable over the code.
+      'editorHoverWidget.background': token('--color-surface'),
+      'editorHoverWidget.border': token('--color-border'),
+      'editorHoverWidget.foreground': token('--color-text'),
+      'editorWidget.background': token('--color-surface'),
     },
   });
   m.editor.defineTheme('otter-dark', common(true));

@@ -39,10 +39,10 @@
 tr.inherited {
   color: var(--color-text-muted);
 
+  // No opacity here: it would also fade the variable's tooltip, inside.
   app-var-input {
     border-style: dashed;
     background: transparent;
-    opacity: 0.8;
   }
 }
 

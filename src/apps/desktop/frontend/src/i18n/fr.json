@@ -18,7 +18,8 @@
     "minimise": "Réduire",
     "maximise": "Agrandir",
     "restore": "Restaurer",
-    "close": "Fermer"
+    "close": "Fermer",
+    "resizeSidebar": "Redimensionner la barre latérale"
   },
   "settings": {
     "title": "Réglages",
@@ -327,7 +328,8 @@
     "copy": "Copier",
     "copied": "Copié dans le presse-papiers.",
     "save": "Enregistrer dans un fichier",
-    "savedTo": "Enregistré dans {path}"
+    "savedTo": "Enregistré dans {path}",
+    "resize": "Redimensionner le panneau"
   },
   "runtime": {
     "title": "Variables runtime",

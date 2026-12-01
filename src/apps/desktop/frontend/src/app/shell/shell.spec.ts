@@ -76,4 +76,19 @@ describe('Shell', () => {
 
     expect(labels).toEqual(['Minimise', 'Maximise', 'Close']);
   });
+
+  it('resizes the sidebar by its edge, and remembers the width', async () => {
+    const backend = demoBackend();
+    const fixture = await renderShell();
+    const edge = find(fixture, '.col-resizer');
+    edge.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, clientX: 300 }));
+    document.dispatchEvent(new MouseEvent('pointermove', { clientX: 1000 }));
+    await settle(fixture);
+    expect((fixture.nativeElement as HTMLElement).style.getPropertyValue('--sidebar-width')).toBe(
+      '640px',
+    );
+    document.dispatchEvent(new MouseEvent('pointerup', {}));
+    await settle(fixture);
+    expect(backend.argsOf('SettingsService.SetPanelSize')).toEqual([['sidebar', 640]]);
+  });
 });

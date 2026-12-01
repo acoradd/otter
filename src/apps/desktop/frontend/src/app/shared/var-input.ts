@@ -134,6 +134,9 @@ export function segments(text: string, vars: VarMap): Segment[] {
       background: color-mix(in srgb, var(--color-accent) 35%, transparent);
       color: transparent;
     }
+    :host(.inherited-value) .mirror {
+      color: var(--color-text-muted);
+    }
     .var {
       color: var(--color-accent);
     }

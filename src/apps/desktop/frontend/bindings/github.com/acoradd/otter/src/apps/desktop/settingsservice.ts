@@ -36,8 +36,23 @@ export function SetLanguage(language: string): $CancellablePromise<void> {
 }
 
 /**
+ * SetPanelSize remembers the size of a panel ("sidebar", "codePanel" in
+ * px, "responseSplit" in %), kept within its limits.
+ */
+export function SetPanelSize(panel: string, size: number): $CancellablePromise<void> {
+    return $Call.ByID(4021635019, panel, size);
+}
+
+/**
  * SetTheme sets the theme: "system", "light" or "dark".
  */
 export function SetTheme(theme: string): $CancellablePromise<void> {
     return $Call.ByID(466396097, theme);
+}
+
+/**
+ * SetTreeLabel sets what the tree shows of a request: "name" or "url".
+ */
+export function SetTreeLabel(label: string): $CancellablePromise<void> {
+    return $Call.ByID(2778899874, label);
 }

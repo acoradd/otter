@@ -113,8 +113,22 @@
     width: 80px;
   }
 
+  // The eye sits inside the field, at its right end.
   .value {
-    @include row(var(--space-1));
+    position: relative;
+
+    .input.with-eye {
+      padding-right: 30px;
+    }
+
+    .icon-btn {
+      position: absolute;
+      top: 50%;
+      right: 2px;
+      width: 24px;
+      height: 24px;
+      transform: translateY(-50%);
+    }
   }
 }
 

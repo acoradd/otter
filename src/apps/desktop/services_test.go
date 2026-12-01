@@ -63,7 +63,8 @@ func TestSettingsDefaultsAndChanges(t *testing.T) {
 	rec := &emitted{}
 	s := NewSettingsService(db, rec.emit)
 
-	if got := must(s.GetSettings(ctx)); got != (Settings{Theme: "system", CodeLanguage: "curl"}) {
+	defaults := Settings{Theme: "system", CodeLanguage: "curl", TreeLabel: "name", SidebarWidth: 300, CodePanelWidth: 560, ResponseSplit: 55}
+	if got := must(s.GetSettings(ctx)); got != defaults {
 		t.Fatalf("defaults = %+v", got)
 	}
 	if err := s.SetLanguage(ctx, "fr"); err != nil {
@@ -72,7 +73,8 @@ func TestSettingsDefaultsAndChanges(t *testing.T) {
 	if err := s.SetTheme(ctx, "dark"); err != nil {
 		t.Fatal(err)
 	}
-	want := Settings{Language: "fr", Theme: "dark", CodeLanguage: "curl"}
+	want := defaults
+	want.Language, want.Theme = "fr", "dark"
 	if got := must(s.GetSettings(ctx)); got != want {
 		t.Fatalf("settings = %+v, want %+v", got, want)
 	}
@@ -90,6 +92,23 @@ func TestSettingsDefaultsAndChanges(t *testing.T) {
 	if err := s.SetLanguage(ctx, ""); err != nil {
 		t.Fatal(err)
 	}
+
+	// Panel sizes stay within their limits; the tree shows names or URLs.
+	if err := s.SetPanelSize(ctx, "sidebar", 420); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.SetPanelSize(ctx, "codePanel", 5000); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.SetTreeLabel(ctx, "url"); err != nil {
+		t.Fatal(err)
+	}
+	got := must(s.GetSettings(ctx))
+	if got.SidebarWidth != 420 || got.CodePanelWidth != 1200 || got.ResponseSplit != 55 || got.TreeLabel != "url" {
+		t.Errorf("settings = %+v", got)
+	}
+	wantCode(t, s.SetPanelSize(ctx, "terminal", 10), apperr.InvalidInput)
+	wantCode(t, s.SetTreeLabel(ctx, "method"), apperr.InvalidInput)
 }
 
 func TestWorkspaceCommandsEmitAndOpen(t *testing.T) {

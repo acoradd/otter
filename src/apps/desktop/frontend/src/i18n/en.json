@@ -18,7 +18,8 @@
     "minimise": "Minimise",
     "maximise": "Maximise",
     "restore": "Restore",
-    "close": "Close"
+    "close": "Close",
+    "resizeSidebar": "Resize the sidebar"
   },
   "settings": {
     "title": "Settings",
@@ -327,7 +328,8 @@
     "copy": "Copy",
     "copied": "Copied to the clipboard.",
     "save": "Save to a file",
-    "savedTo": "Saved to {path}"
+    "savedTo": "Saved to {path}",
+    "resize": "Resize the panel"
   },
   "runtime": {
     "title": "Runtime variables",

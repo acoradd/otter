@@ -36,6 +36,16 @@ export class AppSettings {
     return this.run(() => SettingsService.SetCodeLanguage(language));
   }
 
+  /** Remembers a panel's size: "sidebar" and "codePanel" in px, "responseSplit" in %. */
+  setPanelSize(panel: 'sidebar' | 'codePanel' | 'responseSplit', size: number): Promise<boolean> {
+    return this.run(() => SettingsService.SetPanelSize(panel, Math.round(size)));
+  }
+
+  /** What the tree shows of a request: its name or its URL. */
+  setTreeLabel(label: 'name' | 'url'): Promise<boolean> {
+    return this.run(() => SettingsService.SetTreeLabel(label));
+  }
+
   setTheme(theme: Theme): Promise<boolean> {
     return this.run(() => SettingsService.SetTheme(theme));
   }

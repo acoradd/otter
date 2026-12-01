@@ -178,6 +178,7 @@
                         [type]="row.secret && !revealed().has(row.uid) ? 'password' : 'text'"
                         [value]="row.value"
                         [class.locked]="row.locked"
+                        [class.with-eye]="row.secret"
                         [placeholder]="row.locked ? t('environments.locked') : ''"
                         [attr.title]="row.locked ? t('environments.lockedHint') : null"
                         [attr.aria-label]="t('environments.value')"

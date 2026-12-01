@@ -1,4 +1,11 @@
 <ng-container *transloco="let t">
+  <div
+    class="edge"
+    role="separator"
+    aria-orientation="vertical"
+    [attr.aria-label]="t('codegen.resize')"
+    (pointerdown)="resize($event)"
+  ></div>
   <header class="head">
     <h2>{{ t('codegen.title') }}</h2>
     <button

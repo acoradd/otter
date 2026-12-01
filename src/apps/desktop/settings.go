@@ -18,7 +18,18 @@ const (
 	settingTheme         = "theme"
 	settingLastWorkspace = "lastWorkspace"
 	settingCodeLanguage  = "codeLanguage"
+	settingTreeLabel     = "treeLabel"
 )
+
+// Panels whose size is remembered, with their default and limits.
+var panels = map[string]struct{ def, min, max int }{
+	"sidebar":       {300, 200, 640},  // px
+	"codePanel":     {560, 320, 1200}, // px
+	"responseSplit": {55, 20, 85},     // % of the editor's height given to the request
+}
+
+// Tree labels: what the tree shows of a request.
+var treeLabels = map[string]bool{"name": true, "url": true}
 
 // Themes the app knows. "system" follows the OS.
 var themes = map[string]bool{"system": true, "light": true, "dark": true}
@@ -36,11 +47,33 @@ type Settings struct {
 	LastWorkspaceID int64 `json:"lastWorkspaceId"`
 	// CodeLanguage is the last language of the Generate code panel.
 	CodeLanguage string `json:"codeLanguage"`
+	// TreeLabel is what the tree shows of a request: "name" or "url".
+	TreeLabel string `json:"treeLabel"`
+	// Panel sizes: the sidebar and the Generate code panel in px, the
+	// request's share of the editor in %.
+	SidebarWidth   int `json:"sidebarWidth"`
+	CodePanelWidth int `json:"codePanelWidth"`
+	ResponseSplit  int `json:"responseSplit"`
 }
 
 // loadSettings reads the settings, with their defaults.
 func loadSettings(ctx context.Context, db *store.DB) (Settings, error) {
-	s := Settings{Theme: "system", CodeLanguage: "curl"}
+	s := Settings{
+		Theme: "system", CodeLanguage: "curl", TreeLabel: "name",
+		SidebarWidth: panels["sidebar"].def, CodePanelWidth: panels["codePanel"].def, ResponseSplit: panels["responseSplit"].def,
+	}
+	if v, ok, err := db.Setting(ctx, settingTreeLabel); err != nil {
+		return s, err
+	} else if ok && treeLabels[v] {
+		s.TreeLabel = v
+	}
+	for name, size := range map[string]*int{"sidebar": &s.SidebarWidth, "codePanel": &s.CodePanelWidth, "responseSplit": &s.ResponseSplit} {
+		if v, ok, err := db.Setting(ctx, "panel."+name); err != nil {
+			return s, err
+		} else if n, err := strconv.Atoi(v); ok && err == nil {
+			*size = clampPanel(name, n)
+		}
+	}
 	if v, ok, err := db.Setting(ctx, settingLanguage); err != nil {
 		return s, err
 	} else if ok && languages[v] {
@@ -123,4 +156,26 @@ func knownLanguage(id string) bool {
 		}
 	}
 	return false
+}
+
+func clampPanel(name string, size int) int {
+	p := panels[name]
+	return min(max(size, p.min), p.max)
+}
+
+// SetPanelSize remembers the size of a panel ("sidebar", "codePanel" in
+// px, "responseSplit" in %), kept within its limits.
+func (s *SettingsService) SetPanelSize(ctx context.Context, panel string, size int) error {
+	if _, ok := panels[panel]; !ok {
+		return apperr.New(apperr.InvalidInput)
+	}
+	return setAndBroadcast(ctx, s.db, s.emit, "panel."+panel, strconv.Itoa(clampPanel(panel, size)))
+}
+
+// SetTreeLabel sets what the tree shows of a request: "name" or "url".
+func (s *SettingsService) SetTreeLabel(ctx context.Context, label string) error {
+	if !treeLabels[label] {
+		return apperr.New(apperr.InvalidInput)
+	}
+	return setAndBroadcast(ctx, s.db, s.emit, settingTreeLabel, label)
 }
