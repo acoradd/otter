@@ -37,6 +37,9 @@ type ExportRequest struct {
 	YAML     bool `json:"yaml"`
 	Examples bool `json:"examples"`
 	Servers  bool `json:"servers"`
+	// Path is where to write: the file, or for Bruno the folder the
+	// collection folder goes in. "" asks with the save dialog.
+	Path string `json:"path"`
 }
 
 // ExportDone is where the export went and what it lost; Path is "" when
@@ -59,37 +62,35 @@ func NewExportService(db *store.DB, dialogs Dialogs) *ExportService {
 // Export asks where to save, then writes the workspace or folder in the
 // chosen format. Secret values are left out unless asked for.
 func (s *ExportService) Export(ctx context.Context, r ExportRequest) (ExportDone, error) {
+	ext, err := exportExt(r)
+	if err != nil {
+		return ExportDone{}, err
+	}
 	c, err := s.db.ExportCollection(ctx, r.WorkspaceID, r.FolderID, r.IncludeSecrets)
 	if err != nil {
 		return ExportDone{}, err
 	}
 	var data []byte
 	warnings := []importexport.Warning{}
-	var ext string
 	switch r.Format {
 	case FormatOtter:
-		data, ext = native.Marshal(c), ".otter.json"
+		data = native.Marshal(c)
 	case FormatPostman:
 		data, warnings = postman.Marshal(c)
-		ext = ".postman_collection.json"
 	case FormatBruno:
-		return s.exportBruno(ctx, c)
+		return s.exportBruno(ctx, c, r.Path)
 	case FormatOpenAPI:
 		data, warnings = openapi.Export(c, openapi.ExportOptions{YAML: r.YAML, Examples: r.Examples, Servers: r.Servers})
-		ext = ".openapi.json"
-		if r.YAML {
-			ext = ".openapi.yaml"
+	}
+	dest := r.Path
+	if dest == "" {
+		dir, _, err := s.db.Setting(ctx, settingExportDir)
+		if err != nil {
+			return ExportDone{}, err
 		}
-	default:
-		return ExportDone{}, apperr.New(CodeExportFormat)
-	}
-	dir, _, err := s.db.Setting(ctx, settingExportDir)
-	if err != nil {
-		return ExportDone{}, err
-	}
-	dest, err := s.dialogs.SaveFile(dir, fileName(c.Name)+ext)
-	if err != nil || dest == "" {
-		return ExportDone{Warnings: warnings}, err
+		if dest, err = s.dialogs.SaveFile(dir, fileName(c.Name)+ext); err != nil || dest == "" {
+			return ExportDone{Warnings: warnings}, err
+		}
 	}
 	if err := os.WriteFile(dest, data, 0o644); err != nil {
 		return ExportDone{}, apperr.Wrap(CodeWriteFailed, err).With("path", dest)
@@ -98,6 +99,78 @@ func (s *ExportService) Export(ctx context.Context, r ExportRequest) (ExportDone
 		return ExportDone{}, err
 	}
 	return ExportDone{Path: dest, Warnings: warnings}, nil
+}
+
+// exportExt is the file extension of a format; "" for Bruno, a folder.
+func exportExt(r ExportRequest) (string, error) {
+	switch r.Format {
+	case FormatOtter:
+		return ".otter.json", nil
+	case FormatPostman:
+		return ".postman_collection.json", nil
+	case FormatBruno:
+		return "", nil
+	case FormatOpenAPI:
+		if r.YAML {
+			return ".openapi.yaml", nil
+		}
+		return ".openapi.json", nil
+	}
+	return "", apperr.New(CodeExportFormat)
+}
+
+// exportName is the name of what is exported: the folder's, or the workspace's.
+func (s *ExportService) exportName(ctx context.Context, r ExportRequest) (string, error) {
+	if r.FolderID != 0 {
+		f, err := s.db.Folder(ctx, r.FolderID)
+		return f.Name, err
+	}
+	w, err := s.db.Workspace(ctx, r.WorkspaceID)
+	return w.Name, err
+}
+
+// exportDir is the folder exports start in: the last one used, else the
+// home folder.
+func (s *ExportService) exportDir(ctx context.Context) (string, error) {
+	dir, _, err := s.db.Setting(ctx, settingExportDir)
+	if err != nil || dir != "" {
+		return dir, err
+	}
+	home, _ := os.UserHomeDir()
+	return home, nil
+}
+
+// SuggestExportPath returns where an export would go by default: the file
+// in the last export folder, or for Bruno that folder.
+func (s *ExportService) SuggestExportPath(ctx context.Context, r ExportRequest) (string, error) {
+	ext, err := exportExt(r)
+	if err != nil {
+		return "", err
+	}
+	name, err := s.exportName(ctx, r)
+	if err != nil {
+		return "", err
+	}
+	dir, err := s.exportDir(ctx)
+	if err != nil || r.Format == FormatBruno {
+		return dir, err
+	}
+	return filepath.Join(dir, fileName(name)+ext), nil
+}
+
+// ChooseExportPath asks where to export, starting from path: a file, or
+// for Bruno a folder. "" when cancelled.
+func (s *ExportService) ChooseExportPath(ctx context.Context, r ExportRequest) (string, error) {
+	if r.Path == "" {
+		var err error
+		if r.Path, err = s.SuggestExportPath(ctx, r); err != nil {
+			return "", err
+		}
+	}
+	if r.Format == FormatBruno {
+		return s.dialogs.ChooseDirectory(r.Path)
+	}
+	return s.dialogs.SaveFile(filepath.Dir(r.Path), filepath.Base(r.Path))
 }
 
 var unsafeFileChars = regexp.MustCompile(`[<>:"/\\|?*\x00-\x1f]+`)
@@ -111,17 +184,18 @@ func fileName(name string) string {
 	return n
 }
 
-// exportBruno asks for a folder and writes the collection folder in it,
+// exportBruno writes the collection folder in parent (asked for when ""),
 // named after the collection ("name (2)" when taken).
-func (s *ExportService) exportBruno(ctx context.Context, c store.Collection) (ExportDone, error) {
+func (s *ExportService) exportBruno(ctx context.Context, c store.Collection, parent string) (ExportDone, error) {
 	files, warnings := bruno.Export(c)
-	dir, _, err := s.db.Setting(ctx, settingExportDir)
-	if err != nil {
-		return ExportDone{}, err
-	}
-	parent, err := s.dialogs.ChooseDirectory(dir)
-	if err != nil || parent == "" {
-		return ExportDone{Warnings: warnings}, err
+	if parent == "" {
+		dir, _, err := s.db.Setting(ctx, settingExportDir)
+		if err != nil {
+			return ExportDone{}, err
+		}
+		if parent, err = s.dialogs.ChooseDirectory(dir); err != nil || parent == "" {
+			return ExportDone{Warnings: warnings}, err
+		}
 	}
 	dest := filepath.Join(parent, fileName(c.Name))
 	for i := 2; ; i++ {

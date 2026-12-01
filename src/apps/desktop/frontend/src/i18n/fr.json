@@ -387,13 +387,7 @@
   "transfer": {
     "importTitle": "Importer",
     "source": "Source",
-    "sources": {
-      "file": "Fichiers",
-      "url": "URL",
-      "text": "Coller"
-    },
     "chooseFiles": "Choisir des fichiers…",
-    "noFiles": "Collections Otter, OpenAPI 3 et Swagger 2, collections et environnements Postman, collections Bruno (leur opencollection.yml ou un .zip), commandes cURL. Vous pouvez aussi déposer des fichiers ou un dossier Bruno sur la fenêtre.",
     "urlLabel": "URL du document",
     "urlHint": "Récupéré avec les réglages réseau du workspace ouvert.",
     "textLabel": "Contenu",
@@ -407,14 +401,12 @@
       "curl": "Commandes cURL",
       "bruno": "Collection Bruno"
     },
-    "summary": "{folders, plural, =0 {Aucun dossier} one {# dossier} other {# dossiers}}, {requests, plural, =0 {aucune requête} one {# requête} other {# requêtes}}",
     "environments": "Environnements : {names}",
     "noKeyring": "{count, plural, one {# valeur secrète restera vide} other {# valeurs secrètes resteront vides}} : le trousseau du système n’est pas disponible.",
     "warningsTitle": "Converti avec des pertes",
     "times": "×{count}",
     "destination": "Destination",
     "newWorkspace": "Nouveau workspace",
-    "existingWorkspace": "Workspace existant",
     "workspace": "Workspace",
     "folder": "Dans le dossier",
     "name": "Nom",
@@ -441,7 +433,7 @@
     "servers": "Environnements en serveurs",
     "includeSecrets": "Inclure les valeurs secrètes",
     "secretsWarning": "Les valeurs secrètes seront écrites en clair dans le fichier : quiconque l’obtient peut les lire.",
-    "export": "Exporter…",
+    "export": "Exporter",
     "exporting": "Export…",
     "exported": "Exporté dans :",
     "resyncTitle": "Resynchroniser « {name} »",
@@ -479,6 +471,63 @@
       "DOCS_SKIPPED": "La documentation n’est pas importée.",
       "REQUEST_NOT_SUPPORTED": "Les requêtes « {type} » ne sont pas prises en charge : laissées de côté.",
       "FILE_SKIPPED": "« {path} » ne peut pas être lu : laissé de côté."
+    },
+    "kinds": {
+      "openapi": {
+        "name": "OpenAPI / Swagger",
+        "hint": "3.x ou 2.0, par URL ou fichier",
+        "files": "Un document JSON ou YAML, OpenAPI 3 ou Swagger 2."
+      },
+      "bruno": {
+        "name": "Collection Bruno",
+        "hint": "Dossier YAML (Bruno v3 et suivants)",
+        "files": "Son opencollection.yml, ou la collection zippée. Vous pouvez aussi déposer le dossier sur la fenêtre."
+      },
+      "postman": {
+        "name": "Postman",
+        "hint": "Collection v2.1 et environnements",
+        "files": "Collections et environnements exportés de Postman (JSON)."
+      },
+      "otter": {
+        "name": "Otter",
+        "hint": "Export JSON, sans perte",
+        "files": "Une collection exportée par Otter. Vous pouvez aussi déposer des fichiers sur la fenêtre."
+      },
+      "curl": {
+        "name": "Commande cURL",
+        "hint": "Ou collez-la directement dans l’URL",
+        "files": "Collez les commandes dans le champ."
+      }
+    },
+    "spec": "Spécification",
+    "file": "Fichier",
+    "files": "Fichiers",
+    "curlHint": "Une ou plusieurs commandes curl : chacune devient une requête.",
+    "intoWorkspace": "Workspace",
+    "inFolder": "dans",
+    "workspaceName": "Nom du workspace",
+    "folderName": "Nouveau dossier",
+    "analysisOf": "Analyse · {name} ({format})",
+    "tiles": {
+      "requests": "{count, plural, one {requête} other {requêtes}}",
+      "folders": "{count, plural, one {dossier} other {dossiers}}",
+      "environments": "{count, plural, one {environnement} other {environnements}}",
+      "secrets": "{count, plural, one {secret} other {secrets}}",
+      "requestsCount": "{count, plural, one {# requête} other {# requêtes}}"
+    },
+    "importCount": "Importer {count, plural, one {# requête} other {# requêtes}}",
+    "content": "Contenu",
+    "contentWorkspace": "Workspace {name}",
+    "contentFolder": "Dossier {path}",
+    "folderCounts": "{requests, plural, one {# requête} other {# requêtes}}, {folders, plural, one {# sous-dossier} other {# sous-dossiers}}",
+    "options": "Options",
+    "destinationFolder": "Dossier de destination",
+    "browse": "Parcourir",
+    "exportCards": {
+      "otter": "JSON, réimportable sans perte",
+      "openapi": "YAML ou JSON, pour documenter ou partager",
+      "bruno": "Dossier de collection YAML",
+      "postman": "Collection v2.1"
     }
   },
   "topbar": {

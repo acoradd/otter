@@ -1,179 +1,258 @@
 <ng-container *transloco="let t">
   <div class="backdrop" (click)="close()"></div>
-  <div class="dialog transfer" role="dialog" [attr.aria-label]="t('transfer.importTitle')">
-    <h2>{{ t('transfer.importTitle') }}</h2>
+  <div class="dialog transfer wide" role="dialog" [attr.aria-label]="t('transfer.importTitle')">
+    <header class="dialog-head">
+      <h2>{{ t('transfer.importTitle') }}</h2>
+      <button
+        type="button"
+        class="icon-btn"
+        [attr.aria-label]="t('common.close')"
+        (click)="close()"
+      >
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" /></svg>
+      </button>
+    </header>
 
     @if (dropped()) {
-      <p class="alert" role="status">{{ t('transfer.secretsDropped', { count: dropped() }) }}</p>
-      <div class="dialog-actions">
-        <button type="button" class="btn primary" (click)="close()">{{ t('common.close') }}</button>
+      <div class="dialog-body">
+        <p class="alert" role="status">{{ t('transfer.secretsDropped', { count: dropped() }) }}</p>
       </div>
+      <footer class="dialog-foot">
+        <button type="button" class="btn primary" (click)="close()">{{ t('common.close') }}</button>
+      </footer>
     } @else {
-      <section class="field">
-        <span class="label">{{ t('transfer.source') }}</span>
-        <div class="seg" role="group" [attr.aria-label]="t('transfer.source')">
-          @for (s of sources; track s) {
-            <button type="button" [class.active]="source() === s" (click)="setSource(s)">
-              {{ t('transfer.sources.' + s) }}
-            </button>
-          }
-        </div>
-      </section>
-
-      @switch (source()) {
-        @case ('file') {
-          <section class="field">
-            <div class="row">
-              <button type="button" class="btn" (click)="chooseFiles()">
-                {{ t('transfer.chooseFiles') }}
-              </button>
-              @if (paths().length) {
-                <ul class="files">
-                  @for (p of paths(); track p) {
-                    <li [attr.title]="p">{{ fileName(p) }}</li>
-                  }
-                </ul>
-              }
-            </div>
-            @if (!paths().length) {
-              <p class="hint">{{ t('transfer.noFiles') }}</p>
-            }
-          </section>
-        }
-        @case ('url') {
-          <section class="field">
-            <label class="label" for="import-url">{{ t('transfer.urlLabel') }}</label>
-            <div class="row">
-              <input
-                id="import-url"
-                class="input grow mono"
-                placeholder="https://api.example.com/openapi.json"
-                [value]="url()"
-                (input)="url.set($any($event.target).value); reset()"
-                (keydown.enter)="canAnalyze() && analyze()"
-              />
-              <button
-                type="button"
-                class="btn"
-                [disabled]="!canAnalyze() || busy()"
-                (click)="analyze()"
-              >
-                {{ t(busy() && !analysis() ? 'transfer.analyzing' : 'transfer.analyze') }}
-              </button>
-            </div>
-            <p class="hint">{{ t('transfer.urlHint') }}</p>
-          </section>
-        }
-        @case ('text') {
-          <section class="field">
-            <label class="label" for="import-text">{{ t('transfer.textLabel') }}</label>
-            <textarea
-              id="import-text"
-              class="input mono"
-              rows="6"
-              [placeholder]="t('transfer.textPlaceholder')"
-              [value]="text()"
-              (input)="text.set($any($event.target).value); reset()"
-            ></textarea>
-            <div class="row end">
-              <button
-                type="button"
-                class="btn"
-                [disabled]="!canAnalyze() || busy()"
-                (click)="analyze()"
-              >
-                {{ t(busy() && !analysis() ? 'transfer.analyzing' : 'transfer.analyze') }}
-              </button>
-            </div>
-          </section>
-        }
-      }
-
-      @if (analysis(); as a) {
-        <section class="card analysis" aria-live="polite">
-          <p class="what">
-            <strong>{{ a.name }}</strong>
-            <span class="pill muted">{{ t('transfer.formats.' + a.format) }}</span>
-          </p>
-          <p>{{ t('transfer.summary', { folders: a.folders, requests: a.requests }) }}</p>
-          @if (a.environments?.length) {
-            <p>{{ t('transfer.environments', { names: names(a.environments) }) }}</p>
-          }
-          @if (a.noKeyring) {
-            <p class="alert">{{ t('transfer.noKeyring', { count: a.secrets }) }}</p>
-          }
-          <app-transfer-warnings [warnings]="a.warnings" />
-        </section>
-
-        <section class="field">
-          <span class="label">{{ t('transfer.destination') }}</span>
-          <div class="seg" role="group" [attr.aria-label]="t('transfer.destination')">
-            <button type="button" [class.active]="target() === 'new'" (click)="target.set('new')">
-              {{ t('transfer.newWorkspace') }}
-            </button>
+      <div class="columns">
+        <nav class="sources" role="radiogroup" [attr.aria-label]="t('transfer.source')">
+          <span class="label">{{ t('transfer.source') }}</span>
+          @for (k of kinds; track k) {
             <button
               type="button"
-              [class.active]="target() === 'existing'"
-              [disabled]="!store.workspaces().length"
-              (click)="target.set('existing')"
+              role="radio"
+              class="source-card"
+              [class.active]="kind() === k"
+              [attr.aria-checked]="kind() === k"
+              (click)="setKind(k)"
             >
-              {{ t('transfer.existingWorkspace') }}
+              <span class="badge" [class]="'badge ' + k">{{ badges[k] }}</span>
+              <span class="text">
+                <strong>{{ t('transfer.kinds.' + k + '.name') }}</strong>
+                <small>{{ t('transfer.kinds.' + k + '.hint') }}</small>
+              </span>
             </button>
-          </div>
-        </section>
-        @if (target() === 'existing') {
-          <div class="grid">
-            <label class="label" for="import-ws">{{ t('transfer.workspace') }}</label>
-            <select
-              id="import-ws"
-              class="input"
-              (change)="workspaceId.set(+$any($event.target).value); parentId.set(0)"
-            >
-              @for (w of store.workspaces(); track w.id) {
-                <option [value]="w.id" [selected]="w.id === workspaceId()">{{ w.name }}</option>
-              }
-            </select>
-            <label class="label" for="import-folder">{{ t('transfer.folder') }}</label>
-            <select
-              id="import-folder"
-              class="input"
-              (change)="parentId.set(+$any($event.target).value)"
-            >
-              <option value="0" [selected]="parentId() === 0">{{ t('tree.root') }}</option>
-              @for (f of folders(); track f.id) {
-                <option [value]="f.id" [selected]="f.id === parentId()">
-                  {{ folderLabel(f) }}
-                </option>
-              }
-            </select>
-          </div>
-        }
-        <div class="grid">
-          <label class="label" for="import-name">{{ t('transfer.name') }}</label>
-          <input
-            id="import-name"
-            class="input"
-            [value]="name()"
-            (input)="name.set($any($event.target).value)"
-          />
+          }
+        </nav>
+
+        <div class="settings">
+          @switch (source()) {
+            @case ('url') {
+              <section class="field">
+                <span class="label">{{ t('transfer.spec') }}</span>
+                <div class="seg" role="group" [attr.aria-label]="t('transfer.spec')">
+                  <button type="button" class="active" (click)="specMode.set('url')">URL</button>
+                  <button type="button" (click)="setSpecMode('file')">
+                    {{ t('transfer.file') }}
+                  </button>
+                </div>
+                <div class="row">
+                  <input
+                    id="import-url"
+                    class="input grow mono"
+                    placeholder="https://api.example.com/openapi.json"
+                    [attr.aria-label]="t('transfer.urlLabel')"
+                    [value]="url()"
+                    (input)="url.set($any($event.target).value); reset()"
+                    (keydown.enter)="canAnalyze() && analyze()"
+                  />
+                  <button
+                    type="button"
+                    class="btn"
+                    [disabled]="!canAnalyze() || busy()"
+                    (click)="analyze()"
+                  >
+                    {{ t(busy() && !analysis() ? 'transfer.analyzing' : 'transfer.analyze') }}
+                  </button>
+                </div>
+                <p class="hint">{{ t('transfer.urlHint') }}</p>
+              </section>
+            }
+            @case ('text') {
+              <section class="field">
+                <label class="label" for="import-text">{{ t('transfer.textLabel') }}</label>
+                <textarea
+                  id="import-text"
+                  class="input mono"
+                  rows="6"
+                  [placeholder]="t('transfer.textPlaceholder')"
+                  [value]="text()"
+                  (input)="text.set($any($event.target).value); reset()"
+                ></textarea>
+                <div class="row end">
+                  <span class="hint grow">{{ t('transfer.curlHint') }}</span>
+                  <button
+                    type="button"
+                    class="btn"
+                    [disabled]="!canAnalyze() || busy()"
+                    (click)="analyze()"
+                  >
+                    {{ t(busy() && !analysis() ? 'transfer.analyzing' : 'transfer.analyze') }}
+                  </button>
+                </div>
+              </section>
+            }
+            @default {
+              <section class="field">
+                @if (kind() === 'openapi') {
+                  <span class="label">{{ t('transfer.spec') }}</span>
+                  <div class="seg" role="group" [attr.aria-label]="t('transfer.spec')">
+                    <button type="button" (click)="setSpecMode('url')">URL</button>
+                    <button type="button" class="active" (click)="specMode.set('file')">
+                      {{ t('transfer.file') }}
+                    </button>
+                  </div>
+                } @else {
+                  <span class="label">{{ t('transfer.files') }}</span>
+                }
+                <div class="row">
+                  <button type="button" class="btn" (click)="chooseFiles()">
+                    {{ t('transfer.chooseFiles') }}
+                  </button>
+                  @if (paths().length) {
+                    <ul class="files">
+                      @for (p of paths(); track p) {
+                        <li [attr.title]="p">{{ fileName(p) }}</li>
+                      }
+                    </ul>
+                  }
+                </div>
+                @if (!paths().length) {
+                  <p class="hint">{{ t('transfer.kinds.' + kind() + '.files') }}</p>
+                }
+              </section>
+            }
+          }
+
+          @if (analysis(); as a) {
+            @if (a.resyncable) {
+              <label class="check">
+                <input
+                  type="checkbox"
+                  [checked]="keepUrl()"
+                  (change)="keepUrl.set($any($event.target).checked)"
+                />
+                {{ t('transfer.keepUrl') }}
+              </label>
+            }
+
+            <section class="field" role="radiogroup" [attr.aria-label]="t('transfer.destination')">
+              <span class="label">{{ t('transfer.destination') }}</span>
+              <label class="radio">
+                <input
+                  type="radio"
+                  name="import-target"
+                  [checked]="target() === 'new'"
+                  (change)="target.set('new')"
+                />
+                {{ t('transfer.newWorkspace') }}
+              </label>
+              <label class="radio" [class.disabled]="!store.workspaces().length">
+                <input
+                  type="radio"
+                  name="import-target"
+                  [disabled]="!store.workspaces().length"
+                  [checked]="target() === 'existing'"
+                  (change)="target.set('existing')"
+                />
+                {{ t('transfer.intoWorkspace') }}
+                <select
+                  id="import-ws"
+                  class="input"
+                  [attr.aria-label]="t('transfer.workspace')"
+                  [disabled]="target() !== 'existing'"
+                  (change)="workspaceId.set(+$any($event.target).value); parentId.set(0)"
+                >
+                  @for (w of store.workspaces(); track w.id) {
+                    <option [value]="w.id" [selected]="w.id === workspaceId()">{{ w.name }}</option>
+                  }
+                </select>
+                {{ t('transfer.inFolder') }}
+                <select
+                  id="import-folder"
+                  class="input"
+                  [attr.aria-label]="t('transfer.folder')"
+                  [disabled]="target() !== 'existing'"
+                  (change)="parentId.set(+$any($event.target).value)"
+                >
+                  <option value="0" [selected]="parentId() === 0">{{ t('tree.root') }}</option>
+                  @for (f of folders(); track f.id) {
+                    <option [value]="f.id" [selected]="f.id === parentId()">
+                      {{ folderLabel(f) }}
+                    </option>
+                  }
+                </select>
+              </label>
+              <label class="row name-row">
+                <span class="label">{{
+                  t(target() === 'new' ? 'transfer.workspaceName' : 'transfer.folderName')
+                }}</span>
+                <input
+                  id="import-name"
+                  class="input grow"
+                  [value]="name()"
+                  (input)="name.set($any($event.target).value)"
+                />
+              </label>
+            </section>
+
+            <section class="field analysis-block" aria-live="polite">
+              <span class="label">
+                {{
+                  t('transfer.analysisOf', {
+                    name: a.name,
+                    format: t('transfer.formats.' + a.format),
+                  })
+                }}
+              </span>
+              <div class="tiles">
+                <div class="tile">
+                  <strong>{{ a.requests }}</strong>
+                  <span>{{ t('transfer.tiles.requests', { count: a.requests }) }}</span>
+                </div>
+                <div class="tile">
+                  <strong>{{ a.folders }}</strong>
+                  <span>{{ t('transfer.tiles.folders', { count: a.folders }) }}</span>
+                </div>
+                <div class="tile">
+                  <strong>{{ a.environments?.length ?? 0 }}</strong>
+                  <span>{{
+                    t('transfer.tiles.environments', { count: a.environments?.length ?? 0 })
+                  }}</span>
+                </div>
+                <div class="tile">
+                  <strong>{{ a.secrets }}</strong>
+                  <span>{{ t('transfer.tiles.secrets', { count: a.secrets }) }}</span>
+                </div>
+              </div>
+              <ul class="notes">
+                @if (a.environments?.length) {
+                  <li class="ok">
+                    {{ t('transfer.environments', { names: names(a.environments) }) }}
+                  </li>
+                }
+                @if (a.noKeyring) {
+                  <li class="warn">{{ t('transfer.noKeyring', { count: a.secrets }) }}</li>
+                }
+              </ul>
+              <app-transfer-warnings [warnings]="a.warnings" />
+            </section>
+          }
+
+          @if (error(); as err) {
+            <div class="alert" role="alert">{{ t(errorKey(err.code), err.params ?? {}) }}</div>
+          }
         </div>
-        @if (a.resyncable) {
-          <label class="check">
-            <input
-              type="checkbox"
-              [checked]="keepUrl()"
-              (change)="keepUrl.set($any($event.target).checked)"
-            />
-            {{ t('transfer.keepUrl') }}
-          </label>
-        }
-      }
+      </div>
 
-      @if (error(); as err) {
-        <div class="alert" role="alert">{{ t(errorKey(err.code), err.params ?? {}) }}</div>
-      }
-
-      <div class="dialog-actions">
+      <footer class="dialog-foot">
         <button type="button" class="btn" (click)="close()">{{ t('common.cancel') }}</button>
         <button
           type="button"
@@ -181,9 +260,15 @@
           [disabled]="!analysis() || busy()"
           (click)="run()"
         >
-          {{ t(busy() && analysis() ? 'transfer.importing' : 'transfer.import') }}
+          @if (busy() && analysis()) {
+            {{ t('transfer.importing') }}
+          } @else if (analysis(); as a) {
+            {{ t('transfer.importCount', { count: a.requests }) }}
+          } @else {
+            {{ t('transfer.import') }}
+          }
         </button>
-      </div>
+      </footer>
     }
   </div>
 </ng-container>

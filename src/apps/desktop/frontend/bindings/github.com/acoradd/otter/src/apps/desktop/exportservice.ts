@@ -15,9 +15,25 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 import * as $models from "./models.js";
 
 /**
+ * ChooseExportPath asks where to export, starting from path: a file, or
+ * for Bruno a folder. "" when cancelled.
+ */
+export function ChooseExportPath(r: $models.ExportRequest): $CancellablePromise<string> {
+    return $Call.ByID(2509323527, r);
+}
+
+/**
  * Export asks where to save, then writes the workspace or folder in the
  * chosen format. Secret values are left out unless asked for.
  */
 export function Export(r: $models.ExportRequest): $CancellablePromise<$models.ExportDone> {
     return $Call.ByID(1548680133, r);
+}
+
+/**
+ * SuggestExportPath returns where an export would go by default: the file
+ * in the last export folder, or for Bruno that folder.
+ */
+export function SuggestExportPath(r: $models.ExportRequest): $CancellablePromise<string> {
+    return $Call.ByID(1635905202, r);
 }

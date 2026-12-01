@@ -28,6 +28,12 @@ async function renderDialog(start: ImportStart, lang: 'en' | 'fr' = 'en') {
   return fixture;
 }
 
+/** The text of the chosen destination. */
+const checkedTarget = (fixture: Awaited<ReturnType<typeof renderDialog>>) =>
+  (
+    find(fixture, 'input[name="import-target"]:checked').closest('label')?.textContent ?? ''
+  ).replace(/\s+/g, ' ');
+
 describe('Import dialog', () => {
   it('analyses dropped files, then imports them into a new workspace', async () => {
     const backend = demoBackend()
@@ -54,7 +60,6 @@ describe('Import dialog', () => {
       'shop.postman_collection.json',
       'Shop API',
       'Postman',
-      '2 folders, 7 requests',
       'Environments: Dev',
       '1 secret value will be left empty: the keyring of your system is not available.',
       'Pre-request scripts are not converted.',
@@ -64,12 +69,17 @@ describe('Import dialog', () => {
     ]) {
       expect(shown).toContain(want);
     }
-    expect(find(fixture, '[aria-label="Destination"] .active').textContent).toContain(
-      'New workspace',
-    );
+    expect(
+      buttons(fixture, '.tile').map((t) =>
+        [...t.children].map((c) => c.textContent?.trim()).join(' '),
+      ),
+    ).toEqual(['7 requests', '2 folders', '1 environment', '1 secret']);
+    // The source follows what Go recognized.
+    expect(find(fixture, '.source-card.active').textContent).toContain('Postman');
+    expect(checkedTarget(fixture)).toContain('New workspace');
     expect((find(fixture, '#import-name') as HTMLInputElement).value).toBe('Shop API');
 
-    await click(fixture, 'Import', '.dialog-actions button');
+    await click(fixture, 'Import 7 requests', '.dialog-foot button');
     expect(backend.argsOf('ImportService.RunImport')).toEqual([
       ['import-token', { workspaceId: 0, parentId: 0, name: 'Shop API', keepUrl: false }],
     ]);
@@ -92,7 +102,7 @@ describe('Import dialog', () => {
       .on('ImportService.RunImport', { workspaceId: 1, folderId: 30, secretsDropped: 0 });
     const fixture = await renderDialog({ workspaceId: 1, parentId: 4, paths: [] }, 'fr');
 
-    await click(fixture, 'URL');
+    expect(find(fixture, '.source-card.active').textContent).toContain('OpenAPI');
     expect(buttons(fixture).find((b) => b.textContent?.includes('Analyser'))).toHaveProperty(
       'disabled',
       true,
@@ -107,16 +117,15 @@ describe('Import dialog', () => {
       { paths: [], url: 'https://pets.test/openapi.yaml', text: '', workspaceId: 1 },
     ]);
     expect(text(fixture)).toContain('Document OpenAPI');
-    expect(find(fixture, '[aria-label="Destination"] .active').textContent).toContain(
-      'Workspace existant',
-    );
+    expect(checkedTarget(fixture)).toContain('Workspace');
+    expect(checkedTarget(fixture)).not.toContain('Nouveau');
     expect((find(fixture, '#import-folder') as HTMLSelectElement).value).toBe('4');
     const keep = find(fixture, 'input[type="checkbox"]') as HTMLInputElement;
     expect(keep.checked).toBe(true);
     expect(text(fixture)).toContain('Garder l’URL pour resynchroniser plus tard');
 
     await choose(fixture, find(fixture, '#import-folder') as HTMLSelectElement, '0');
-    await click(fixture, 'Importer', '.dialog-actions button');
+    await click(fixture, 'Importer 7 requêtes', '.dialog-foot button');
     expect(backend.argsOf('ImportService.RunImport')).toEqual([
       ['import-token', { workspaceId: 1, parentId: 0, name: 'Petstore', keepUrl: true }],
     ]);
@@ -131,19 +140,19 @@ describe('Import dialog', () => {
       .on('ImportService.RunImport', { workspaceId: 1, folderId: 30, secretsDropped: 2 });
     const fixture = await renderDialog({ workspaceId: 1, parentId: 0, paths: [] });
 
-    await click(fixture, 'Paste');
+    await click(fixture, 'cURL command', '.source-card');
     await type(fixture, find(fixture, '#import-text') as HTMLTextAreaElement, 'hello');
     await click(fixture, 'Analyze');
     expect(find(fixture, '[role="alert"]').textContent).toContain(
       'Otter does not recognize this format.',
     );
-    expect(buttons(fixture, '.dialog-actions button')[1]).toHaveProperty('disabled', true);
+    expect(buttons(fixture, '.dialog-foot button')[1]).toHaveProperty('disabled', true);
 
     backend.on('ImportService.AnalyzeImport', fixtures.importAnalysis());
     await type(fixture, find(fixture, '#import-text') as HTMLTextAreaElement, '{"info":{}}');
     await click(fixture, 'Analyze');
     expect(text(fixture)).not.toContain('does not recognize');
-    await click(fixture, 'Import', '.dialog-actions button');
+    await click(fixture, 'Import', '.dialog-foot button');
     expect(text(fixture)).toContain(
       'Imported. 2 secret values were left empty: enter them again in the environments.',
     );

@@ -153,6 +153,12 @@ export interface ExportRequest {
     "yaml": boolean;
     "examples": boolean;
     "servers": boolean;
+
+    /**
+     * Path is where to write: the file, or for Bruno the folder the
+     * collection folder goes in. "" asks with the save dialog.
+     */
+    "path": string;
 }
 
 /**

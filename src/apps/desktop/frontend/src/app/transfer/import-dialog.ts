@@ -17,6 +17,9 @@ import { TransferWarnings } from './warnings';
 import { ImportStart, Transfer } from './transfer';
 
 type Source = 'file' | 'url' | 'text';
+/** What the user imports: it decides how it is given (Go recognizes the format). */
+export type ImportKind = 'openapi' | 'bruno' | 'postman' | 'otter' | 'curl';
+const KINDS: ImportKind[] = ['openapi', 'bruno', 'postman', 'otter', 'curl'];
 
 /**
  * The import dialog (docs/specs, section 12): a source, its analysis, then
@@ -35,8 +38,27 @@ export class ImportDialog {
   protected readonly store = inject(WorkspaceStore);
   private readonly transloco = inject(TranslocoService);
 
-  protected readonly sources: Source[] = ['file', 'url', 'text'];
-  protected readonly source = signal<Source>('file');
+  protected readonly kinds = KINDS;
+  protected readonly badges: Record<ImportKind, string> = {
+    openapi: '{ }',
+    bruno: 'BRU',
+    postman: 'PM',
+    otter: 'OT',
+    curl: '$_',
+  };
+  protected readonly kind = signal<ImportKind>('openapi');
+  /** An OpenAPI document comes from a URL or a file. */
+  protected readonly specMode = signal<'url' | 'file'>('url');
+  protected readonly source = computed<Source>(() => {
+    switch (this.kind()) {
+      case 'openapi':
+        return this.specMode();
+      case 'curl':
+        return 'text';
+      default:
+        return 'file';
+    }
+  });
   protected readonly paths = signal<string[]>([]);
   protected readonly url = signal('');
   protected readonly text = signal('');
@@ -72,6 +94,7 @@ export class ImportDialog {
     this.parentId.set(start.parentId);
     this.target.set(start.workspaceId ? 'existing' : 'new');
     if (start.paths.length) {
+      this.kind.set('otter');
       this.paths.set(start.paths);
       void this.analyze();
     }
@@ -93,8 +116,15 @@ export class ImportDialog {
     }
   }
 
-  protected setSource(s: Source): void {
-    this.source.set(s);
+  protected setKind(k: ImportKind): void {
+    if (k !== this.kind()) {
+      this.kind.set(k);
+      this.reset();
+    }
+  }
+
+  protected setSpecMode(mode: 'url' | 'file'): void {
+    this.specMode.set(mode);
     this.reset();
   }
 
@@ -135,6 +165,13 @@ export class ImportDialog {
       });
       this.analysis.set(a);
       this.name.set(a?.name ?? '');
+      // Dropped files: the card follows what Go recognized.
+      if (a && (KINDS as string[]).includes(a.format) && s === 'file') {
+        this.kind.set(a.format as ImportKind);
+        if (a.format === 'openapi') {
+          this.specMode.set('file');
+        }
+      }
     } catch (err) {
       this.error.set(backendError(err));
     } finally {

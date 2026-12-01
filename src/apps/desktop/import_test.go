@@ -275,3 +275,44 @@ func TestExport(t *testing.T) {
 		t.Error("fileName")
 	}
 }
+
+func TestExportToAPath(t *testing.T) {
+	db := openDB(t)
+	s := importService(db, nil, nil, true)
+	a := must(s.AnalyzeImport(ctx, ImportInput{Paths: []string{postmanDir + "shop.postman_collection.json"}}))
+	done := must(s.RunImport(ctx, a.Token, ImportDestination{}))
+	out := t.TempDir()
+	if err := db.SetSetting(ctx, settingExportDir, out); err != nil {
+		t.Fatal(err)
+	}
+	dialogs := &fakeDialogs{save: filepath.Join(out, "picked.json"), folder: out}
+	x := NewExportService(db, dialogs)
+	r := ExportRequest{WorkspaceID: done.WorkspaceID, Format: FormatOpenAPI, YAML: true}
+
+	// The suggested path: the last folder, the name and the format's extension.
+	if p := must(x.SuggestExportPath(ctx, r)); p != filepath.Join(out, "Shop API.openapi.yaml") {
+		t.Errorf("suggested %q", p)
+	}
+	if p := must(x.SuggestExportPath(ctx, ExportRequest{WorkspaceID: done.WorkspaceID, FolderID: done.FolderID, Format: FormatBruno})); p != out {
+		t.Errorf("Bruno: the folder, %q", p)
+	}
+	// Browsing starts from the field's path.
+	r.Path = filepath.Join(out, "api.yaml")
+	if p := must(x.ChooseExportPath(ctx, r)); p != dialogs.save || dialogs.dirs[0] != out || dialogs.names[0] != "api.yaml" {
+		t.Errorf("chosen %q, dialog %v %v", p, dialogs.dirs, dialogs.names)
+	}
+	// A path given: written there, no dialog.
+	res := must(x.Export(ctx, r))
+	if res.Path != r.Path || len(dialogs.names) != 1 {
+		t.Errorf("export = %+v, dialogs %v", res, dialogs.names)
+	}
+	if _, err := os.Stat(r.Path); err != nil {
+		t.Error(err)
+	}
+	b := must(x.Export(ctx, ExportRequest{WorkspaceID: done.WorkspaceID, Format: FormatBruno, Path: out}))
+	if b.Path != filepath.Join(out, "Shop API") {
+		t.Errorf("bruno = %+v", b)
+	}
+	_, err := x.SuggestExportPath(ctx, ExportRequest{WorkspaceID: done.WorkspaceID, Format: "insomnia"})
+	wantCode(t, err, CodeExportFormat)
+}

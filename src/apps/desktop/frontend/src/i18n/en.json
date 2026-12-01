@@ -387,13 +387,7 @@
   "transfer": {
     "importTitle": "Import",
     "source": "Source",
-    "sources": {
-      "file": "Files",
-      "url": "URL",
-      "text": "Paste"
-    },
     "chooseFiles": "Choose files…",
-    "noFiles": "Otter collections, OpenAPI 3 and Swagger 2, Postman collections and environments, Bruno collections (their opencollection.yml or a .zip), cURL commands. You can also drop files or a Bruno folder on the window.",
     "urlLabel": "Document URL",
     "urlHint": "Fetched with the network settings of the open workspace.",
     "textLabel": "Content",
@@ -407,14 +401,12 @@
       "curl": "cURL commands",
       "bruno": "Bruno collection"
     },
-    "summary": "{folders, plural, =0 {No folder} one {# folder} other {# folders}}, {requests, plural, =0 {no request} one {# request} other {# requests}}",
     "environments": "Environments: {names}",
     "noKeyring": "{count, plural, one {# secret value will be left empty} other {# secret values will be left empty}}: the keyring of your system is not available.",
     "warningsTitle": "Converted with losses",
     "times": "×{count}",
     "destination": "Destination",
     "newWorkspace": "New workspace",
-    "existingWorkspace": "Existing workspace",
     "workspace": "Workspace",
     "folder": "In folder",
     "name": "Name",
@@ -441,7 +433,7 @@
     "servers": "Environments as servers",
     "includeSecrets": "Include secret values",
     "secretsWarning": "Secret values will be written in clear in the file: anyone who gets it can read them.",
-    "export": "Export…",
+    "export": "Export",
     "exporting": "Exporting…",
     "exported": "Exported to:",
     "resyncTitle": "Resynchronize “{name}”",
@@ -479,6 +471,63 @@
       "DOCS_SKIPPED": "Documentation is not imported.",
       "REQUEST_NOT_SUPPORTED": "“{type}” requests are not supported: left out.",
       "FILE_SKIPPED": "“{path}” cannot be read: left out."
+    },
+    "kinds": {
+      "openapi": {
+        "name": "OpenAPI / Swagger",
+        "hint": "3.x or 2.0, by URL or file",
+        "files": "A JSON or YAML document, OpenAPI 3 or Swagger 2."
+      },
+      "bruno": {
+        "name": "Bruno collection",
+        "hint": "YAML folder (Bruno v3 and later)",
+        "files": "Its opencollection.yml, or the collection zipped. You can also drop the folder on the window."
+      },
+      "postman": {
+        "name": "Postman",
+        "hint": "Collection v2.1 and environments",
+        "files": "Collections and environments exported from Postman (JSON)."
+      },
+      "otter": {
+        "name": "Otter",
+        "hint": "JSON export, lossless",
+        "files": "A collection exported by Otter. You can also drop files on the window."
+      },
+      "curl": {
+        "name": "cURL command",
+        "hint": "Or paste it straight into the URL",
+        "files": "Paste the commands in the box."
+      }
+    },
+    "spec": "Specification",
+    "file": "File",
+    "files": "Files",
+    "curlHint": "One or more curl commands; each becomes a request.",
+    "intoWorkspace": "Workspace",
+    "inFolder": "in",
+    "workspaceName": "Workspace name",
+    "folderName": "New folder",
+    "analysisOf": "Analysis · {name} ({format})",
+    "tiles": {
+      "requests": "{count, plural, one {request} other {requests}}",
+      "folders": "{count, plural, one {folder} other {folders}}",
+      "environments": "{count, plural, one {environment} other {environments}}",
+      "secrets": "{count, plural, one {secret} other {secrets}}",
+      "requestsCount": "{count, plural, one {# request} other {# requests}}"
+    },
+    "importCount": "Import {count, plural, one {# request} other {# requests}}",
+    "content": "Content",
+    "contentWorkspace": "Workspace {name}",
+    "contentFolder": "Folder {path}",
+    "folderCounts": "{requests, plural, one {# request} other {# requests}}, {folders, plural, one {# subfolder} other {# subfolders}}",
+    "options": "Options",
+    "destinationFolder": "Destination folder",
+    "browse": "Browse",
+    "exportCards": {
+      "otter": "JSON, read back without loss",
+      "openapi": "YAML or JSON, to document or share",
+      "bruno": "YAML collection folder",
+      "postman": "Collection v2.1"
     }
   },
   "topbar": {

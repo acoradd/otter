@@ -1,80 +1,173 @@
 <ng-container *transloco="let t">
   <div class="backdrop" (click)="close()"></div>
   <div
-    class="dialog transfer"
+    class="dialog transfer wide export"
     role="dialog"
     [attr.aria-label]="t('transfer.exportTitle', { name: start.name })"
   >
-    <h2>{{ t('transfer.exportTitle', { name: start.name }) }}</h2>
+    <header class="dialog-head">
+      <h2>{{ t('transfer.exportTitle', { name: start.name }) }}</h2>
+      <button
+        type="button"
+        class="icon-btn"
+        [attr.aria-label]="t('common.close')"
+        (click)="close()"
+      >
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" /></svg>
+      </button>
+    </header>
 
     @if (done(); as d) {
-      <p role="status">{{ t('transfer.exported') }}</p>
-      <p class="path" [attr.title]="d.path">{{ d.path }}</p>
-      <app-transfer-warnings [warnings]="d.warnings" />
-      <div class="dialog-actions">
-        <button type="button" class="btn primary" (click)="close()">{{ t('common.close') }}</button>
+      <div class="dialog-body">
+        <p role="status">{{ t('transfer.exported') }}</p>
+        <p class="path" [attr.title]="d.path">{{ d.path }}</p>
+        <app-transfer-warnings [warnings]="d.warnings" />
       </div>
+      <footer class="dialog-foot">
+        <button type="button" class="btn primary" (click)="close()">{{ t('common.close') }}</button>
+      </footer>
     } @else {
-      <section class="field">
-        <span class="label">{{ t('transfer.format') }}</span>
-        <div class="seg" role="group" [attr.aria-label]="t('transfer.format')">
-          @for (f of formats; track f) {
-            <button type="button" [class.active]="format() === f" (click)="format.set(f)">
-              {{ t('transfer.exportFormats.' + f) }}
-            </button>
-          }
-        </div>
-        <p class="hint">{{ t('transfer.exportHints.' + format()) }}</p>
-      </section>
+      <div class="dialog-body">
+        @if (start.folderId) {
+          <section class="field" role="radiogroup" [attr.aria-label]="t('transfer.content')">
+            <span class="label strong">{{ t('transfer.content') }}</span>
+            <label class="radio">
+              <input
+                type="radio"
+                name="export-content"
+                [checked]="content() === 'workspace'"
+                (change)="setContent('workspace')"
+              />
+              {{ t('transfer.contentWorkspace', { name: workspaceName() }) }}
+              @if (workspaceRequests() !== null) {
+                <small class="muted">{{
+                  t('transfer.tiles.requestsCount', { count: workspaceRequests() })
+                }}</small>
+              }
+            </label>
+            <label class="radio">
+              <input
+                type="radio"
+                name="export-content"
+                [checked]="content() === 'folder'"
+                (change)="setContent('folder')"
+              />
+              {{ t('transfer.contentFolder', { path: folderPath() }) }}
+              @if (folder(); as f) {
+                <small class="muted">{{
+                  t('transfer.folderCounts', { requests: f.requests, folders: f.folders })
+                }}</small>
+              }
+            </label>
+          </section>
+        }
 
-      @if (openapi()) {
         <section class="field">
-          <span class="label">{{ t('transfer.fileFormat') }}</span>
-          <div class="seg" role="group" [attr.aria-label]="t('transfer.fileFormat')">
-            <button type="button" [class.active]="yaml()" (click)="yaml.set(true)">YAML</button>
-            <button type="button" [class.active]="!yaml()" (click)="yaml.set(false)">JSON</button>
+          <span class="label strong">{{ t('transfer.format') }}</span>
+          <div class="formats" role="radiogroup" [attr.aria-label]="t('transfer.format')">
+            @for (f of formats; track f) {
+              <button
+                type="button"
+                role="radio"
+                class="format-card"
+                [class.active]="format() === f"
+                [attr.aria-checked]="format() === f"
+                (click)="setFormat(f)"
+              >
+                <span class="text">
+                  <strong>{{ t('transfer.exportFormats.' + f) }}</strong>
+                  <small>{{ t('transfer.exportCards.' + f) }}</small>
+                </span>
+              </button>
+            }
           </div>
         </section>
-        <label class="check">
-          <input
-            type="checkbox"
-            [checked]="examples()"
-            (change)="examples.set($any($event.target).checked)"
-          />
-          {{ t('transfer.examples') }}
-        </label>
-        <label class="check">
-          <input
-            type="checkbox"
-            [checked]="servers()"
-            (change)="servers.set($any($event.target).checked)"
-          />
-          {{ t('transfer.servers') }}
-        </label>
-      }
 
-      <label class="check">
-        <input
-          type="checkbox"
-          [checked]="includeSecrets()"
-          (change)="includeSecrets.set($any($event.target).checked)"
-        />
-        {{ t('transfer.includeSecrets') }}
-      </label>
-      @if (includeSecrets()) {
-        <p class="alert">{{ t('transfer.secretsWarning') }}</p>
-      }
+        <div class="options-row">
+          <section class="field">
+            <span class="label strong">{{ t('transfer.options') }}</span>
+            @if (openapi()) {
+              <label class="check">
+                <input
+                  type="checkbox"
+                  [checked]="servers()"
+                  (change)="servers.set($any($event.target).checked)"
+                />
+                {{ t('transfer.servers') }}
+              </label>
+              <label class="check">
+                <input
+                  type="checkbox"
+                  [checked]="examples()"
+                  (change)="examples.set($any($event.target).checked)"
+                />
+                {{ t('transfer.examples') }}
+              </label>
+            }
+            <label class="check">
+              <input
+                type="checkbox"
+                [checked]="includeSecrets()"
+                (change)="includeSecrets.set($any($event.target).checked)"
+              />
+              {{ t('transfer.includeSecrets') }}
+            </label>
+          </section>
+          @if (openapi()) {
+            <section class="field">
+              <span class="label strong">{{ t('transfer.fileFormat') }}</span>
+              <div class="seg" role="group" [attr.aria-label]="t('transfer.fileFormat')">
+                <button type="button" [class.active]="yaml()" (click)="setYaml(true)">YAML</button>
+                <button type="button" [class.active]="!yaml()" (click)="setYaml(false)">
+                  JSON
+                </button>
+              </div>
+            </section>
+          }
+        </div>
 
-      @if (error(); as err) {
-        <div class="alert" role="alert">{{ t(errorKey(err.code), err.params ?? {}) }}</div>
-      }
+        @if (format() !== 'otter') {
+          <p class="alert warn-box">{{ t('transfer.exportHints.' + format()) }}</p>
+        } @else {
+          <p class="hint">{{ t('transfer.exportHints.otter') }}</p>
+        }
+        @if (includeSecrets()) {
+          <p class="alert">{{ t('transfer.secretsWarning') }}</p>
+        }
 
-      <div class="dialog-actions">
+        <section class="field">
+          <label class="label strong" for="export-path">{{
+            t(format() === 'bruno' ? 'transfer.destinationFolder' : 'transfer.destination')
+          }}</label>
+          <div class="row">
+            <input
+              id="export-path"
+              class="input grow mono"
+              spellcheck="false"
+              [value]="path()"
+              (input)="editPath($any($event.target).value)"
+            />
+            <button type="button" class="btn" (click)="browse()">
+              {{ t('transfer.browse') }}
+            </button>
+          </div>
+        </section>
+
+        @if (error(); as err) {
+          <div class="alert" role="alert">{{ t(errorKey(err.code), err.params ?? {}) }}</div>
+        }
+      </div>
+      <footer class="dialog-foot">
         <button type="button" class="btn" (click)="close()">{{ t('common.cancel') }}</button>
-        <button type="button" class="btn primary" [disabled]="busy()" (click)="run()">
+        <button
+          type="button"
+          class="btn primary"
+          [disabled]="busy() || !path().trim()"
+          (click)="run()"
+        >
           {{ t(busy() ? 'transfer.exporting' : 'transfer.export') }}
         </button>
-      </div>
+      </footer>
     }
   </div>
 </ng-container>

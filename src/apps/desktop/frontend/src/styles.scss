@@ -734,3 +734,78 @@ input[type='checkbox'].switch {
     }
   }
 }
+
+// A list of what an import or export found: ✓ fine, ! converted with a loss.
+.notes {
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  list-style: none;
+  font-size: var(--text-sm);
+
+  &:empty {
+    display: none;
+  }
+
+  li {
+    display: flex;
+    gap: var(--space-2);
+    padding: var(--space-2) 0;
+
+    &::before {
+      flex: none;
+      width: 12px;
+      font-weight: 600;
+    }
+
+    &.ok::before {
+      content: '✓';
+      color: var(--color-success);
+    }
+
+    &.warn::before {
+      content: '!';
+      color: var(--color-warning);
+    }
+  }
+
+  li + li {
+    border-top: 1px solid var(--color-border);
+  }
+}
+
+// A dialog with a title bar and a footer (import, export).
+.dialog.wide {
+  gap: 0;
+  padding: 0;
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-4) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+
+  h2 {
+    margin: 0;
+    font-size: var(--text-lg);
+  }
+}
+
+.dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  overflow-y: auto;
+}
+
+.dialog-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-border);
+}

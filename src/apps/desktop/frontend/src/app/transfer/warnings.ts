@@ -9,10 +9,9 @@ import { Warning } from '@bindings/internal/importexport';
   template: `
     @if (list().length) {
       <ng-container *transloco="let t">
-        <p class="label">{{ t('transfer.warningsTitle') }}</p>
-        <ul class="warnings">
+        <ul class="notes" [attr.aria-label]="t('transfer.warningsTitle')">
           @for (w of list(); track $index) {
-            <li>
+            <li class="warn">
               {{ t('transfer.warnings.' + w.code, w.params ?? {}) }}
               @if (w.count > 1) {
                 <span class="pill muted">{{ t('transfer.times', { count: w.count }) }}</span>
@@ -21,21 +20,6 @@ import { Warning } from '@bindings/internal/importexport';
           }
         </ul>
       </ng-container>
-    }
-  `,
-  styles: `
-    .label {
-      margin: var(--space-2) 0 var(--space-1);
-      font-size: var(--text-xs);
-      color: var(--color-text-muted);
-    }
-    .warnings {
-      margin: 0;
-      padding-left: var(--space-4);
-      color: var(--color-warning, inherit);
-    }
-    li + li {
-      margin-top: var(--space-1);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
