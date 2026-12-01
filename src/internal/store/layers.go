@@ -129,3 +129,10 @@ func (d *DB) SetRuntimeVar(ctx context.Context, workspaceID, envID int64, key, v
 		workspaceID, envID, key, value)
 	return err
 }
+
+// ClearRuntimeVars deletes every runtime variable of a workspace for an
+// environment (0: none active).
+func (d *DB) ClearRuntimeVars(ctx context.Context, workspaceID, envID int64) error {
+	_, err := d.db.ExecContext(ctx, `DELETE FROM runtime_var WHERE workspace_id = ? AND environment_id = ?`, workspaceID, envID)
+	return err
+}

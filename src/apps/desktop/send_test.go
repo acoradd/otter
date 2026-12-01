@@ -287,3 +287,61 @@ func TestIsText(t *testing.T) {
 		}
 	}
 }
+
+func TestPostRequestScript(t *testing.T) {
+	srv, _ := jsonServer(t)
+	f := newSendFixture(t, srv.URL)
+	f.draft.PostScript = `
+		bru.setVar('firstId', res.body[0].id);
+		console.log(res.status, bru.getVar('baseUrl') === bru.getEnvVar('baseUrl'), bru.getVar('token'));
+	`
+	f.rec.events = nil
+	view := must(f.s.SendRequest(ctx, f.req, f.draft))
+	if view.ScriptError != "" || len(view.Console) != 2 || view.Console[1].Message != "200 true s3cr3t" {
+		t.Fatalf("console = %+v, error %q", view.Console, view.ScriptError)
+	}
+	ws := NewWorkspaceService(f.db, func(string, any) {})
+	vars := must(ws.GetRuntimeVars(ctx, f.ws))
+	if len(vars) != 1 || vars[0] != (RuntimeVarRow{"firstId", "1"}) {
+		t.Fatalf("runtime vars = %+v", vars)
+	}
+	if names := f.rec.names(); !reflect.DeepEqual(names, []string{EventHistoryChanged, EventRuntimeVarsChanged}) {
+		t.Errorf("events = %v", names)
+	}
+
+	// The next send resolves {{firstId}} from it.
+	f.draft.URL = "{{baseUrl}}/users?after={{firstId}}"
+	f.draft.PostScript = ""
+	view = must(f.s.SendRequest(ctx, f.req, f.draft))
+	if !strings.HasSuffix(view.URL, "/users?after=1") || len(view.Console) != 0 {
+		t.Errorf("url %s console %+v", view.URL, view.Console)
+	}
+
+	if err := ws.ClearRuntimeVars(ctx, f.ws); err != nil {
+		t.Fatal(err)
+	}
+	if vars := must(ws.GetRuntimeVars(ctx, f.ws)); len(vars) != 0 {
+		t.Errorf("after clear: %+v", vars)
+	}
+}
+
+func TestPostRequestScriptFailures(t *testing.T) {
+	srv, _ := jsonServer(t)
+	f := newSendFixture(t, srv.URL)
+	f.s.scriptTimeout = 50 * time.Millisecond
+
+	f.draft.PostScript = `bru.setVar('a', 1); while (true) {}`
+	view := must(f.s.SendRequest(ctx, f.req, f.draft))
+	if view.ScriptError != "SCRIPT_TIMEOUT" || view.Status != 200 {
+		t.Fatalf("timeout: %+v", view)
+	}
+	f.draft.PostScript = `throw new Error('bad')`
+	view = must(f.s.SendRequest(ctx, f.req, f.draft))
+	if view.ScriptError != "SCRIPT_ERROR" || view.Body == "" {
+		t.Fatalf("error: the response stays: %+v", view)
+	}
+	// The variable set before the timeout was kept.
+	if vars := must(NewWorkspaceService(f.db, func(string, any) {}).GetRuntimeVars(ctx, f.ws)); len(vars) != 1 {
+		t.Errorf("vars = %+v", vars)
+	}
+}

@@ -69,6 +69,21 @@
           <span class="count">{{ response()!.redirects!.length }}</span>
         </button>
       }
+      @if (response()?.console?.length || response()?.scriptError) {
+        <button
+          type="button"
+          role="tab"
+          [class.active]="section() === 'console'"
+          (click)="section.set('console')"
+        >
+          {{ t('response.console') }}
+          @if (response()?.scriptError) {
+            <span class="count bad" [attr.title]="t('errors.' + response()!.scriptError)">!</span>
+          } @else {
+            <span class="count">{{ response()!.console!.length }}</span>
+          }
+        </button>
+      }
       <button
         type="button"
         role="tab"
@@ -194,6 +209,21 @@
           @for (r of response()?.redirects ?? []; track $index) {
             <li class="mono">
               <span class="status s3">{{ r.status }}</span> {{ r.url }} → {{ r.location }}
+            </li>
+          }
+        </ol>
+      }
+      @case ('console') {
+        @if (response()?.scriptError; as code) {
+          <div class="alert" role="alert">{{ t('errors.' + code) }}</div>
+        }
+        <ol class="console" [attr.aria-label]="t('response.console')">
+          @for (line of response()?.console ?? []; track $index) {
+            <li [class]="'line ' + line.level">
+              @if (line.level === 'set') {
+                <span class="tag">{{ t('response.varSet') }}</span>
+              }
+              <span class="message">{{ line.message }}</span>
             </li>
           }
         </ol>

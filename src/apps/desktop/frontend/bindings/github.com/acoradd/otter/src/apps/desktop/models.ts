@@ -7,6 +7,9 @@ import * as httpx$0 from "../../internal/httpx/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
 import * as resolve$0 from "../../internal/resolve/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as script$0 from "../../internal/script/models.js";
 
 /**
  * AppInfo describes the running app.
@@ -256,6 +259,24 @@ export interface ResponseView {
      * Error is the code of a failed send, "" when a response came.
      */
     "error": string;
+
+    /**
+     * Console is what the post-request script logged, and the variables it set.
+     */
+    "console": script$0.Log[] | null;
+
+    /**
+     * ScriptError is SCRIPT_ERROR or SCRIPT_TIMEOUT when the script did not finish.
+     */
+    "scriptError": string;
+}
+
+/**
+ * RuntimeVarRow is a runtime variable in the Runtime variables tab.
+ */
+export interface RuntimeVarRow {
+    "key": string;
+    "value": string;
 }
 
 /**

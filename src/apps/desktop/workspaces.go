@@ -214,3 +214,41 @@ func (s *WorkspaceService) DeleteRuntimeVar(ctx context.Context, workspaceID int
 	s.emit(EventRuntimeVarsChanged, workspaceID)
 	return nil
 }
+
+// RuntimeVarRow is a runtime variable in the Runtime variables tab.
+type RuntimeVarRow struct {
+	Key   string `json:"key"`
+	Value string `json:"value"`
+}
+
+// GetRuntimeVars lists the runtime variables of a workspace for its active
+// environment, by name.
+func (s *WorkspaceService) GetRuntimeVars(ctx context.Context, workspaceID int64) ([]RuntimeVarRow, error) {
+	w, err := s.db.Workspace(ctx, workspaceID)
+	if err != nil {
+		return nil, err
+	}
+	vars, err := s.db.RuntimeVars(ctx, workspaceID, w.ActiveEnvironmentID)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]RuntimeVarRow, len(vars))
+	for i, v := range vars {
+		out[i] = RuntimeVarRow{Key: v.Key, Value: v.Value}
+	}
+	return out, nil
+}
+
+// ClearRuntimeVars deletes the runtime variables of a workspace for its
+// active environment.
+func (s *WorkspaceService) ClearRuntimeVars(ctx context.Context, workspaceID int64) error {
+	w, err := s.db.Workspace(ctx, workspaceID)
+	if err != nil {
+		return err
+	}
+	if err := s.db.ClearRuntimeVars(ctx, workspaceID, w.ActiveEnvironmentID); err != nil {
+		return err
+	}
+	s.emit(EventRuntimeVarsChanged, workspaceID)
+	return nil
+}

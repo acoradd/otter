@@ -54,5 +54,12 @@
   "bodyKind": "text",
   "body": "{\"id\":\"cus_42\",\"name\":\"Ada Lovelace\",\"email\":\"ada@example.test\",\"cards\":[]}",
   "saveable": true,
-  "error": ""
+  "error": "",
+  "console": [
+    {
+      "level": "set",
+      "message": "customerId = cus_42"
+    }
+  ],
+  "scriptError": ""
 }

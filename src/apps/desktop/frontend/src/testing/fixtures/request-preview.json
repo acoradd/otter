@@ -7,6 +7,17 @@
   "bodyFields": [],
   "vars": [
     {
+      "key": "customerId",
+      "value": "cus_42",
+      "rawValue": "cus_42",
+      "source": {
+        "kind": "runtime"
+      },
+      "shadowed": [],
+      "secret": false,
+      "usedIn": []
+    },
+    {
       "key": "locale",
       "value": "en-GB",
       "rawValue": "en-GB",

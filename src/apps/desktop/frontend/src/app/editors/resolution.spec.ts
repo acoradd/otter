@@ -162,15 +162,12 @@ describe('Resolution in the request editor', () => {
     const { fixture } = await openRequest();
     await click(fixture, 'Variables', 'app-request-editor [role="tab"]');
     const rows = all(fixture, 'app-merged-vars tbody tr');
-    expect(rows.map((r) => r.className.split(' ')[0])).toEqual([
-      'inherited',
-      'inherited',
-      'inherited',
-      'local',
-      'missing',
-    ]);
-    expect(cells(rows[2])).toContain('apiKey ••••••'); // a secret stays masked
-    expect(rowText(rows[4])).toContain('requestId Not defined · used in header Idempotency-Key');
+    // The demo's script set customerId: a runtime variable, first.
+    expect(
+      rows.map((r) => (r.classList.contains('runtime') ? 'runtime' : r.className.split(' ')[0])),
+    ).toEqual(['runtime', 'inherited', 'inherited', 'inherited', 'local', 'missing']);
+    expect(cells(rows[3])).toContain('apiKey ••••••'); // a secret stays masked
+    expect(rowText(rows[5])).toContain('requestId Not defined · used in header Idempotency-Key');
     expect(
       find(fixture, 'app-request-editor [role="tab"].active .count.bad').textContent?.trim(),
     ).toBe('1');
@@ -179,7 +176,7 @@ describe('Resolution in the request editor', () => {
     expect(draft().vars!.at(-1)).toEqual({ key: 'requestId', value: '', enabled: true });
 
     // Typing in an inherited variable defines it here; "back" removes it.
-    const resource = all(fixture, 'app-merged-vars tbody tr')[0].querySelector(
+    const resource = all(fixture, 'app-merged-vars tbody tr')[1].querySelector(
       'app-var-input input',
     ) as HTMLInputElement;
     await input(fixture, resource, 'clients');

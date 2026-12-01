@@ -16,6 +16,7 @@ import (
 	"github.com/acoradd/otter/src/internal/apperr"
 	"github.com/acoradd/otter/src/internal/httpx"
 	"github.com/acoradd/otter/src/internal/resolve"
+	"github.com/acoradd/otter/src/internal/script"
 	"github.com/acoradd/otter/src/internal/store"
 )
 
@@ -70,6 +71,10 @@ type ResponseView struct {
 	Saveable bool `json:"saveable"`
 	// Error is the code of a failed send, "" when a response came.
 	Error string `json:"error"`
+	// Console is what the post-request script logged, and the variables it set.
+	Console []script.Log `json:"console"`
+	// ScriptError is SCRIPT_ERROR or SCRIPT_TIMEOUT when the script did not finish.
+	ScriptError string `json:"scriptError"`
 }
 
 // HistoryItem is a send in the history list.
@@ -93,6 +98,8 @@ type SendService struct {
 	dialogs Dialogs
 	// transport replaces the network in tests; nil builds one per send.
 	transport http.RoundTripper
+	// scriptTimeout bounds a post-request script.
+	scriptTimeout time.Duration
 
 	mu       sync.Mutex
 	inflight map[int64]context.CancelFunc
@@ -105,6 +112,7 @@ func NewSendService(db *store.DB, preview *PreviewService, emit func(string, any
 	return &SendService{
 		db: db, preview: preview, emit: emit, now: now, dialogs: dialogs,
 		inflight: map[int64]context.CancelFunc{}, jars: map[int64]http.CookieJar{}, bodies: map[int64][]byte{},
+		scriptTimeout: script.DefaultTimeout,
 	}
 }
 
@@ -183,7 +191,52 @@ func (s *SendService) SendRequest(ctx context.Context, requestID int64, d Reques
 	view.ID, view.SentAt = id, entry.SentAt
 	s.keep(id, res.Body)
 	view.Saveable = len(res.Body) > 0
+	view.Console = []script.Log{}
+	if strings.TrimSpace(d.PostScript) != "" {
+		s.runScript(context.WithoutCancel(ctx), d.PostScript, res, in, p, r.WorkspaceID, &view)
+	}
 	return view, nil
+}
+
+// runScript runs the post-request script on the response, keeps the
+// runtime variables it set (for the workspace and its active environment)
+// and puts its console in the view.
+func (s *SendService) runScript(ctx context.Context, source string, res *httpx.Response, in resolve.Input, p resolve.Preview, workspaceID int64, view *ResponseView) {
+	resolved := map[string]string{}
+	for _, v := range p.Vars {
+		if v.Source != nil {
+			resolved[v.Key] = v.Value
+		}
+	}
+	env := map[string]string{}
+	var envID int64
+	if in.Env != nil {
+		envID = in.Env.ID
+		for _, v := range in.Env.Vars {
+			if v.Enabled {
+				env[v.Key] = v.Value
+			}
+		}
+	}
+	headers := make([]script.Header, len(res.Headers))
+	for i, h := range res.Headers {
+		headers[i] = script.Header{Key: h.Key, Value: h.Value}
+	}
+	result := script.Run(ctx, source, script.Input{
+		Response: script.Response{Status: res.Status, Headers: headers, Body: res.Body, ContentType: view.ContentType, TimeMS: res.DurationMS},
+		Var:      func(name string) (string, bool) { v, ok := resolved[name]; return v, ok },
+		EnvVar:   func(name string) (string, bool) { v, ok := env[name]; return v, ok },
+	}, s.scriptTimeout)
+	view.Console = result.Logs
+	view.ScriptError = string(result.Error)
+	for _, v := range result.Vars {
+		if err := s.db.SetRuntimeVar(ctx, workspaceID, envID, v.Key, v.Value); err != nil {
+			view.Console = append(view.Console, script.Log{Level: "error", Message: "bru.setVar " + v.Key + ": " + string(apperr.CodeOf(err))})
+		}
+	}
+	if len(result.Vars) > 0 {
+		s.emit(EventRuntimeVarsChanged, workspaceID)
+	}
 }
 
 // CancelRequest stops the send of a request, if one is running.

@@ -102,7 +102,9 @@
     "BODY_NOT_KEPT": "This body was not kept: send the request again.",
     "WRITE_FAILED": "The file {path} could not be written.",
     "CURL_INVALID": "This curl command could not be read.",
-    "UNKNOWN_LANGUAGE": "Otter cannot write code in {language}."
+    "UNKNOWN_LANGUAGE": "Otter cannot write code in {language}.",
+    "SCRIPT_ERROR": "The post-request script failed: see its console.",
+    "SCRIPT_TIMEOUT": "The post-request script was stopped after 2 seconds."
   },
   "tree": {
     "title": "Requests",
@@ -250,7 +252,9 @@
       "html": "HTML",
       "xml": "XML",
       "plaintext": "Text"
-    }
+    },
+    "console": "Console",
+    "varSet": "variable"
   },
   "codegen": {
     "title": "Generate code",
@@ -261,5 +265,11 @@
     "copied": "Copied to the clipboard.",
     "save": "Save to a file",
     "savedTo": "Saved to {path}"
+  },
+  "runtime": {
+    "title": "Runtime variables",
+    "hint": "Set by post-request scripts, for the environment {env}. They win over every other definition and are kept between sessions.",
+    "none": "No runtime variable. A script sets one with bru.setVar(name, value).",
+    "clear": "Delete them all"
   }
 }

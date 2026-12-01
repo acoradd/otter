@@ -94,6 +94,49 @@ describe('Sending', () => {
     expect(panel(fixture).textContent).toContain('HTML, reconnu dans le contenu');
   });
 
+  it('shows what the post-request script logged and set', async () => {
+    demoBackend().on('SendService.SendRequest', {
+      ...fixtures.responseView(),
+      console: [
+        { level: 'set', message: 'customerId = cus_42' },
+        { level: 'log', message: '201 {"id":"cus_42"}' },
+        { level: 'error', message: 'TypeError: x is undefined' },
+      ],
+      scriptError: 'SCRIPT_ERROR',
+    });
+    const fixture = await openRequest();
+    await click(fixture, 'Send', 'app-request-editor .send');
+
+    const tab = find(fixture, 'app-response-panel [role="tab"] .count.bad');
+    expect(tab.textContent?.trim()).toBe('!');
+    await click(fixture, 'Console', 'app-response-panel [role="tab"]');
+    const lines = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.console li')].map(
+      (l) => [
+        ['set', 'log', 'error'].find((c) => l.classList.contains(c)),
+        [...l.querySelectorAll('span')].map((x) => x.textContent?.trim()).join(' '),
+      ],
+    );
+    expect(lines).toEqual([
+      ['set', 'variable customerId = cus_42'],
+      ['log', '201 {"id":"cus_42"}'],
+      ['error', 'TypeError: x is undefined'],
+    ]);
+    expect(find(fixture, 'app-response-panel [role="alert"]').textContent).toContain(
+      'The post-request script failed',
+    );
+  });
+
+  it('has no Console tab without a script', async () => {
+    demoBackend().on('SendService.SendRequest', {
+      ...fixtures.responseView(),
+      console: [],
+      scriptError: '',
+    });
+    const fixture = await openRequest();
+    await click(fixture, 'Send', 'app-request-editor .send');
+    expect(text(fixture)).not.toContain('Console');
+  });
+
   it('sends with Ctrl+Enter, and cancels while it runs', async () => {
     let answer!: (v: ResponseView) => void;
     const backend = demoBackend().on(

@@ -102,7 +102,9 @@
     "BODY_NOT_KEPT": "Ce body n’a pas été conservé : renvoyez la requête.",
     "WRITE_FAILED": "Le fichier {path} n’a pas pu être écrit.",
     "CURL_INVALID": "Cette commande curl n’a pas pu être lue.",
-    "UNKNOWN_LANGUAGE": "Otter ne sait pas écrire de code en {language}."
+    "UNKNOWN_LANGUAGE": "Otter ne sait pas écrire de code en {language}.",
+    "SCRIPT_ERROR": "Le script post-request a échoué : voir sa console.",
+    "SCRIPT_TIMEOUT": "Le script post-request a été arrêté au bout de 2 secondes."
   },
   "tree": {
     "title": "Requêtes",
@@ -250,7 +252,9 @@
       "html": "HTML",
       "xml": "XML",
       "plaintext": "Texte"
-    }
+    },
+    "console": "Console",
+    "varSet": "variable"
   },
   "codegen": {
     "title": "Générer le code",
@@ -261,5 +265,11 @@
     "copied": "Copié dans le presse-papiers.",
     "save": "Enregistrer dans un fichier",
     "savedTo": "Enregistré dans {path}"
+  },
+  "runtime": {
+    "title": "Variables runtime",
+    "hint": "Posées par les scripts post-request, pour l’environnement {env}. Elles passent devant toutes les autres définitions et sont conservées entre les sessions.",
+    "none": "Aucune variable runtime. Un script en pose une avec bru.setVar(nom, valeur).",
+    "clear": "Toutes les supprimer"
   }
 }

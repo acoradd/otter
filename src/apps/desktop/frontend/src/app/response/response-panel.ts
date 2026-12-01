@@ -17,7 +17,7 @@ import { bodyFormat } from '../core/body-format';
 import { prettyMarkup } from '../core/markup';
 import { SendStore } from '../core/send.store';
 
-type Section = 'body' | 'headers' | 'sent' | 'redirects' | 'history';
+type Section = 'body' | 'headers' | 'sent' | 'redirects' | 'console' | 'history';
 
 /** The response of a request: status, timing, size, then body, headers, what was sent, redirects, history. */
 @Component({

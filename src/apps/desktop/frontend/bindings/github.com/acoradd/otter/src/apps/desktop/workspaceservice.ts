@@ -15,6 +15,14 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 import * as $models from "./models.js";
 
 /**
+ * ClearRuntimeVars deletes the runtime variables of a workspace for its
+ * active environment.
+ */
+export function ClearRuntimeVars(workspaceID: number): $CancellablePromise<void> {
+    return $Call.ByID(2793698841, workspaceID);
+}
+
+/**
  * CreateEnvironment adds an empty environment to a workspace and returns its ID.
  */
 export function CreateEnvironment(workspaceID: number, name: string): $CancellablePromise<number> {
@@ -55,6 +63,14 @@ export function DeleteWorkspace(id: number): $CancellablePromise<void> {
  */
 export function GetEnvironmentView(id: number): $CancellablePromise<$models.EnvironmentView> {
     return $Call.ByID(782028600, id);
+}
+
+/**
+ * GetRuntimeVars lists the runtime variables of a workspace for its active
+ * environment, by name.
+ */
+export function GetRuntimeVars(workspaceID: number): $CancellablePromise<$models.RuntimeVarRow[] | null> {
+    return $Call.ByID(1460320846, workspaceID);
 }
 
 /**

@@ -76,4 +76,15 @@ func TestSetRuntimeVar(t *testing.T) {
 		t.Fatalf("runtime = %+v: set replaces", got)
 	}
 	wantCode(t, f.db.SetRuntimeVar(ctx, f.ws, 0, "bad key", "x"), CodeInvalidVarKey)
+
+	f.db.SetRuntimeVar(ctx, f.ws, 7, "kept", "x")
+	if err := f.db.ClearRuntimeVars(ctx, f.ws, 0); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := f.db.RuntimeVars(ctx, f.ws, 0); len(got) != 0 {
+		t.Errorf("after clear: %+v", got)
+	}
+	if got, _ := f.db.RuntimeVars(ctx, f.ws, 7); len(got) != 1 {
+		t.Errorf("another environment's are kept: %+v", got)
+	}
 }

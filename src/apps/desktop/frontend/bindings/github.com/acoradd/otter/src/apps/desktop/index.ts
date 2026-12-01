@@ -43,6 +43,7 @@ export type {
     RequestDraft,
     RequestView,
     ResponseView,
+    RuntimeVarRow,
     Settings,
     TreeChange,
     TreeNode,

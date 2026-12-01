@@ -17,6 +17,7 @@ import { backendError } from '../core/backend-error';
 import { errorKey } from '../core/error-key';
 import { WorkspaceStore } from '../core/workspace.store';
 import { NameForm } from '../shared/name-form';
+import { RuntimeVars } from './runtime-vars';
 
 /** A variable being edited, with a stable identity for the list. */
 interface Row extends EnvVarRow {
@@ -37,7 +38,7 @@ const toVars = (rows: Row[]): EnvVarRow[] =>
  */
 @Component({
   selector: 'app-environments',
-  imports: [TranslocoDirective, NameForm],
+  imports: [TranslocoDirective, NameForm, RuntimeVars],
   templateUrl: './environments.html',
   styleUrl: './environments.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -69,6 +70,8 @@ export class Environments {
   });
   protected readonly revealed = signal<ReadonlySet<number>>(new Set());
   protected readonly mode = signal<Mode>('idle');
+  /** Environments, or the runtime variables of the workspace. */
+  protected readonly tab = signal<'environments' | 'runtime'>('environments');
   protected readonly saveError = signal<{ code: string; params?: Record<string, unknown> } | null>(
     null,
   );
