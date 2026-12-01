@@ -17,6 +17,8 @@ const (
 )
 
 var (
+	// ^ then an empty line: a newline inside an argument (browsers write it so).
+	cmdNewline       = regexp.MustCompile(`\^\r?\n\r?\n`)
 	cmdContinuation  = regexp.MustCompile(`\^\r?\n`)
 	psContinuation   = regexp.MustCompile("`\r?\n")
 	bashContinuation = regexp.MustCompile(`\\\r?\n`)
@@ -38,6 +40,7 @@ func tokenize(s string) ([]string, error) {
 	sh := detect(s)
 	switch sh {
 	case cmd:
+		s = cmdNewline.ReplaceAllString(s, "\x00")
 		s = cmdContinuation.ReplaceAllString(s, " ")
 		s = uncaret(s)
 	case powershell:
@@ -91,9 +94,27 @@ func tokenize(s string) ([]string, error) {
 				case sh == bash && d == '\\' && j+1 < len(s) && strings.IndexByte("\"\\$`\n", s[j+1]) >= 0:
 					j++
 					d = s[j]
-				case sh == cmd && d == '\\' && j+1 < len(s) && (s[j+1] == '"' || s[j+1] == '\\'):
-					j++
-					d = s[j]
+				case sh == cmd && d == '\\':
+					// The C runtime's rule: 2n backslashes and a quote are n
+					// backslashes (the quote closes); 2n+1 are n and a quote.
+					// Elsewhere, backslashes are literal.
+					n := 0
+					for j+n < len(s) && s[j+n] == '\\' {
+						n++
+					}
+					if j+n < len(s) && s[j+n] == '"' {
+						cur.WriteString(strings.Repeat(`\`, n/2))
+						if n%2 == 1 {
+							cur.WriteByte('"')
+							j += n
+							continue
+						}
+						j += n - 1
+						continue
+					}
+					cur.WriteString(strings.Repeat(`\`, n))
+					j += n - 1
+					continue
 				case sh == powershell && d == '`' && j+1 < len(s):
 					j++
 					d = s[j]
@@ -118,6 +139,11 @@ func tokenize(s string) ([]string, error) {
 		}
 	}
 	flush()
+	if sh == cmd {
+		for i, w := range words {
+			words[i] = strings.ReplaceAll(w, "\x00", "\n")
+		}
+	}
 	return words, nil
 }
 

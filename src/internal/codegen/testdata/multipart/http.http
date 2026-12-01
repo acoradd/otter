@@ -1,0 +1,20 @@
+POST /upload HTTP/1.1
+Host: api.test
+X-Upload: 1
+Content-Type: multipart/form-data; boundary=----OtterBoundary
+
+------OtterBoundary
+Content-Disposition: form-data; name="name"
+
+Ada
+------OtterBoundary
+Content-Disposition: form-data; name="avatar"; filename="me.png"
+Content-Type: image/png
+
+< /home/ada/me.png
+------OtterBoundary
+Content-Disposition: form-data; name="meta"
+Content-Type: application/json
+
+{"a":1}
+------OtterBoundary--

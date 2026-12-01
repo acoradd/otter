@@ -1,0 +1,5 @@
+PUT /files/export.bin HTTP/1.1
+Host: api.test
+Content-Type: application/octet-stream
+
+< C:\data\export.bin

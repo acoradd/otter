@@ -101,7 +101,8 @@
     "CERTIFICATE_FILE_ERROR": "The certificate file {path} cannot be used.",
     "BODY_NOT_KEPT": "This body was not kept: send the request again.",
     "WRITE_FAILED": "The file {path} could not be written.",
-    "CURL_INVALID": "This curl command could not be read."
+    "CURL_INVALID": "This curl command could not be read.",
+    "UNKNOWN_LANGUAGE": "Otter cannot write code in {language}."
   },
   "tree": {
     "title": "Requests",
@@ -250,5 +251,15 @@
       "xml": "XML",
       "plaintext": "Text"
     }
+  },
+  "codegen": {
+    "title": "Generate code",
+    "language": "Language",
+    "replaceVars": "Replace variables",
+    "showSecrets": "Show secrets",
+    "copy": "Copy",
+    "copied": "Copied to the clipboard.",
+    "save": "Save to a file",
+    "savedTo": "Saved to {path}"
   }
 }

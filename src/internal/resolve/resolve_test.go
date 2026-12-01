@@ -543,3 +543,31 @@ func TestListsAreNeverNil(t *testing.T) {
 		}
 	}
 }
+
+func TestKeepVariablesAndSecrets(t *testing.T) {
+	in := base()
+	in.Env.Vars = []Var{v("base", "https://api.test"), secret(v("token", "s3cr3t")), v("auth", "Bearer {{token}}")}
+	in.Request.URL = "{{base}}/users/{{id}}"
+	in.Request.Headers = []Header{h("Authorization", "{{auth}}"), h("X-Plain", "{{base}}")}
+
+	in.KeepSecrets = true
+	p := Resolve(in)
+	if p.URL != "https://api.test/users/{{id}}" {
+		t.Errorf("URL = %q: other variables are replaced", p.URL)
+	}
+	if got := headerByKey(p.Headers, "Authorization"); got.Value != "Bearer {{token}}" {
+		t.Errorf("Authorization = %q: the secret stays a placeholder, through auth", got.Value)
+	}
+	if len(p.Missing) != 1 || p.Missing[0] != "id" {
+		t.Errorf("missing = %v", p.Missing)
+	}
+
+	in.KeepSecrets, in.KeepVariables = false, true
+	p = Resolve(in)
+	if p.URL != "{{base}}/users/{{id}}" || headerByKey(p.Headers, "Authorization").Value != "{{auth}}" {
+		t.Errorf("kept: %q, %q", p.URL, headerByKey(p.Headers, "Authorization").Value)
+	}
+	if len(p.Missing) != 0 || len(p.Warnings) != 0 {
+		t.Errorf("nothing is missing when nothing is replaced: %v %v", p.Missing, p.Warnings)
+	}
+}

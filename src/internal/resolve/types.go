@@ -79,6 +79,12 @@ type Input struct {
 	Request *Request
 	// OS picks the User-Agent: "windows", "darwin", "linux" (runtime.GOOS).
 	OS string
+	// KeepVariables leaves every {{name}} of the request as written: code
+	// generated "without replacing variables".
+	KeepVariables bool
+	// KeepSecrets leaves {{name}} for secret variables, wherever they are
+	// used: code generated without showing secrets.
+	KeepSecrets bool
 }
 
 // SourceKind tells where a value comes from.

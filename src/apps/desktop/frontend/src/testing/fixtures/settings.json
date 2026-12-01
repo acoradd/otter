@@ -1,5 +1,6 @@
 {
   "language": "",
   "theme": "system",
-  "lastWorkspaceId": 1
+  "lastWorkspaceId": 1,
+  "codeLanguage": "curl"
 }

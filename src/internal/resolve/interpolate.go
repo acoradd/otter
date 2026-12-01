@@ -42,7 +42,9 @@ type value struct {
 
 // interpolator expands {{name}} with a set of definitions, memoising values.
 type interpolator struct {
-	defs  map[string]*definition
+	defs map[string]*definition
+	// keep, when set, leaves {{name}} as written for the names it accepts.
+	keep  func(name string) bool
 	memo  map[string]*value
 	state map[string]int // 1: being expanded, 2: done
 }
@@ -60,6 +62,9 @@ func (in *interpolator) expandAt(text string, depth int) value {
 	var out value
 	out.text = placeholder.ReplaceAllStringFunc(text, func(m string) string {
 		name := placeholder.FindStringSubmatch(m)[1]
+		if in.keep != nil && in.keep(name) {
+			return m
+		}
 		if _, ok := in.defs[name]; !ok {
 			out.missing = appendOnce(out.missing, name)
 			return m

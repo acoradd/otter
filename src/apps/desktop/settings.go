@@ -5,6 +5,7 @@ import (
 	"strconv"
 
 	"github.com/acoradd/otter/src/internal/apperr"
+	"github.com/acoradd/otter/src/internal/codegen"
 	"github.com/acoradd/otter/src/internal/store"
 )
 
@@ -16,6 +17,7 @@ const (
 	settingLanguage      = "language"
 	settingTheme         = "theme"
 	settingLastWorkspace = "lastWorkspace"
+	settingCodeLanguage  = "codeLanguage"
 )
 
 // Themes the app knows. "system" follows the OS.
@@ -32,11 +34,13 @@ type Settings struct {
 	Theme string `json:"theme"`
 	// LastWorkspaceID is the workspace shown at start, 0 when none was chosen.
 	LastWorkspaceID int64 `json:"lastWorkspaceId"`
+	// CodeLanguage is the last language of the Generate code panel.
+	CodeLanguage string `json:"codeLanguage"`
 }
 
 // loadSettings reads the settings, with their defaults.
 func loadSettings(ctx context.Context, db *store.DB) (Settings, error) {
-	s := Settings{Theme: "system"}
+	s := Settings{Theme: "system", CodeLanguage: "curl"}
 	if v, ok, err := db.Setting(ctx, settingLanguage); err != nil {
 		return s, err
 	} else if ok && languages[v] {
@@ -46,6 +50,11 @@ func loadSettings(ctx context.Context, db *store.DB) (Settings, error) {
 		return s, err
 	} else if ok && themes[v] {
 		s.Theme = v
+	}
+	if v, ok, err := db.Setting(ctx, settingCodeLanguage); err != nil {
+		return s, err
+	} else if ok && knownLanguage(v) {
+		s.CodeLanguage = v
 	}
 	if v, ok, err := db.Setting(ctx, settingLastWorkspace); err != nil {
 		return s, err
@@ -97,4 +106,21 @@ func setAndBroadcast(ctx context.Context, db *store.DB, emit func(string, any), 
 	}
 	emit(EventSettingsChanged, settings)
 	return nil
+}
+
+// SetCodeLanguage remembers the language of the Generate code panel.
+func (s *SettingsService) SetCodeLanguage(ctx context.Context, language string) error {
+	if !knownLanguage(language) {
+		return apperr.New(apperr.InvalidInput)
+	}
+	return setAndBroadcast(ctx, s.db, s.emit, settingCodeLanguage, language)
+}
+
+func knownLanguage(id string) bool {
+	for _, l := range codegen.Languages {
+		if l.ID == id {
+			return true
+		}
+	}
+	return false
 }

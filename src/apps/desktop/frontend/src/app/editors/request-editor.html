@@ -27,6 +27,16 @@
         (valueChange)="edit({ url: $event })"
         (pasted)="onPaste($event)"
       />
+      <button
+        type="button"
+        class="btn code-btn"
+        [class.on]="codeOpen()"
+        [attr.aria-label]="t('codegen.title')"
+        [attr.title]="t('codegen.title')"
+        (click)="codeOpen.set(!codeOpen())"
+      >
+        &lt;/&gt;
+      </button>
       @if (sending()) {
         <button type="button" class="btn send" (click)="cancel()">
           {{ t('response.cancel') }}
@@ -321,4 +331,7 @@
     (pointerdown)="startResize($event)"
   ></div>
   <app-response-panel [requestId]="tab().id" />
+  @if (codeOpen()) {
+    <app-code-panel [requestId]="tab().id" [draft]="draft()" (closed)="codeOpen.set(false)" />
+  }
 </ng-container>

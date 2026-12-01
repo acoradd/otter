@@ -206,8 +206,8 @@ func Parse(command string) (Request, error) {
 	if r.URL == "" {
 		return Request{}, apperr.New(CodeInvalid).With("reason", "no_url")
 	}
-	if !strings.Contains(r.URL, "://") {
-		r.URL = "http://" + r.URL // as curl does
+	if !strings.Contains(r.URL, "://") && !strings.HasPrefix(r.URL, "{{") {
+		r.URL = "http://" + r.URL // as curl does; not before a {{variable}}
 	}
 
 	// The body.

@@ -9,6 +9,7 @@
 
 // The request editor: the request on top, a splitter, the response below.
 :host(app-request-editor) {
+  position: relative;
   display: grid;
   grid-template-rows: minmax(160px, var(--split, 55%)) 6px minmax(100px, 1fr);
   gap: 0;
@@ -235,5 +236,17 @@
   &.bad {
     border-color: color-mix(in srgb, var(--color-danger) 50%, transparent);
     background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+  }
+}
+
+.code-btn {
+  flex: none;
+  height: 34px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+
+  &.on {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
   }
 }

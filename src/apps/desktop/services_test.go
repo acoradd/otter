@@ -62,7 +62,7 @@ func TestSettingsDefaultsAndChanges(t *testing.T) {
 	rec := &emitted{}
 	s := NewSettingsService(db, rec.emit)
 
-	if got := must(s.GetSettings(ctx)); got != (Settings{Theme: "system"}) {
+	if got := must(s.GetSettings(ctx)); got != (Settings{Theme: "system", CodeLanguage: "curl"}) {
 		t.Fatalf("defaults = %+v", got)
 	}
 	if err := s.SetLanguage(ctx, "fr"); err != nil {
@@ -71,7 +71,7 @@ func TestSettingsDefaultsAndChanges(t *testing.T) {
 	if err := s.SetTheme(ctx, "dark"); err != nil {
 		t.Fatal(err)
 	}
-	want := Settings{Language: "fr", Theme: "dark"}
+	want := Settings{Language: "fr", Theme: "dark", CodeLanguage: "curl"}
 	if got := must(s.GetSettings(ctx)); got != want {
 		t.Fatalf("settings = %+v, want %+v", got, want)
 	}

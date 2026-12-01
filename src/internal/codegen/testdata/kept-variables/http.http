@@ -1,0 +1,4 @@
+DELETE {{baseUrl}}/items/{{id}}?tags[]=a HTTP/1.1
+Authorization: Bearer {{token}}
+X-Empty: 
+

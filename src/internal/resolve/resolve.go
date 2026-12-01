@@ -16,6 +16,12 @@ func Resolve(in Input) Preview {
 	p.InheritedVars = resolveVars(varLayers(in, false, false)).list
 	all := resolveVars(varLayers(in, true, true))
 	in2 := newInterpolator(all.defs)
+	switch {
+	case in.KeepVariables:
+		in2.keep = func(string) bool { return true }
+	case in.KeepSecrets:
+		in2.keep = func(name string) bool { d := all.defs[name]; return d != nil && d.secret }
+	}
 
 	used := map[string][]string{} // variable → where the request uses it
 	use := func(where, text string) value {
@@ -85,7 +91,7 @@ func Resolve(in Input) Preview {
 		switch {
 		case strings.TrimSpace(r.URL) == "":
 			addWarning(&p, WarnEmptyURL, "", "")
-		case len(u.missing) == 0 && len(u.cyclic) == 0 && !validURL(p.URL):
+		case len(Names(p.URL)) == 0 && !validURL(p.URL): // a URL still holding {{…}} is not judged
 			addWarning(&p, WarnInvalidURL, "url", p.URL)
 		}
 		addComputedHeaders(&p, state)

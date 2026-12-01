@@ -4,6 +4,9 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
 import * as httpx$0 from "../../internal/httpx/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as resolve$0 from "../../internal/resolve/models.js";
 
 /**
  * AppInfo describes the running app.
@@ -25,6 +28,34 @@ export interface BodyFieldRow {
     "value": string;
     "contentType": string;
     "enabled": boolean;
+}
+
+/**
+ * CodeOptions are the switches of the Generate code panel.
+ */
+export interface CodeOptions {
+    /**
+     * ReplaceVars: values in the code; off, {{variables}} stay.
+     */
+    "replaceVars": boolean;
+
+    /**
+     * ShowSecrets: secret values in the code; off, they stay {{name}}.
+     */
+    "showSecrets": boolean;
+}
+
+/**
+ * CodeView is the generated code and what the user should know about it.
+ */
+export interface CodeView {
+    "language": string;
+    "code": string;
+
+    /**
+     * Warnings of the preview the code comes from (undefined variables…).
+     */
+    "warnings": resolve$0.Warning[] | null;
 }
 
 /**
@@ -245,6 +276,11 @@ export interface Settings {
      * LastWorkspaceID is the workspace shown at start, 0 when none was chosen.
      */
     "lastWorkspaceId": number;
+
+    /**
+     * CodeLanguage is the last language of the Generate code panel.
+     */
+    "codeLanguage": string;
 }
 
 /**

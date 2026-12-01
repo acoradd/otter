@@ -31,6 +31,11 @@ export class AppSettings {
     return this.run(() => SettingsService.SetLanguage(language));
   }
 
+  /** The language of the Generate code panel, remembered. */
+  setLanguageOfCode(language: string): Promise<boolean> {
+    return this.run(() => SettingsService.SetCodeLanguage(language));
+  }
+
   setTheme(theme: Theme): Promise<boolean> {
     return this.run(() => SettingsService.SetTheme(theme));
   }

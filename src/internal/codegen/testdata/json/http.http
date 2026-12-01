@@ -1,0 +1,11 @@
+POST /v1/users HTTP/1.1
+Host: api.test
+Authorization: Bearer tok'en"x
+Accept: */*
+Accept-Encoding: gzip, deflate, br
+Content-Type: application/json
+
+{
+  "name": "Ada \"the\" Lovelace",
+  "note": "it's $HOME & 100% <ok> \\ é"
+}

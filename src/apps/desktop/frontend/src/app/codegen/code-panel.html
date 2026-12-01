@@ -1,0 +1,71 @@
+<ng-container *transloco="let t">
+  <header class="head">
+    <h2>{{ t('codegen.title') }}</h2>
+    <button
+      type="button"
+      class="icon-btn"
+      [attr.aria-label]="t('common.close')"
+      (click)="closed.emit()"
+    >
+      <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" /></svg>
+    </button>
+  </header>
+
+  <div class="options">
+    <select
+      class="input"
+      [attr.aria-label]="t('codegen.language')"
+      (change)="setLanguage($any($event.target).value)"
+    >
+      @for (l of languages(); track l.id) {
+        <option [value]="l.id" [selected]="l.id === language()">{{ l.name }}</option>
+      }
+    </select>
+    <label class="check">
+      <input
+        type="checkbox"
+        [checked]="replaceVars()"
+        (change)="replaceVars.set($any($event.target).checked)"
+      />
+      {{ t('codegen.replaceVars') }}
+    </label>
+    <label class="check">
+      <input
+        type="checkbox"
+        [checked]="showSecrets()"
+        [disabled]="!replaceVars()"
+        (change)="showSecrets.set($any($event.target).checked)"
+      />
+      {{ t('codegen.showSecrets') }}
+    </label>
+  </div>
+
+  @if (error(); as err) {
+    <div class="alert" role="alert">{{ t(errorKey(err.code), err.params ?? {}) }}</div>
+  }
+  @if (view()?.warnings?.length) {
+    <ul class="warnings" role="status">
+      @for (w of view()!.warnings; track $index) {
+        <li>{{ t('warnings.' + w.code, w.params ?? {}) }}</li>
+      }
+    </ul>
+  }
+
+  <app-code-editor
+    class="code"
+    [value]="view()?.code ?? ''"
+    [language]="monaco()"
+    [readOnly]="true"
+    [label]="t('codegen.title')"
+  />
+
+  <footer class="actions">
+    <span class="notice" role="status">{{ notice() }}</span>
+    <button type="button" class="btn" [disabled]="!view()" (click)="save()">
+      {{ t('codegen.save') }}
+    </button>
+    <button type="button" class="btn primary" [disabled]="!view()" (click)="copy()">
+      {{ t('codegen.copy') }}
+    </button>
+  </footer>
+</ng-container>

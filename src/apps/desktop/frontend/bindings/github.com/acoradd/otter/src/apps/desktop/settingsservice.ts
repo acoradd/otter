@@ -22,6 +22,13 @@ export function GetSettings(): $CancellablePromise<$models.Settings> {
 }
 
 /**
+ * SetCodeLanguage remembers the language of the Generate code panel.
+ */
+export function SetCodeLanguage(language: string): $CancellablePromise<void> {
+    return $Call.ByID(4164717431, language);
+}
+
+/**
  * SetLanguage sets the UI language: "en", "fr", or "" to follow the system.
  */
 export function SetLanguage(language: string): $CancellablePromise<void> {

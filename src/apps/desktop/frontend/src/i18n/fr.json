@@ -101,7 +101,8 @@
     "CERTIFICATE_FILE_ERROR": "Le fichier de certificat {path} est inutilisable.",
     "BODY_NOT_KEPT": "Ce body n’a pas été conservé : renvoyez la requête.",
     "WRITE_FAILED": "Le fichier {path} n’a pas pu être écrit.",
-    "CURL_INVALID": "Cette commande curl n’a pas pu être lue."
+    "CURL_INVALID": "Cette commande curl n’a pas pu être lue.",
+    "UNKNOWN_LANGUAGE": "Otter ne sait pas écrire de code en {language}."
   },
   "tree": {
     "title": "Requêtes",
@@ -250,5 +251,15 @@
       "xml": "XML",
       "plaintext": "Texte"
     }
+  },
+  "codegen": {
+    "title": "Générer le code",
+    "language": "Langage",
+    "replaceVars": "Remplacer les variables",
+    "showSecrets": "Afficher les secrets",
+    "copy": "Copier",
+    "copied": "Copié dans le presse-papiers.",
+    "save": "Enregistrer dans un fichier",
+    "savedTo": "Enregistré dans {path}"
   }
 }

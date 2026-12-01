@@ -20,7 +20,20 @@ import { VarMap } from '../core/preview.store';
 import { AppSettings } from '../core/settings.store';
 import { describeVar } from '../core/source-label';
 
-export type CodeLanguage = 'json' | 'xml' | 'html' | 'plaintext' | 'javascript';
+export type CodeLanguage =
+  | 'json'
+  | 'xml'
+  | 'html'
+  | 'plaintext'
+  | 'javascript'
+  | 'shell'
+  | 'bat'
+  | 'powershell'
+  | 'python'
+  | 'go'
+  | 'java'
+  | 'csharp'
+  | 'php';
 
 /** {{name}}, as Go reads it. */
 const PLACEHOLDER = /\{\{\s*([\w.-]+)\s*\}\}/g;

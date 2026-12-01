@@ -12,6 +12,7 @@ import {
 import { CodeEditor, CodeLanguage } from '../code-editor/code-editor';
 import { SendStore } from '../core/send.store';
 import { ResponsePanel } from '../response/response-panel';
+import { CodePanel } from '../codegen/code-panel';
 import { BackendError, backendError } from '../core/backend-error';
 import { errorKey } from '../core/error-key';
 import { PreviewStore, varMap } from '../core/preview.store';
@@ -46,6 +47,7 @@ const LANGUAGES: Record<string, CodeLanguage> = { json: 'json', xml: 'xml', text
     CodeEditor,
     VarInput,
     ResponsePanel,
+    CodePanel,
   ],
   host: { '[style.--split]': 'split() + "%"' },
   templateUrl: './request-editor.html',
@@ -62,6 +64,8 @@ export class RequestEditor {
   protected readonly sending = computed(() => this.sends.state(this.tab().id).sending);
   /** Height of the request part, in % of the editor; the response gets the rest. */
   protected readonly split = signal(55);
+  /** The Generate code panel is open. */
+  protected readonly codeOpen = signal(false);
   /** The notice after a cURL paste: what was ignored, and the draft to go back to. */
   protected readonly pasteNotice = signal<{
     ignored: string[];

@@ -120,6 +120,21 @@ func TestParse(t *testing.T) {
 			want: Request{Method: "GET", URL: "https://api.test/", BodyType: "none", Ignored: []string{"-k", "--cert", "--proxy", "-b cookies.txt"}},
 		},
 		{
+			name: "cmd: backslashes are literal unless before a quote",
+			in:   `curl ^"https://api.test/^" --data-raw ^"C:\\dir\\file \\\^"q\\\^" end\\\\^"`,
+			want: Request{Method: "POST", URL: "https://api.test/", BodyType: "text", Body: `C:\\dir\\file \"q\" end\\`, Headers: []Header{{"Content-Type", "application/x-www-form-urlencoded"}}},
+		},
+		{
+			name: "a URL starting with a variable gets no scheme",
+			in:   `curl '{{baseUrl}}/items'`,
+			want: Request{Method: "GET", URL: "{{baseUrl}}/items", BodyType: "none"},
+		},
+		{
+			name: "cmd: a newline inside an argument",
+			in:   "curl ^\"https://api.test/^\" ^\n  --data-raw ^\"a^\n\nb^\"",
+			want: Request{Method: "POST", URL: "https://api.test/", BodyType: "text", Body: "a\nb", Headers: []Header{{"Content-Type", "application/x-www-form-urlencoded"}}},
+		},
+		{
 			name: "an empty header with ;",
 			in:   `curl -H 'X-Empty;' https://api.test/`,
 			want: Request{Method: "GET", URL: "https://api.test/", Headers: []Header{{"X-Empty", ""}}, BodyType: "none"},
