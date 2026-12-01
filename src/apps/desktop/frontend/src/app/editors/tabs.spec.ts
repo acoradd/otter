@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { RequestDraft } from '@bindings/apps/desktop';
 
 import { backendFailure } from '../../testing/backend';
 import { buttons, click, find, render, settle, text, type } from '../../testing/render';
@@ -25,6 +26,49 @@ const ctrl = async (fixture: Fixture, key: string) => {
 };
 
 describe('Tabs', () => {
+  it('sends a new request without saving it, then asks where Ctrl+S saves it', async () => {
+    const backend = demoBackend()
+      .on('SendService.SendDraft', fixtures.responseView())
+      .on('TreeService.CreateRequest', 9);
+    const fixture = await renderShell();
+    const store = TestBed.inject(TabsStore);
+    store.openNew('New request');
+    await settle(fixture);
+    expect(text(fixture)).toContain('Not saved · Ctrl S to choose a folder');
+    await type(
+      fixture,
+      find(fixture, 'app-var-input.url input') as HTMLInputElement,
+      'https://api.test/x',
+    );
+    await new Promise((r) => setTimeout(r, 400)); // the preview's delay
+    await settle(fixture);
+    expect(backend.argsOf('PreviewService.GetDraftPreview').at(-1)).toMatchObject([
+      1,
+      { url: 'https://api.test/x' },
+    ]);
+
+    await click(fixture, 'Send', 'app-request-editor .send');
+    const [[ws, key, draft]] = backend.argsOf('SendService.SendDraft') as [
+      [number, number, RequestDraft],
+    ];
+    expect([ws, key < 0, draft.url]).toEqual([1, true, 'https://api.test/x']);
+    expect(backend.called('SendService.GetHistory')).toBe(false);
+
+    await ctrl(fixture, 's');
+    expect(find(fixture, 'app-folder-dialog h2').textContent).toBe('Save the request');
+    expect(find(fixture, 'app-folder-dialog .btn.primary')).toHaveProperty('disabled', true); // a folder is needed
+    await click(fixture, 'customers', 'app-folder-dialog [role="option"]');
+    await click(fixture, 'Save', 'app-folder-dialog button');
+
+    expect(backend.argsOf('TreeService.CreateRequest')).toEqual([[1, 'New request']]);
+    expect(backend.argsOf('EditorService.SaveRequest')[0]).toMatchObject([
+      9,
+      { url: 'https://api.test/x' },
+    ]);
+    expect(store.tabs().map((t) => t.id)).toEqual([9]);
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-folder-dialog')).toBeNull();
+  });
+
   it('previews a request on a click, replaced by the next one; a double click or an edit keeps it', async () => {
     demoBackend();
     const fixture = await renderShell();

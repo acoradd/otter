@@ -20,6 +20,14 @@ import * as resolve$0 from "../../internal/resolve/models.js";
 import * as $models from "./models.js";
 
 /**
+ * GetDraftPreview resolves a request not saved yet: in no folder, it
+ * inherits only the workspace's environment and runtime variables.
+ */
+export function GetDraftPreview(workspaceID: number, d: $models.RequestDraft): $CancellablePromise<resolve$0.Preview> {
+    return $Call.ByID(2715693858, workspaceID, d);
+}
+
+/**
  * GetFolderPreview resolves the variables and headers at the level of a
  * folder, with its rows as the editor holds them.
  */

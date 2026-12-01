@@ -9,7 +9,12 @@
           }
         }
       </div>
-      @if (dirty()) {
+      @if (isNew()) {
+        <span class="unsaved">{{ t('editor.newHint', { key: mod + ' S' }) }}</span>
+        <button type="button" class="btn small primary" (click)="save()">
+          {{ t('common.save') }}
+        </button>
+      } @else if (dirty()) {
         <span class="unsaved">{{ t('editor.unsavedHint', { key: mod + ' S' }) }}</span>
         <button type="button" class="btn small" (click)="revert()">
           {{ t('common.revert') }}

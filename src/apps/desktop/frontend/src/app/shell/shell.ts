@@ -23,6 +23,8 @@ import { Environments } from '../environments/environments';
 import { SettingsMenu } from '../settings-menu/settings-menu';
 import { NameForm } from '../shared/name-form';
 import { Sidebar } from '../sidebar/sidebar';
+import { FolderAnswer, FolderDialog } from '../shared/folder-dialog';
+import { TreeStore } from '../core/tree.store';
 import { SearchPalette } from '../search/search-palette';
 import { EnvironmentPicker } from '../topbar/environment-picker';
 import { WorkspacePicker } from '../topbar/workspace-picker';
@@ -48,6 +50,7 @@ export const DOUBLE_SHIFT_MS = 400;
   imports: [
     TranslocoDirective,
     Sidebar,
+    FolderDialog,
     SearchPalette,
     WorkspacePicker,
     EnvironmentPicker,
@@ -86,6 +89,17 @@ export class Shell {
   protected readonly creating = signal(false);
   private readonly requestEditor = viewChild(RequestEditor);
   protected readonly searchFocus = inject(SearchFocus);
+  protected readonly tree = inject(TreeStore);
+  /** The new request being saved: where it goes is asked. */
+  protected readonly placing = computed(() => {
+    const key = this.tabs.placing();
+    const tab = key ? this.tabs.tabs().find((t) => tabKey(t) === key) : undefined;
+    return key && tab ? { key, workspaceId: tab.workspaceId, name: tab.name, error: tab.error } : null;
+  });
+
+  protected async place(key: string, answer: FolderAnswer): Promise<void> {
+    await this.tabs.place(key, answer.folderId, answer.name);
+  }
   private readonly settings = inject(AppSettings);
   /** The sidebar's width while dragging its edge; else the remembered one. */
   private readonly draggedWidth = signal<number | null>(null);

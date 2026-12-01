@@ -5,6 +5,7 @@ import { backendFailure } from '../../testing/backend';
 import { buttons, click, drag, find, render, settle, text, type } from '../../testing/render';
 import { demoBackend, fixtures } from '../../testing/workspace';
 import { AppSettings } from '../core/settings.store';
+import { TabsStore } from '../core/tabs.store';
 import { WorkspaceStore } from '../core/workspace.store';
 import { Transfer } from '../transfer/transfer';
 import { Tree } from './tree';
@@ -244,26 +245,35 @@ describe('Tree', () => {
     expect([...fixtures.tree().keys()]).toEqual([0, 1, 4]);
   });
 
-  it('adds a request to the selected folder, a folder, and collapses all from the toolbar', async () => {
-    const backend = demoBackend()
-      .on('TreeService.CreateRequest', 99)
-      .on('TreeService.CreateFolder', 98);
+  it('opens a new request, asks where a new folder goes, and collapses all from the toolbar', async () => {
+    const backend = demoBackend().on('TreeService.CreateFolder', 98);
     const fixture = await renderTree();
     const tool = (label: string) =>
       find(fixture, `.toolbar button[aria-label="${label}"]`) as HTMLButtonElement;
-    expect(tool('New request').disabled).toBe(true); // nothing selected
     expect(tool('Collapse all').disabled).toBe(true);
 
-    await expand(fixture, 'folder:1');
-    expect(tool('New request').disabled).toBe(false);
-    tool('New folder').click(); // in customers, the selection
-    await settle(fixture);
-    await expand(fixture, 'folder:1'); // selects it again
+    // "+": a request not saved yet, in no folder.
     tool('New request').click();
     await settle(fixture);
+    const tab = TestBed.inject(TabsStore).active()!;
+    expect([tab.id < 0, tab.name, tab.path]).toEqual([true, 'New request', []]);
+    expect(backend.called('TreeService.CreateRequest')).toBe(false);
+
+    // A new folder: in the highlighted folder, first.
     await expand(fixture, 'folder:1');
-    expect(backend.argsOf('TreeService.CreateRequest')).toEqual([[1, 'New request']]);
-    expect(backend.argsOf('TreeService.CreateFolder')).toEqual([[1, 1, 'New folder']]);
+    tool('New folder').click();
+    await settle(fixture);
+    expect(find(fixture, 'app-folder-dialog [aria-selected="true"]').textContent).toContain(
+      'customers',
+    );
+    await type(
+      fixture,
+      find(fixture, 'app-folder-dialog input[name="name"]') as HTMLInputElement,
+      'admin',
+    );
+    await click(fixture, 'Create', 'app-folder-dialog button');
+    expect(backend.argsOf('TreeService.CreateFolder')).toEqual([[1, 1, 'admin']]);
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-folder-dialog')).toBeNull();
 
     tool('Collapse all').click();
     await settle(fixture);

@@ -141,6 +141,18 @@
     }
   </div>
 
+  @if (placing(); as p) {
+    <app-folder-dialog
+      [workspaceId]="p.workspaceId"
+      [title]="t('tabs.placeTitle')"
+      [submitLabel]="t('common.save')"
+      [initialName]="p.name"
+      [initialFolder]="tree.selectedFolder()"
+      [error]="p.error ? t(errorKey(p.error.code), p.error.params ?? {}) : null"
+      (answered)="place(p.key, $event)"
+      (cancelled)="tabs.placing.set(null)"
+    />
+  }
   @if (searchFocus.open() && store.view()) {
     <app-search-palette />
   }

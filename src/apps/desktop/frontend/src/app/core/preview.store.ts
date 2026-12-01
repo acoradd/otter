@@ -76,7 +76,9 @@ export class PreviewStore {
     try {
       const preview =
         tab.kind === 'request'
-          ? await PreviewService.GetRequestPreview(tab.id, tab.draft as RequestDraft)
+          ? tab.id < 0 // a request not saved yet
+            ? await PreviewService.GetDraftPreview(tab.workspaceId, tab.draft as RequestDraft)
+            : await PreviewService.GetRequestPreview(tab.id, tab.draft as RequestDraft)
           : await PreviewService.GetFolderPreview(tab.id, tab.draft as FolderDraft);
       if (seq === this.sequence) {
         this.previews.update((m) => new Map(m).set(tabKey(tab), preview));

@@ -62,6 +62,14 @@ export function SaveResponseBody(id: number): $CancellablePromise<string> {
 }
 
 /**
+ * SendDraft sends a request not saved yet (in no folder) of a workspace.
+ * key, negative, names it for CancelRequest. Nothing goes to the history.
+ */
+export function SendDraft(workspaceID: number, key: number, d: $models.RequestDraft): $CancellablePromise<$models.ResponseView> {
+    return $Call.ByID(28431992, workspaceID, key, d);
+}
+
+/**
  * SendRequest sends a request as the editor holds it, saved or not: the
  * draft is resolved by the same code path as the preview, and only that
  * preview is sent. A failed send is recorded too, and returned as its code.

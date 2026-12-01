@@ -20,6 +20,7 @@ import { BackendError, backendError } from '../core/backend-error';
 import { errorKey } from '../core/error-key';
 import { PREVIEW_DEBOUNCE } from '../core/preview.store';
 import { dragResize } from '../core/resize';
+import { WorkspaceStore } from '../core/workspace.store';
 import { AppSettings } from '../core/settings.store';
 
 /**
@@ -44,6 +45,7 @@ export class CodePanel {
   readonly closed = output<void>();
 
   private readonly settings = inject(AppSettings);
+  private readonly workspaces = inject(WorkspaceStore);
   /** The width while dragging the left edge; else the remembered one. */
   private readonly dragged = signal<number | null>(null);
   protected readonly width = computed(
@@ -113,10 +115,16 @@ export class CodePanel {
   ): Promise<void> {
     const seq = ++this.sequence;
     try {
-      const view = await CodeService.GenerateCode(id, draft, language, {
-        replaceVars,
-        showSecrets,
-      });
+      const options = { replaceVars, showSecrets };
+      const view =
+        id < 0 // a request not saved yet
+          ? await CodeService.GenerateDraftCode(
+              this.workspaces.currentId(),
+              draft,
+              language,
+              options,
+            )
+          : await CodeService.GenerateCode(id, draft, language, options);
       if (seq === this.sequence) {
         this.view.set(view);
         this.error.set(null);

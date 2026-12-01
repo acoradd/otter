@@ -137,6 +137,20 @@ export class TreeStore {
     }
   }
 
+  /** The folder holding the selection: the selected folder, or the selected request's; ROOT when none. */
+  readonly selectedFolder = computed(() => {
+    const sel = this.selected();
+    if (!sel) {
+      return ROOT;
+    }
+    if (sel.kind === NodeKind.NodeFolder) {
+      return sel.id;
+    }
+    return (
+      this.rows().find((r) => r.node.kind === sel.kind && r.node.id === sel.id)?.parentId ?? ROOT
+    );
+  });
+
   /** Collapses every folder. */
   collapseAll(): void {
     this.expanded.set(new Set());

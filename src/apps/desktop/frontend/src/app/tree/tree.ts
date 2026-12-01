@@ -19,6 +19,7 @@ import { NodeRef, ROOT, TreeRow, TreeStore, nodeKey, sameNode } from '../core/tr
 import { NameForm } from '../shared/name-form';
 import { DropPosition, dropMove, dropPosition } from './drop';
 import { MoveDialog } from './move-dialog';
+import { FolderAnswer, FolderDialog } from '../shared/folder-dialog';
 import { TabsStore } from '../core/tabs.store';
 import { Transfer } from '../transfer/transfer';
 
@@ -57,7 +58,7 @@ interface DropTarget {
  */
 @Component({
   selector: 'app-tree',
-  imports: [TranslocoDirective, ScrollingModule, NameForm, MoveDialog],
+  imports: [FolderDialog, TranslocoDirective, ScrollingModule, NameForm, MoveDialog],
   templateUrl: './tree.html',
   styleUrl: './tree.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -213,26 +214,17 @@ export class Tree {
     void this.store.createFolder(parentId, this.transloco.translate('tree.newFolder'));
   }
 
-  /** The folder holding the selection: the selected folder, or the selected request's. 0: none. */
-  protected readonly selectedFolder = computed(() => {
-    const sel = this.store.selected();
-    if (!sel) {
-      return ROOT;
-    }
-    if (sel.kind === NodeKind.NodeFolder) {
-      return sel.id;
-    }
-    return (
-      this.store.rows().find((r) => r.node.kind === sel.kind && r.node.id === sel.id)?.parentId ??
-      ROOT
-    );
-  });
+  /** "+" of the toolbar: a request not saved yet; saving it asks where. */
+  protected newDraft(): void {
+    this.tabs.openNew(this.transloco.translate('tree.newRequest'));
+  }
 
-  protected newRequestInSelection(): void {
-    const folder = this.selectedFolder();
-    if (folder) {
-      void this.store.createRequest(folder, this.transloco.translate('tree.newRequest'));
-    }
+  /** The new folder dialog is open. */
+  protected readonly creatingFolder = signal(false);
+
+  protected async createFolder(answer: FolderAnswer): Promise<void> {
+    this.creatingFolder.set(false);
+    await this.store.createFolder(answer.folderId, answer.name);
   }
 
   protected newRequest(): void {

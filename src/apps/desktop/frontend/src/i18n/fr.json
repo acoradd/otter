@@ -175,8 +175,6 @@
     "resync": "Resynchroniser…",
     "synced": "Importé depuis une URL OpenAPI",
     "import": "Importer…",
-    "newRequestHere": "Nouvelle requête dans le dossier sélectionné",
-    "newRequestSelect": "Sélectionnez un dossier pour y ajouter une requête",
     "collapseAll": "Tout replier"
   },
   "tabs": {
@@ -185,7 +183,8 @@
     "closeShortcut": "Fermer (Ctrl+W)",
     "unsavedTitle": "Modifications non enregistrées",
     "unsavedConfirm": "Enregistrer les modifications de « {name} » avant de fermer ?",
-    "discard": "Ne pas enregistrer"
+    "discard": "Ne pas enregistrer",
+    "placeTitle": "Enregistrer la requête"
   },
   "editor": {
     "method": "Méthode",
@@ -250,7 +249,8 @@
     "unsavedHint": "Non enregistrée · {key}",
     "countHint": "Définis ici + hérités",
     "appliesTo": "S’applique à {requests, plural, one {# requête} other {# requêtes}} et {folders, plural, one {# sous-dossier} other {# sous-dossiers}}.",
-    "curlSummary": "{method}, URL avec {params, plural, =0 {aucun paramètre} one {# paramètre} other {# paramètres}}, {headers, plural, =0 {aucun header} one {# header} other {# headers}}{body, select, none {} other {, body {body}}}. Pas encore enregistrée."
+    "curlSummary": "{method}, URL avec {params, plural, =0 {aucun paramètre} one {# paramètre} other {# paramètres}}, {headers, plural, =0 {aucun header} one {# header} other {# headers}}{body, select, none {} other {, body {body}}}. Pas encore enregistrée.",
+    "newHint": "Non enregistrée · {key} pour choisir un dossier"
   },
   "source": {
     "here": "Défini ici",
@@ -542,5 +542,8 @@
   "topbar": {
     "workspace": "Espace de travail : {name}",
     "environment": "Environnement : {name}"
+  },
+  "folderDialog": {
+    "where": "Dans"
   }
 }

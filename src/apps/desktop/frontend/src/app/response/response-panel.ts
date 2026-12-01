@@ -90,10 +90,12 @@ export class ResponsePanel {
       return;
     }
     try {
-      const view = await CodeService.GenerateCode(id, tab.draft as RequestDraft, 'curl', {
-        replaceVars: true,
-        showSecrets: true,
-      });
+      const options = { replaceVars: true, showSecrets: true };
+      const draft = tab.draft as RequestDraft;
+      const view =
+        id < 0
+          ? await CodeService.GenerateDraftCode(tab.workspaceId, draft, 'curl', options)
+          : await CodeService.GenerateCode(id, draft, 'curl', options);
       await Clipboard.SetText(view.code);
       this.copied.set(true);
       setTimeout(() => this.copied.set(false), 1500);

@@ -123,37 +123,56 @@ func NewSendService(db *store.DB, preview *PreviewService, emit func(string, any
 // draft is resolved by the same code path as the preview, and only that
 // preview is sent. A failed send is recorded too, and returned as its code.
 func (s *SendService) SendRequest(ctx context.Context, requestID int64, d RequestDraft) (ResponseView, error) {
-	in, err := s.preview.requestInput(ctx, requestID, d)
-	if err != nil {
-		return ResponseView{}, err
-	}
 	r, err := s.db.Request(ctx, requestID)
 	if err != nil {
 		return ResponseView{}, err
 	}
+	in, err := s.preview.draftInput(ctx, r.WorkspaceID, r.FolderID, d)
+	if err != nil {
+		return ResponseView{}, err
+	}
+	return s.send(ctx, r.WorkspaceID, requestID, requestID, in, d)
+}
+
+// SendDraft sends a request not saved yet (in no folder) of a workspace.
+// key, negative, names it for CancelRequest. Nothing goes to the history.
+func (s *SendService) SendDraft(ctx context.Context, workspaceID, key int64, d RequestDraft) (ResponseView, error) {
+	if key >= 0 {
+		return ResponseView{}, apperr.New(apperr.InvalidInput)
+	}
+	in, err := s.preview.draftInput(ctx, workspaceID, 0, d)
+	if err != nil {
+		return ResponseView{}, err
+	}
+	return s.send(ctx, workspaceID, 0, key, in, d)
+}
+
+// send sends a resolved request. requestID is 0 for a draft: no history.
+// key names the send for CancelRequest.
+func (s *SendService) send(ctx context.Context, workspaceID, requestID, key int64, in resolve.Input, d RequestDraft) (ResponseView, error) {
 	p := resolve.Resolve(in)
 
 	ctx, cancel := context.WithCancel(ctx)
 	s.mu.Lock()
-	if previous := s.inflight[requestID]; previous != nil {
+	if previous := s.inflight[key]; previous != nil {
 		previous() // a new send replaces the running one
 	}
-	s.inflight[requestID] = cancel
+	s.inflight[key] = cancel
 	s.mu.Unlock()
 	defer func() {
 		s.mu.Lock()
-		delete(s.inflight, requestID)
+		delete(s.inflight, key)
 		s.mu.Unlock()
 		cancel()
 	}()
 
-	network, err := s.db.WorkspaceNetwork(ctx, r.WorkspaceID)
+	network, err := s.db.WorkspaceNetwork(ctx, workspaceID)
 	if err != nil {
 		return ResponseView{}, err
 	}
 	var jar http.CookieJar // nil: no cookies kept, none sent
 	if network.CookieJar {
-		jar = s.jar(r.WorkspaceID)
+		jar = s.jar(workspaceID)
 	}
 
 	sentAt := s.now()
@@ -171,7 +190,7 @@ func (s *SendService) SendRequest(ctx context.Context, requestID int64, d Reques
 	})
 
 	entry := store.HistoryEntry{
-		RequestID: requestID, WorkspaceID: r.WorkspaceID, SentAt: sentAt.UnixMilli(), Method: p.Method, URL: p.URL,
+		RequestID: requestID, WorkspaceID: workspaceID, SentAt: sentAt.UnixMilli(), Method: p.Method, URL: p.URL,
 		ReqBody: httpx.BodyText(p),
 	}
 	var view ResponseView
@@ -191,20 +210,24 @@ func (s *SendService) SendRequest(ctx context.Context, requestID int64, d Reques
 			entry.ResBody = string(res.Body)
 		}
 	}
-	id, err := s.db.AddHistory(context.WithoutCancel(ctx), entry)
-	if err != nil {
-		return ResponseView{}, err
+	var id int64
+	if requestID != 0 {
+		if id, err = s.db.AddHistory(context.WithoutCancel(ctx), entry); err != nil {
+			return ResponseView{}, err
+		}
+		s.emit(EventHistoryChanged, requestID)
 	}
-	s.emit(EventHistoryChanged, requestID)
 	if sendErr != nil {
 		return ResponseView{}, sendErr
 	}
 	view.ID, view.SentAt = id, entry.SentAt
-	s.keep(id, res.Body)
-	view.Saveable = len(res.Body) > 0
+	if id != 0 {
+		s.keep(id, res.Body)
+		view.Saveable = len(res.Body) > 0
+	}
 	view.Console = []script.Log{}
 	if strings.TrimSpace(d.PostScript) != "" {
-		s.runScript(context.WithoutCancel(ctx), d.PostScript, res, in, p, r.WorkspaceID, requestID, sentAt, &view)
+		s.runScript(context.WithoutCancel(ctx), d.PostScript, res, in, p, workspaceID, requestID, sentAt, &view)
 	}
 	return view, nil
 }

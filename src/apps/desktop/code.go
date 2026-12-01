@@ -47,6 +47,20 @@ func (s *CodeService) GenerateCode(ctx context.Context, requestID int64, d Reque
 	if err != nil {
 		return CodeView{}, err
 	}
+	return s.generate(in, d, language, o)
+}
+
+// GenerateDraftCode writes a request not saved yet (in no folder) of a
+// workspace in a language.
+func (s *CodeService) GenerateDraftCode(ctx context.Context, workspaceID int64, d RequestDraft, language string, o CodeOptions) (CodeView, error) {
+	in, err := s.preview.draftInput(ctx, workspaceID, 0, d)
+	if err != nil {
+		return CodeView{}, err
+	}
+	return s.generate(in, d, language, o)
+}
+
+func (s *CodeService) generate(in resolve.Input, d RequestDraft, language string, o CodeOptions) (CodeView, error) {
 	in.KeepVariables = !o.ReplaceVars
 	in.KeepSecrets = !o.ShowSecrets
 	p := resolve.Resolve(in)

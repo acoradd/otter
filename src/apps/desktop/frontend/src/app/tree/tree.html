@@ -4,10 +4,9 @@
     <button
       type="button"
       class="icon-btn"
-      [disabled]="!selectedFolder()"
       [attr.aria-label]="t('tree.newRequest')"
-      [attr.title]="t(selectedFolder() ? 'tree.newRequestHere' : 'tree.newRequestSelect')"
-      (click)="newRequestInSelection()"
+      [attr.title]="t('tree.newRequest')"
+      (click)="newDraft()"
     >
       <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9" /></svg>
     </button>
@@ -16,7 +15,7 @@
       class="icon-btn"
       [attr.aria-label]="t('tree.newFolder')"
       [attr.title]="t('tree.newFolder')"
-      (click)="newFolder(selectedFolder())"
+      (click)="creatingFolder.set(true)"
     >
       <svg viewBox="0 0 12 12" aria-hidden="true">
         <path d="M1 3.5V10h10V4.5H5.5l-1-1.5H1zM6 5.8v3M4.5 7.3h3" />
@@ -201,6 +200,18 @@
       [workspaceId]="store.workspaceId()"
       (chosen)="moveTo($event)"
       (cancelled)="moving.set(null)"
+    />
+  }
+  @if (creatingFolder()) {
+    <app-folder-dialog
+      [workspaceId]="store.workspaceId()"
+      [title]="t('tree.newFolder')"
+      [submitLabel]="t('common.create')"
+      [initialName]="t('tree.newFolder')"
+      [initialFolder]="store.selectedFolder()"
+      [allowRoot]="true"
+      (answered)="createFolder($event)"
+      (cancelled)="creatingFolder.set(false)"
     />
   }
 </ng-container>

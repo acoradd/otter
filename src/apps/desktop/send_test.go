@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/acoradd/otter/src/internal/apperr"
 	"github.com/acoradd/otter/src/internal/httpx"
 	"github.com/acoradd/otter/src/internal/store"
 )
@@ -348,4 +349,40 @@ func TestPostRequestScriptFailures(t *testing.T) {
 	if vars := must(NewWorkspaceService(f.db, func(string, any) {}).GetRuntimeVars(ctx, f.ws, f.env)); len(vars) != 1 {
 		t.Errorf("vars = %+v", vars)
 	}
+}
+
+func TestSendDraft(t *testing.T) {
+	srv, _ := jsonServer(t)
+	f := newSendFixture(t, srv.URL)
+	// A request not saved yet: in no folder, so without the folder's Authorization.
+	d := f.draft
+	d.Headers = nil
+	d.PostScript = `bru.setVar('firstId', res.body[0].id);`
+
+	p := must(NewPreviewService(f.db, "linux").GetDraftPreview(ctx, f.ws, d))
+	if p.URL != srv.URL+"/users" {
+		t.Errorf("preview url = %s", p.URL)
+	}
+	for _, h := range p.Headers {
+		if h.Key == "Authorization" {
+			t.Errorf("a draft inherits no folder header: %+v", h)
+		}
+	}
+	view := must(f.s.SendDraft(ctx, f.ws, -1, d))
+	if view.Status != 200 || view.ID != 0 || view.Saveable || !reflect.DeepEqual(view.ScriptVars, []string{"firstId"}) {
+		t.Errorf("view = %+v", view)
+	}
+	if h := must(f.s.GetHistory(ctx, f.req)); len(h) != 0 {
+		t.Errorf("a draft has no history: %+v", h)
+	}
+	vars := must(NewWorkspaceService(f.db, func(string, any) {}).GetRuntimeVars(ctx, f.ws, f.env))
+	if len(vars) != 1 || vars[0].SetBy != "" {
+		t.Errorf("runtime vars = %+v", vars)
+	}
+	code := must(NewCodeService(NewPreviewService(f.db, "linux"), &fakeDialogs{}).GenerateDraftCode(ctx, f.ws, d, "curl", CodeOptions{ReplaceVars: true}))
+	if !strings.Contains(code.Code, srv.URL+"/users") {
+		t.Errorf("code = %s", code.Code)
+	}
+	_, err := f.s.SendDraft(ctx, f.ws, 3, d)
+	wantCode(t, err, apperr.InvalidInput)
 }

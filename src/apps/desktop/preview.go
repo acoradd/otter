@@ -32,6 +32,18 @@ func (s *PreviewService) GetRequestPreview(ctx context.Context, requestID int64,
 	return p, nil
 }
 
+// GetDraftPreview resolves a request not saved yet: in no folder, it
+// inherits only the workspace's environment and runtime variables.
+func (s *PreviewService) GetDraftPreview(ctx context.Context, workspaceID int64, d RequestDraft) (resolve.Preview, error) {
+	in, err := s.draftInput(ctx, workspaceID, 0, d)
+	if err != nil {
+		return resolve.Preview{}, err
+	}
+	p := resolve.Resolve(in)
+	checkFiles(&p)
+	return p, nil
+}
+
 // WarnFileNotFound is a file to send that cannot be read now (param path).
 // resolve is pure and cannot know: the service looks.
 const WarnFileNotFound = "FILE_NOT_FOUND"
@@ -82,7 +94,13 @@ func (s *PreviewService) requestInput(ctx context.Context, requestID int64, d Re
 	if err != nil {
 		return resolve.Input{}, err
 	}
-	in, err := s.input(ctx, r.WorkspaceID, r.FolderID)
+	return s.draftInput(ctx, r.WorkspaceID, r.FolderID, d)
+}
+
+// draftInput resolves a draft in a folder of a workspace; folderID 0 is a
+// request not saved yet, in no folder.
+func (s *PreviewService) draftInput(ctx context.Context, workspaceID, folderID int64, d RequestDraft) (resolve.Input, error) {
+	in, err := s.input(ctx, workspaceID, folderID)
 	if err != nil {
 		return resolve.Input{}, err
 	}

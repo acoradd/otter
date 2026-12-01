@@ -27,6 +27,14 @@ export function GenerateCode(requestID: number, d: $models.RequestDraft, languag
 }
 
 /**
+ * GenerateDraftCode writes a request not saved yet (in no folder) of a
+ * workspace in a language.
+ */
+export function GenerateDraftCode(workspaceID: number, d: $models.RequestDraft, language: string, o: $models.CodeOptions): $CancellablePromise<$models.CodeView> {
+    return $Call.ByID(182288595, workspaceID, d, language, o);
+}
+
+/**
  * GetLanguages lists the languages code can be generated in.
  */
 export function GetLanguages(): $CancellablePromise<codegen$0.Language[] | null> {

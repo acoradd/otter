@@ -1,6 +1,12 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { Events } from '@wailsio/runtime';
-import { EditorService, FolderDraft, NodeKind, RequestDraft } from '@bindings/apps/desktop';
+import {
+  EditorService,
+  FolderDraft,
+  NodeKind,
+  RequestDraft,
+  TreeService,
+} from '@bindings/apps/desktop';
 
 import { BackendError, backendError } from './backend-error';
 import { WorkspaceStore } from './workspace.store';
@@ -31,6 +37,28 @@ export type RequestTab = Tab<RequestDraft>;
 export type FolderTab = Tab<FolderDraft>;
 
 export const tabKey = (t: { kind: TabKind; id: number }): string => `${t.kind}:${t.id}`;
+
+/** A request not saved yet has a negative id, until Ctrl+S places it in a folder. */
+export const isNew = (t: { id: number }): boolean => t.id < 0;
+
+/** What a new request starts with: Go's defaults (store.RequestEdit). */
+export const newDraft = (): RequestDraft => ({
+  method: 'GET',
+  url: '',
+  bodyType: 'none',
+  body: '',
+  bodyFile: '',
+  postScript: '',
+  encodeUrl: true,
+  followRedirects: true,
+  maxRedirects: 10,
+  timeoutMs: 30000,
+  vars: [],
+  headers: [],
+  bodyFields: [],
+});
+
+let nextNewId = -1;
 export const isDirty = (t: Tab): boolean => JSON.stringify(t.draft) !== JSON.stringify(t.saved);
 
 /**
@@ -48,6 +76,9 @@ export class TabsStore {
   readonly tabs = computed(() =>
     this.all().filter((t) => t.workspaceId === this.workspaces.currentId()),
   );
+  /** The new request waiting for a folder to be saved in (Ctrl+S), as a tab key. */
+  readonly placing = signal<string | null>(null);
+
   readonly activeKey = computed(() => this.activeKeys().get(this.workspaces.currentId()) ?? '');
   readonly active = computed(() => this.tabs().find((t) => tabKey(t) === this.activeKey()) ?? null);
 
@@ -92,6 +123,51 @@ export class TabsStore {
     this.activate(key);
   }
 
+  /** Opens a request not saved yet, in no folder: saving it asks where. */
+  openNew(name: string): void {
+    const draft = newDraft();
+    const tab: Tab = {
+      kind: 'request',
+      id: nextNewId--,
+      workspaceId: this.workspaces.currentId(),
+      name,
+      path: [],
+      saved: draft,
+      draft,
+      error: null,
+    };
+    this.all.update((tabs) => [...tabs, tab]);
+    this.activate(tabKey(tab));
+  }
+
+  /**
+   * Saves a new request in a folder, under a name: it becomes a request
+   * like any other, in the same tab place.
+   */
+  async place(key: string, folderId: number, name: string): Promise<boolean> {
+    const tab = this.all().find((t) => tabKey(t) === key);
+    if (!tab || !isNew(tab)) {
+      return false;
+    }
+    try {
+      const id = await TreeService.CreateRequest(folderId, name);
+      await EditorService.SaveRequest(id, tab.draft as RequestDraft);
+      const fresh = await this.load('request', id);
+      if (!fresh) {
+        return false;
+      }
+      this.all.update((tabs) => tabs.map((t) => (tabKey(t) === key ? fresh : t)));
+      if (this.activeKey() === key) {
+        this.activate(tabKey(fresh));
+      }
+      this.placing.set(null);
+      return true;
+    } catch (err) {
+      this.setTab(key, (t) => ({ ...t, error: backendError(err) }));
+      return false;
+    }
+  }
+
   /** Keeps a preview tab: the next preview no longer replaces it. */
   pin(key: string): void {
     this.setTab(key, (t) => (t.preview ? { ...t, preview: false } : t));
@@ -119,6 +195,10 @@ export class TabsStore {
   /** Saves a tab. Go checks it; a refusal stays on the tab as an error code. */
   async save(key: string): Promise<boolean> {
     const tab = this.all().find((t) => tabKey(t) === key);
+    if (tab && isNew(tab)) {
+      this.placing.set(key); // the shell asks where
+      return false;
+    }
     if (!tab || !isDirty(tab)) {
       return true;
     }
@@ -154,7 +234,7 @@ export class TabsStore {
   /** Refetches a tab from Go: all of it when clean, its name and path when edited. Gone: closed. */
   private async refresh(kind: TabKind, id: number): Promise<void> {
     const key = tabKey({ kind, id });
-    if (!this.all().some((t) => tabKey(t) === key)) {
+    if (id < 0 || !this.all().some((t) => tabKey(t) === key)) {
       return;
     }
     const fresh = await this.load(kind, id, true);

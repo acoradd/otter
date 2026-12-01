@@ -175,8 +175,6 @@
     "resync": "Resynchronize…",
     "synced": "Imported from an OpenAPI URL",
     "import": "Import…",
-    "newRequestHere": "New request in the selected folder",
-    "newRequestSelect": "Select a folder to add a request to it",
     "collapseAll": "Collapse all"
   },
   "tabs": {
@@ -185,7 +183,8 @@
     "closeShortcut": "Close (Ctrl+W)",
     "unsavedTitle": "Unsaved changes",
     "unsavedConfirm": "Save the changes to “{name}” before closing?",
-    "discard": "Don’t save"
+    "discard": "Don’t save",
+    "placeTitle": "Save the request"
   },
   "editor": {
     "method": "Method",
@@ -250,7 +249,8 @@
     "unsavedHint": "Unsaved · {key}",
     "countHint": "Defined here + inherited",
     "appliesTo": "Applies to {requests, plural, one {# request} other {# requests}} and {folders, plural, one {# subfolder} other {# subfolders}}.",
-    "curlSummary": "{method}, URL with {params, plural, =0 {no parameter} one {# parameter} other {# parameters}}, {headers, plural, =0 {no header} one {# header} other {# headers}}{body, select, none {} other {, body {body}}}. Not saved yet."
+    "curlSummary": "{method}, URL with {params, plural, =0 {no parameter} one {# parameter} other {# parameters}}, {headers, plural, =0 {no header} one {# header} other {# headers}}{body, select, none {} other {, body {body}}}. Not saved yet.",
+    "newHint": "Not saved · {key} to choose a folder"
   },
   "source": {
     "here": "Defined here",
@@ -542,5 +542,8 @@
   "topbar": {
     "workspace": "Workspace: {name}",
     "environment": "Environment: {name}"
+  },
+  "folderDialog": {
+    "where": "In"
   }
 }

@@ -18,7 +18,7 @@ import { CodePanel } from '../codegen/code-panel';
 import { BackendError, backendError } from '../core/backend-error';
 import { errorKey } from '../core/error-key';
 import { PreviewStore, varMap } from '../core/preview.store';
-import { RequestTab, TabsStore, isDirty, tabKey } from '../core/tabs.store';
+import { RequestTab, TabsStore, isDirty, isNew, tabKey } from '../core/tabs.store';
 import { WorkspaceStore } from '../core/workspace.store';
 import { AppSettings } from '../core/settings.store';
 import { dragResize } from '../core/resize';
@@ -130,6 +130,8 @@ export class RequestEditor {
   protected readonly urlPlaceholder = 'https://api.example.com/v1/users';
   protected readonly mod = System.IsMac() ? '⌘' : 'Ctrl';
   /** Where the request sits: the workspace, then its folders. */
+  /** Not saved yet: in no folder until Ctrl+S places it. */
+  protected readonly isNew = computed(() => isNew(this.tab()));
   protected readonly crumbs = computed(() => [
     this.workspaces.view()?.name ?? '',
     ...this.tab().path,

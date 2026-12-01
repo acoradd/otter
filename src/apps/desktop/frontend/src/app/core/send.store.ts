@@ -2,6 +2,7 @@ import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { Events } from '@wailsio/runtime';
 import { HistoryItem, RequestDraft, ResponseView, SendService } from '@bindings/apps/desktop';
 
+import { WorkspaceStore } from './workspace.store';
 import { BackendError, backendError } from './backend-error';
 
 /** What the response panel of a request shows. */
@@ -28,6 +29,7 @@ const EMPTY: SendState = {
  */
 @Injectable({ providedIn: 'root' })
 export class SendStore {
+  private readonly workspaces = inject(WorkspaceStore);
   private readonly states = signal<ReadonlyMap<number, SendState>>(new Map());
 
   constructor() {
@@ -50,7 +52,11 @@ export class SendStore {
     }
     this.set(requestId, { sending: true, error: null });
     try {
-      const response = await SendService.SendRequest(requestId, draft);
+      // A negative id is a request not saved yet, of the open workspace.
+      const response =
+        requestId < 0
+          ? await SendService.SendDraft(this.workspaces.currentId(), requestId, draft)
+          : await SendService.SendRequest(requestId, draft);
       this.set(requestId, { sending: false, response, error: null, fromHistory: false });
     } catch (err) {
       this.set(requestId, {
@@ -67,6 +73,9 @@ export class SendStore {
   }
 
   async loadHistory(requestId: number): Promise<void> {
+    if (requestId < 0) {
+      return; // not saved: no history
+    }
     try {
       const history = (await SendService.GetHistory(requestId)) ?? [];
       this.set(requestId, { history });
