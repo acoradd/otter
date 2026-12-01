@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import { BulkEditor, BulkRow } from './bulk';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { HeaderRow } from '@bindings/apps/desktop';
 import { Preview, ResolvedHeader } from '@bindings/internal/resolve';
@@ -16,7 +25,7 @@ import { MergedRow, mergeHeaders } from './merge';
  */
 @Component({
   selector: 'app-merged-headers',
-  imports: [TranslocoDirective, VarInput],
+  imports: [BulkEditor, TranslocoDirective, VarInput],
   templateUrl: './merged-headers.html',
   styleUrl: './merged.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -66,6 +75,15 @@ export class MergedHeaders {
       this.focus.follow(index, col, event);
     }
     this.rowsChange.emit(this.rows().map((r, i) => (i === index ? { ...r, ...change } : r)));
+  }
+
+  /** The rows as text, one per line: only this level's, ignore rows kept aside. */
+  readonly bulk = signal(false);
+  protected readonly bulkRows = computed(() => this.rows().filter((r) => !r.ignore));
+
+  protected setBulk(rows: BulkRow[]): void {
+    const ignored = this.rows().filter((r) => r.ignore);
+    this.rowsChange.emit([...rows.map((r) => ({ ...r, ignore: false })), ...ignored]);
   }
 
   protected remove(index: number): void {

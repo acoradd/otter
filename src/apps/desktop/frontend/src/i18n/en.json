@@ -250,7 +250,10 @@
     "countHint": "Defined here + inherited",
     "appliesTo": "Applies to {requests, plural, one {# request} other {# requests}} and {folders, plural, one {# subfolder} other {# subfolders}}.",
     "curlSummary": "{method}, URL with {params, plural, =0 {no parameter} one {# parameter} other {# parameters}}, {headers, plural, =0 {no header} one {# header} other {# headers}}{body, select, none {} other {, body {body}}}. Not saved yet.",
-    "newHint": "Not saved · {key} to choose a folder"
+    "newHint": "Not saved · {key} to choose a folder",
+    "bulkEdit": "Bulk edit",
+    "tableEdit": "Key-value edit",
+    "bulkHint": "One per line, key: value. Start a line with // to disable it."
   },
   "source": {
     "here": "Defined here",

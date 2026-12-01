@@ -250,7 +250,10 @@
     "countHint": "Définis ici + hérités",
     "appliesTo": "S’applique à {requests, plural, one {# requête} other {# requêtes}} et {folders, plural, one {# sous-dossier} other {# sous-dossiers}}.",
     "curlSummary": "{method}, URL avec {params, plural, =0 {aucun paramètre} one {# paramètre} other {# paramètres}}, {headers, plural, =0 {aucun header} one {# header} other {# headers}}{body, select, none {} other {, body {body}}}. Pas encore enregistrée.",
-    "newHint": "Non enregistrée · {key} pour choisir un dossier"
+    "newHint": "Non enregistrée · {key} pour choisir un dossier",
+    "bulkEdit": "Saisie en masse",
+    "tableEdit": "Saisie en tableau",
+    "bulkHint": "Une entrée par ligne, clé: valeur. Commencez une ligne par // pour la désactiver."
   },
   "source": {
     "here": "Défini ici",

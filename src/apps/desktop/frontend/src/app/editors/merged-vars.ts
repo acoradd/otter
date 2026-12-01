@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import { BulkEditor, BulkRow } from './bulk';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { VarRow, WorkspaceService } from '@bindings/apps/desktop';
 import { Preview, ResolvedVar } from '@bindings/internal/resolve';
@@ -17,7 +26,7 @@ import { MergedRow, mergeVars } from './merge';
  */
 @Component({
   selector: 'app-merged-vars',
-  imports: [TranslocoDirective, VarInput],
+  imports: [BulkEditor, TranslocoDirective, VarInput],
   templateUrl: './merged-vars.html',
   styleUrl: './merged.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -72,6 +81,13 @@ export class MergedVars {
       this.focus.follow(index, col, event);
     }
     this.rowsChange.emit(this.rows().map((r, i) => (i === index ? { ...r, ...change } : r)));
+  }
+
+  /** The rows as text, one per line: only this level's. */
+  readonly bulk = signal(false);
+
+  protected setBulk(rows: BulkRow[]): void {
+    this.rowsChange.emit(rows);
   }
 
   protected remove(index: number): void {

@@ -75,6 +75,25 @@ describe('RequestEditor', () => {
     ]);
   });
 
+  it('edits the headers in bulk, one per line', async () => {
+    demoBackend();
+    const fixture = await openRequest();
+
+    await click(fixture, 'Bulk edit');
+    const area = find(fixture, 'app-bulk-editor textarea') as HTMLTextAreaElement;
+    await type(fixture, area, 'Accept: application/json\n// X-Debug: true');
+    const tab = TestBed.inject(TabsStore).active()!.draft as RequestDraft;
+    expect(tab.headers!.slice(0, 2)).toEqual([
+      { key: 'Accept', value: 'application/json', enabled: true, ignore: false },
+      { key: 'X-Debug', value: 'true', enabled: false, ignore: false },
+    ]);
+    // Rows that ignore an inherited header are not in the text, and stay.
+    expect(tab.headers!.slice(2).every((h) => h.ignore)).toBe(true);
+    expect(tab.headers!.length).toBeGreaterThan(2);
+    await click(fixture, 'Key-value edit');
+    expect(fixture.nativeElement.querySelector('app-bulk-editor')).toBeNull();
+  });
+
   it('adds and removes headers and variables of the request', async () => {
     const backend = demoBackend();
     const fixture = await openRequest();
