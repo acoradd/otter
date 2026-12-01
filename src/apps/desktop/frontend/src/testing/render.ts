@@ -14,6 +14,11 @@ import { MONACO_LOADER } from '../app/code-editor/code-editor';
 import en from '../i18n/en.json';
 import fr from '../i18n/fr.json';
 
+// jsdom does not scroll: the tree scrolls to a revealed node (search).
+if (!Element.prototype.scrollTo) {
+  Element.prototype.scrollTo = () => undefined;
+}
+
 /** Where the screens navigate to in tests: anywhere, an empty page. */
 @Component({ template: '' })
 class Nowhere {}
