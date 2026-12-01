@@ -66,7 +66,7 @@ export function highlight(text: string, query: string): Part[] {
 export type SearchScope = 'all' | 'name' | 'url' | 'body' | 'folders';
 
 /**
- * The search palette (Ctrl+K): requests by words of their name, URL and
+ * The search palette (Shift twice, Ctrl+Shift+F): requests by words of their name, URL and
  * body, or by part of their name or URL; folders by name; or one of these
  * only. Enter opens a hit (the tree opens down to it), Ctrl+Enter opens a
  * request and sends it.

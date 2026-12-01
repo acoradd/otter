@@ -147,7 +147,7 @@ describe('Search', () => {
     expect(text(fixture)).toContain('Nothing matches “zzz”.');
   });
 
-  it('opens with Shift twice, Ctrl+Shift+F, Ctrl+K and Ctrl+P', async () => {
+  it('opens with Shift twice and Ctrl+Shift+F, not Ctrl+K or Ctrl+P', async () => {
     demoBackend();
     const fixture = await renderShell();
     const press = (init: KeyboardEventInit) =>
@@ -158,8 +158,6 @@ describe('Search', () => {
         { key: 'Shift', shiftKey: true },
       ],
       [{ key: 'F', ctrlKey: true, shiftKey: true }],
-      [{ key: 'k', ctrlKey: true }],
-      [{ key: 'p', ctrlKey: true }],
     ];
     for (const keys of shortcuts) {
       keys.forEach(press);
@@ -167,7 +165,11 @@ describe('Search', () => {
       expect(document.activeElement).toBe(box(fixture));
       await key(fixture, 'Escape');
     }
-    expect(palette(fixture)).toBeNull();
+    for (const k of ['k', 'p']) {
+      press({ key: k, ctrlKey: true });
+      await settle(fixture);
+      expect(palette(fixture)).toBeNull();
+    }
   });
 
   it('does not open on Shift pressed once, or twice around another key', async () => {

@@ -450,7 +450,7 @@ console.log(...)           // capturé dans un onglet « Console » de la répon
   - Les variables héritées n'ont pas de case à cocher (une variable ne s'ignore pas, elle se redéfinit).
   - Le mode `set`/`ignore` n'est jamais exposé tel quel dans l'interface.
 - Édition d'un environnement : tableau clé, valeur, secret, actif.
-- Raccourcis : `Ctrl+Entrée` envoyer, `Ctrl+S` enregistrer, `Ctrl+K` ou `Ctrl+P` recherche, `Ctrl+W` fermer l'onglet.
+- Raccourcis : `Ctrl+Entrée` envoyer, `Ctrl+S` enregistrer, `Shift` deux fois ou `Ctrl+Shift+F` recherche, `Ctrl+W` fermer l'onglet.
 - Thèmes clair et sombre, suivant le système par défaut.
 
 ---

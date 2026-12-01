@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 
-/** Opens the search palette (Ctrl+K, Ctrl+P, the top bar's search field). */
+/** Opens the search palette (Shift twice, Ctrl+Shift+F, the top bar's search field). */
 @Injectable({ providedIn: 'root' })
 export class SearchFocus {
   readonly open = signal(false);

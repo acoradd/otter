@@ -114,7 +114,7 @@ export class Shell {
     }
   }
 
-  /** Shift twice, Ctrl+Shift+F, Ctrl+K or Ctrl+P search, Ctrl+Enter sends the active request, Ctrl+S saves the active editor, Ctrl+W closes it (Cmd on macOS). */
+  /** Shift twice or Ctrl+Shift+F searches, Ctrl+Enter sends the active request, Ctrl+S saves the active editor, Ctrl+W closes it (Cmd on macOS). */
   protected onKeydown(event: KeyboardEvent): void {
     if (this.isDoubleShift(event)) {
       this.searchFocus.focus();
@@ -132,10 +132,7 @@ export class Shell {
       return;
     }
     const active = this.tabs.active();
-    if (key === 'k' || key === 'p') {
-      event.preventDefault();
-      this.searchFocus.focus();
-    } else if (key === 'enter') {
+    if (key === 'enter') {
       event.preventDefault();
       this.requestEditor()?.send();
     } else if (key === 's') {
