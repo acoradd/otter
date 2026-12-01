@@ -1,13 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Otter">
-  <rect x="8" y="8" width="240" height="240" rx="56" fill="#2f8f86"/>
-  <!-- the head: wide, small ears low on the sides -->
-  <circle cx="58" cy="112" r="20" fill="#7a4a2e"/>
-  <circle cx="198" cy="112" r="20" fill="#7a4a2e"/>
-  <ellipse cx="128" cy="140" rx="82" ry="70" fill="#7a4a2e"/>
-  <!-- the light muzzle -->
-  <ellipse cx="128" cy="166" rx="54" ry="38" fill="#f6e6cf"/>
-  <!-- eyes and nose -->
-  <circle cx="96" cy="122" r="11" fill="#14100c"/>
-  <circle cx="160" cy="122" r="11" fill="#14100c"/>
-  <ellipse cx="128" cy="152" rx="19" ry="13" fill="#14100c"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#4FB3A9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M4 14c0-5 3.6-9 8-9s8 4 8 9"/>
+  <path d="M4 14c2 3 5 5 8 5s6-2 8-5"/>
+  <circle cx="9.5" cy="11" r="1"/>
+  <circle cx="14.5" cy="11" r="1"/>
 </svg>
