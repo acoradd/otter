@@ -1,11 +1,11 @@
 name: Release desktop
 
-# Builds and publishes the desktop app when a tag desktop-vMAJOR.MINOR.PATCH
-# is pushed on a commit of main. See docs/releasing.md.
+# Builds and publishes the desktop app when a tag vMAJOR.MINOR.PATCH is
+# pushed on a commit of main. See docs/releasing.md.
 on:
   push:
     tags:
-      - "desktop-v*"
+      - "v*"
 
 permissions:
   contents: read
@@ -31,9 +31,9 @@ jobs:
         id: version
         run: |
           tag="${GITHUB_REF_NAME}"
-          version="${tag#desktop-v}"
+          version="${tag#v}"
           if ! [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
-            echo "::error::Tag $tag must be desktop-vMAJOR.MINOR.PATCH, for example desktop-v1.0.1"
+            echo "::error::Tag $tag must be vMAJOR.MINOR.PATCH, for example v1.0.1"
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
