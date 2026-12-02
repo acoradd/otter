@@ -13,7 +13,8 @@ The desktop app is versioned `MAJOR.MINOR.PATCH`:
 | MINOR | Features or functional fixes. |
 | PATCH | Security fixes and dependency updates only (Renovate PRs). |
 
-- A release is a tag `desktop-vX.Y.Z` on a commit of `main`. The release
+- A release is a tag `vX.Y.Z` on a commit of `main` (`desktop-vX.Y.Z` until
+  1.0.0; changed for the auto-update, see ADR 6). The release
   workflow checks it, stamps the version (`version.txt` and the packaging
   metadata) and publishes the GitHub release.
 - `version.txt` stays `dev` in `main`: builds outside a release report `dev`.

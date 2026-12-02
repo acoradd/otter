@@ -99,7 +99,7 @@ A dev command seeds a large demo workspace (10 000 requests, 6 levels deep) to c
 
 ## Versions and releases
 
-- Versioned `MAJOR.MINOR.PATCH`. A release is a tag `desktop-vX.Y.Z` on a commit of `main`; the release workflow stamps the version and publishes the GitHub release. `version.txt` stays `dev` in `main`.
+- Versioned `MAJOR.MINOR.PATCH`. A release is a tag `vX.Y.Z` on a commit of `main`; the release workflow stamps the version and publishes the GitHub release, which installed apps update from (`docs/adr/0006-auto-update.md`). `version.txt` stays `dev` in `main`.
 - Renovate keeps dependencies up to date. Keep the Wails Go module, `@wailsio/runtime` and the release workflow's Wails version on the same version.
 
 ## Design

@@ -20,6 +20,7 @@ declare module "@wailsio/runtime" {
             "runtimeVars.changed": number;
             "settings.changed": main$0.Settings;
             "tree.changed": main$0.TreeChange;
+            "update.changed": main$0.UpdateState;
             "workspaces.changed": number;
         }
     }

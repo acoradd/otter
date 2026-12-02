@@ -28,6 +28,15 @@
     }
     <span class="spacer"></span>
 
+    @if (updates.available(); as a) {
+      <button type="button" class="update-pill" (click)="updates.open.set(true)">
+        <svg viewBox="0 0 12 12" aria-hidden="true">
+          <path d="M6 1.5v7M3 5.5l3 3 3-3M2 10.5h8" />
+        </svg>
+        {{ t('update.pill', { version: a.version }) }}
+      </button>
+    }
+
     <div class="window-buttons">
       <app-settings-menu />
       @if (!isMac) {
@@ -152,6 +161,9 @@
       (answered)="place(p.key, $event)"
       (cancelled)="tabs.placing.set(null)"
     />
+  }
+  @if (updates.open()) {
+    <app-update-dialog />
   }
   @if (searchFocus.open() && store.view()) {
     <app-search-palette />

@@ -49,6 +49,11 @@ export const SettingsChanged = "settings.changed";
 export const TreeChanged = "tree.changed";
 
 /**
+ * Name of the custom event "update.changed".
+ */
+export const UpdateChanged = "update.changed";
+
+/**
  * Name of the custom event "workspaces.changed".
  */
 export const WorkspacesChanged = "workspaces.changed";

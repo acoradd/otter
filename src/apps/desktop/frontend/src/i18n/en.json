@@ -152,7 +152,11 @@
     "FETCH_STATUS": "The server answered {status}.",
     "FETCH_TOO_LARGE": "The document is too large (over 50 MB).",
     "EXPORT_FORMAT": "Otter cannot export to this format.",
-    "IMPORT_TOO_LARGE": "This collection is too large to import (over 1 GB or 100,000 files)."
+    "IMPORT_TOO_LARGE": "This collection is too large to import (over 1 GB or 100,000 files).",
+    "UPDATE_CHECK_FAILED": "Could not check for updates: GitHub is not reachable.",
+    "UPDATE_INSTALL_FAILED": "The update could not be installed. Otter stays as it is.",
+    "UPDATE_NOT_INSTALLABLE": "This update cannot be installed from Otter.",
+    "UPDATE_DEV_BUILD": "A development version does not update."
   },
   "tree": {
     "title": "Collection",
@@ -556,5 +560,26 @@
   },
   "folderDialog": {
     "where": "In"
+  },
+  "update": {
+    "pill": "Update {version}",
+    "title": "Otter {version} is available",
+    "current": "You have {version}.",
+    "downloading": "Downloading… {percent} %",
+    "installing": "Installing, Otter restarts…",
+    "later": "Later",
+    "install": "Install and restart",
+    "openPage": "Open the download page",
+    "notInstallable": "Otter is installed where it cannot replace itself (a system package): update it with your package manager, or download it.",
+    "section": "Updates",
+    "dev": "Development version: no updates.",
+    "version": "Version {version}",
+    "checking": "checking…",
+    "availableShort": "{version} available",
+    "upToDate": "up to date",
+    "failed": "check failed",
+    "notChecked": "not checked yet",
+    "auto": "Check for updates automatically",
+    "checkNow": "Check now"
   }
 }

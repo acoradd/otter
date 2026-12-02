@@ -152,7 +152,11 @@
     "FETCH_STATUS": "Le serveur a répondu {status}.",
     "FETCH_TOO_LARGE": "Le document est trop volumineux (plus de 50 Mo).",
     "EXPORT_FORMAT": "Otter ne peut pas exporter dans ce format.",
-    "IMPORT_TOO_LARGE": "Cette collection est trop volumineuse pour être importée (plus de 1 Go ou 100 000 fichiers)."
+    "IMPORT_TOO_LARGE": "Cette collection est trop volumineuse pour être importée (plus de 1 Go ou 100 000 fichiers).",
+    "UPDATE_CHECK_FAILED": "Impossible de rechercher les mises à jour : GitHub n’est pas joignable.",
+    "UPDATE_INSTALL_FAILED": "La mise à jour n’a pas pu être installée. Otter reste tel quel.",
+    "UPDATE_NOT_INSTALLABLE": "Cette mise à jour ne peut pas être installée depuis Otter.",
+    "UPDATE_DEV_BUILD": "Une version de développement ne se met pas à jour."
   },
   "tree": {
     "title": "Collection",
@@ -556,5 +560,26 @@
   },
   "folderDialog": {
     "where": "Dans"
+  },
+  "update": {
+    "pill": "Mise à jour {version}",
+    "title": "Otter {version} est disponible",
+    "current": "Vous avez la {version}.",
+    "downloading": "Téléchargement… {percent} %",
+    "installing": "Installation, Otter redémarre…",
+    "later": "Plus tard",
+    "install": "Installer et redémarrer",
+    "openPage": "Ouvrir la page de téléchargement",
+    "notInstallable": "Otter est installé là où il ne peut pas se remplacer (un paquet système) : mettez-le à jour avec votre gestionnaire de paquets, ou téléchargez-le.",
+    "section": "Mises à jour",
+    "dev": "Version de développement : pas de mise à jour.",
+    "version": "Version {version}",
+    "checking": "recherche…",
+    "availableShort": "{version} disponible",
+    "upToDate": "à jour",
+    "failed": "échec de la recherche",
+    "notChecked": "pas encore vérifiée",
+    "auto": "Rechercher les mises à jour automatiquement",
+    "checkNow": "Rechercher maintenant"
   }
 }

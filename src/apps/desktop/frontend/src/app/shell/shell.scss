@@ -90,6 +90,29 @@
   }
 }
 
+.update-pill {
+  @include row(var(--space-1));
+  height: 24px;
+  margin-right: var(--space-2);
+  padding: 0 var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 60%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  color: var(--color-accent);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  cursor: pointer;
+  --wails-draggable: no-drag;
+
+  svg {
+    width: 11px;
+    height: 11px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+  }
+}
+
 .window-buttons {
   @include row;
   align-self: stretch;

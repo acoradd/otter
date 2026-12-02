@@ -12,6 +12,7 @@ import * as SecretsService from "./secretsservice.js";
 import * as SendService from "./sendservice.js";
 import * as SettingsService from "./settingsservice.js";
 import * as TreeService from "./treeservice.js";
+import * as UpdateService from "./updateservice.js";
 import * as WorkspaceService from "./workspaceservice.js";
 export {
     AppService,
@@ -25,6 +26,7 @@ export {
     SendService,
     SettingsService,
     TreeService,
+    UpdateService,
     WorkspaceService
 };
 
@@ -65,6 +67,8 @@ export type {
     Settings,
     TreeChange,
     TreeNode,
+    UpdateInfo,
+    UpdateState,
     VarRow,
     WorkspaceItem,
     WorkspaceSettings,

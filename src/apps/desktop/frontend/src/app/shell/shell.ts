@@ -25,6 +25,8 @@ import { NameForm } from '../shared/name-form';
 import { Sidebar } from '../sidebar/sidebar';
 import { FolderAnswer, FolderDialog } from '../shared/folder-dialog';
 import { TreeStore } from '../core/tree.store';
+import { UpdateStore } from '../core/update.store';
+import { UpdateDialog } from '../update/update-dialog';
 import { SessionStore } from '../core/session.store';
 import { SearchPalette } from '../search/search-palette';
 import { EnvironmentPicker } from '../topbar/environment-picker';
@@ -51,6 +53,7 @@ export const DOUBLE_SHIFT_MS = 400;
   imports: [
     TranslocoDirective,
     Sidebar,
+    UpdateDialog,
     FolderDialog,
     SearchPalette,
     WorkspacePicker,
@@ -91,6 +94,7 @@ export class Shell {
   private readonly requestEditor = viewChild(RequestEditor);
   protected readonly searchFocus = inject(SearchFocus);
   protected readonly tree = inject(TreeStore);
+  protected readonly updates = inject(UpdateStore);
   /** Gives each workspace back as it was left, and keeps it. */
   private readonly session = inject(SessionStore);
   /** The new request being saved: where it goes is asked. */

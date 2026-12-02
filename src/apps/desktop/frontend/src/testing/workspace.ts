@@ -91,8 +91,20 @@ export function demoBackend(): FakeBackend {
     .on('WorkspaceService.GetWorkspaceSettings', fixtures.workspaceSettings())
     .on('SendService.GetCookies', [])
     .on('SecretsService.GetSecretsStatus', { available: true })
-    .on('WorkspaceService.GetSession', { tabs: [], active: '', expanded: [] });
+    .on('WorkspaceService.GetSession', { tabs: [], active: '', expanded: [] })
+    .on('UpdateService.GetUpdateState', updateState());
 }
+
+/** Otter 1.0.0, up to date as far as it knows. */
+export const updateState = () => ({
+  current: '1.0.0',
+  dev: false,
+  autoCheck: true,
+  status: 'idle',
+  available: null,
+  error: '',
+  checkedAt: 0,
+});
 
 /** Go with no workspace yet. */
 export function emptyBackend(): FakeBackend {

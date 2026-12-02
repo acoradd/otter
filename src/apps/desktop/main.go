@@ -14,9 +14,11 @@ import (
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
+	"github.com/wailsapp/wails/v3/pkg/updater"
 
 	"github.com/acoradd/otter/src/internal/secrets"
 	"github.com/acoradd/otter/src/internal/store"
+	"github.com/acoradd/otter/src/internal/version"
 )
 
 //go:embed all:frontend/dist
@@ -40,6 +42,7 @@ func init() {
 	application.RegisterEvent[int64](EventRuntimeVarsChanged)
 	application.RegisterEvent[int64](EventHistoryChanged)
 	application.RegisterEvent[[]string](EventFilesDropped)
+	application.RegisterEvent[UpdateState](EventUpdateChanged)
 }
 
 func main() {
@@ -70,6 +73,7 @@ func main() {
 	}
 
 	previews := NewPreviewService(db, runtime.GOOS)
+	updates := NewUpdateService(db, emit, time.Now, appInfo().Version, canReplaceSelf)
 
 	app := application.New(application.Options{
 		Name:        "Otter",
@@ -88,6 +92,7 @@ func main() {
 			service(NewCodeService(previews, nativeDialogs{})),
 			service(NewSearchService(db)),
 			service(NewSecretsService(vault)),
+			service(updates),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
@@ -97,6 +102,22 @@ func main() {
 			ApplicationShouldTerminateAfterLastWindowClosed: true,
 		},
 	})
+
+	// The auto-update, in a release only: Wails' updater, driven by updates.
+	if current := appInfo().Version; current != version.Dev {
+		if provider, err := releaseProvider(); err != nil {
+			slog.Error("update provider", "err", err)
+		} else if err := app.Updater.Init(updater.Config{
+			CurrentVersion: current,
+			Providers:      []updater.Provider{provider},
+			Window:         updater.WindowNone, // the app draws its own (frontend/src/app/update)
+		}); err != nil {
+			slog.Error("updater", "err", err)
+		} else {
+			updates.use(app.Updater)
+			updates.Start(context.Background())
+		}
+	}
 
 	win := app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:      MainWindowName,

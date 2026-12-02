@@ -9,6 +9,9 @@ Thumbs.db
 
 # Desktop app build output
 src/apps/desktop/bin/
+# what `go build .` writes in src/apps/desktop
+src/apps/desktop/desktop
+src/desktop
 src/apps/desktop/.task/
 src/apps/desktop/frontend/dist/
 src/apps/desktop/frontend/node_modules/

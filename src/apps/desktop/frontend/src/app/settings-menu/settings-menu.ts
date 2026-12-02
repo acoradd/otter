@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { TranslocoDirective } from '@jsverse/transloco';
 
 import { AppSettings, Theme } from '../core/settings.store';
+import { UpdateStore } from '../core/update.store';
 
 /** The settings button of the top bar and its menu: language and theme. */
 @Component({
@@ -20,6 +21,8 @@ export class SettingsMenu {
   protected readonly themes: Theme[] = ['system', 'light', 'dark'];
   protected readonly language = computed(() => this.settings.value()?.language ?? '');
   protected readonly theme = computed(() => this.settings.value()?.theme ?? 'system');
+  protected readonly updates = inject(UpdateStore);
+  protected readonly update = this.updates.state;
   protected readonly treeLabels: ('name' | 'url')[] = ['name', 'url'];
   protected readonly treeLabel = computed(() => this.settings.value()?.treeLabel ?? 'name');
 

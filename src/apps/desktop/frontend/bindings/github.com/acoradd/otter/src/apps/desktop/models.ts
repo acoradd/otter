@@ -619,6 +619,65 @@ export interface TreeNode {
 }
 
 /**
+ * UpdateInfo is a newer release.
+ */
+export interface UpdateInfo {
+    "version": string;
+
+    /**
+     * Notes are the release notes, in Markdown.
+     */
+    "notes": string;
+
+    /**
+     * URL is the release's page, to download it by hand.
+     */
+    "url": string;
+
+    /**
+     * Installable: Otter can replace itself. Not when installed where the
+     * user cannot write (a .deb in /usr/bin): the package manager updates it.
+     */
+    "installable": boolean;
+}
+
+/**
+ * UpdateState is what the frontend shows of the update.
+ */
+export interface UpdateState {
+    /**
+     * Current is the running version, "dev" outside a release.
+     */
+    "current": string;
+
+    /**
+     * Dev: a build outside a release, which never updates.
+     */
+    "dev": boolean;
+
+    /**
+     * AutoCheck: look for a newer release at start and twice a day.
+     */
+    "autoCheck": boolean;
+
+    /**
+     * Status is idle, checking, upToDate, available, installing or error.
+     */
+    "status": string;
+    "available": UpdateInfo | null;
+
+    /**
+     * Error is the code of the last failure, with Status "error".
+     */
+    "error": string;
+
+    /**
+     * CheckedAt is when the last check ended, in Unix milliseconds (0: never).
+     */
+    "checkedAt": number;
+}
+
+/**
  * VarRow is a variable row of a request or a folder.
  */
 export interface VarRow {

@@ -40,6 +40,57 @@
         </div>
       </div>
       <div class="field">
+        <span class="label">{{ t('update.section') }}</span>
+        @if (update(); as u) {
+          @if (u.dev) {
+            <p class="note">{{ t('update.dev') }}</p>
+          } @else {
+            <p class="note">
+              {{ t('update.version', { version: u.current }) }} ·
+              @switch (u.status) {
+                @case ('checking') {
+                  {{ t('update.checking') }}
+                }
+                @case ('available') {
+                  <button
+                    type="button"
+                    class="link"
+                    (click)="updates.open.set(true); open.set(false)"
+                  >
+                    {{ t('update.availableShort', { version: u.available?.version }) }}
+                  </button>
+                }
+                @case ('upToDate') {
+                  {{ t('update.upToDate') }}
+                }
+                @case ('error') {
+                  <span class="bad">{{ t('update.failed') }}</span>
+                }
+                @default {
+                  {{ t('update.notChecked') }}
+                }
+              }
+            </p>
+            <label class="check">
+              <input
+                type="checkbox"
+                [checked]="u.autoCheck"
+                (change)="updates.setAutoCheck($any($event.target).checked)"
+              />
+              {{ t('update.auto') }}
+            </label>
+            <button
+              type="button"
+              class="btn small"
+              [disabled]="u.status === 'checking' || u.status === 'installing'"
+              (click)="updates.check()"
+            >
+              {{ t('update.checkNow') }}
+            </button>
+          }
+        }
+      </div>
+      <div class="field">
         <span class="label">{{ t('settings.theme') }}</span>
         <div class="seg" role="group" [attr.aria-label]="t('settings.theme')">
           @for (th of themes; track th) {
