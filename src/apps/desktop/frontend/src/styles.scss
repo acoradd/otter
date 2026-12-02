@@ -27,8 +27,9 @@
   --topbar-height: 40px;
   --sidebar-width: 300px;
 
-  // Light theme
-  --color-bg: #f6f7f9;
+  // Light theme: the frame (top bar, sidebar, tabs) grey, the work white.
+  --color-bg: #ffffff;
+  --color-chrome: #f1f3f6;
   --color-surface: #ffffff;
   --color-surface-2: #eef0f3;
   --color-border: #dde1e7;
@@ -63,6 +64,7 @@
 @mixin dark {
   color-scheme: dark;
   --color-bg: #0f1216;
+  --color-chrome: #151920;
   --color-surface: #151920;
   --color-surface-2: #1e232b;
   --color-border: #262c35;
@@ -143,6 +145,30 @@ select,
 textarea {
   font: inherit;
   color: inherit;
+}
+
+// Whatever reacts to a click shows the hand (WebKitGTK and WebView2 keep
+// the arrow on buttons otherwise).
+button,
+select,
+summary,
+label:has(> input[type='checkbox']),
+label:has(> input[type='radio']),
+input[type='checkbox'],
+input[type='radio'],
+[role='button'],
+[role='tab'],
+[role='treeitem'],
+[role='option'],
+[role='menuitem'],
+[role='menuitemradio'],
+[role='radio'] {
+  cursor: pointer;
+}
+
+:disabled,
+[aria-disabled='true'] {
+  cursor: default;
 }
 
 code,
@@ -279,7 +305,7 @@ input[type='checkbox'] {
   border: 0;
   background: transparent;
   color: var(--color-text-muted);
-  cursor: default;
+  cursor: pointer;
 
   svg {
     width: 10px;

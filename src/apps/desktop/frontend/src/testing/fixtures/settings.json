@@ -4,6 +4,7 @@
   "lastWorkspaceId": 1,
   "codeLanguage": "curl",
   "treeLabel": "name",
+  "previewPageCsp": "origin",
   "sidebarWidth": 300,
   "codePanelWidth": 560,
   "responseSplit": 55

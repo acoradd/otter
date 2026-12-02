@@ -46,6 +46,11 @@ export class AppSettings {
     return this.run(() => SettingsService.SetTreeLabel(label));
   }
 
+  /** What an HTML preview does with the page's own Content-Security-Policy. */
+  setPreviewPageCsp(mode: 'origin' | 'keep' | 'ignore'): Promise<boolean> {
+    return this.run(() => SettingsService.SetPreviewPageCSP(mode));
+  }
+
   setTheme(theme: Theme): Promise<boolean> {
     return this.run(() => SettingsService.SetTheme(theme));
   }

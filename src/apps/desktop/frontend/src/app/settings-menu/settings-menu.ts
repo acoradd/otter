@@ -3,8 +3,9 @@ import { TranslocoDirective } from '@jsverse/transloco';
 
 import { AppSettings, Theme } from '../core/settings.store';
 import { UpdateStore } from '../core/update.store';
+import { PageCspMode } from '../response/preview-page';
 
-/** The settings button of the top bar and its menu: language and theme. */
+/** The settings button of the top bar, and the settings window it opens. */
 @Component({
   selector: 'app-settings-menu',
   imports: [TranslocoDirective],
@@ -25,6 +26,16 @@ export class SettingsMenu {
   protected readonly update = this.updates.state;
   protected readonly treeLabels: ('name' | 'url')[] = ['name', 'url'];
   protected readonly treeLabel = computed(() => this.settings.value()?.treeLabel ?? 'name');
+  protected readonly sections = ['general', 'preview', 'updates'] as const;
+  protected readonly section = signal<(typeof this.sections)[number]>('general');
+  protected readonly cspModes: PageCspMode[] = ['origin', 'keep', 'ignore'];
+  protected readonly pageCsp = computed(
+    () => (this.settings.value()?.previewPageCsp as PageCspMode) || 'origin',
+  );
+
+  protected setPageCsp(mode: PageCspMode): void {
+    void this.settings.setPreviewPageCsp(mode);
+  }
 
   protected setTreeLabel(label: 'name' | 'url'): void {
     void this.settings.setTreeLabel(label);

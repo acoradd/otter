@@ -39,6 +39,19 @@
     "treeLabels": {
       "name": "Nom",
       "url": "URL"
+    },
+    "sections": {
+      "general": "Général",
+      "preview": "Aperçu HTML",
+      "updates": "Mises à jour"
+    },
+    "treeLabelHint": "Une requête affichée par son URL ne peut pas être renommée depuis l’arbre.",
+    "pageCsp": "La Content-Security-Policy de la page",
+    "pageCspHint": "Une page peut déclarer sa propre politique, écrite pour son site. Dans l’aperçu, qui n’a pas d’origine, son 'self' ne correspond à rien. La politique d’Otter s’applique toujours ; ceci règle ce qui est fait de celle de la page, au départ (un badge sur l’aperçu la change à cet endroit).",
+    "pageCspModes": {
+      "origin": "L’adapter : 'self' est l’origine de la réponse",
+      "keep": "La garder telle quelle",
+      "ignore": "L’ignorer"
     }
   },
   "sidebar": {
@@ -335,10 +348,22 @@
     "copyCurl": "Copier en cURL",
     "curlCopied": "Copié",
     "preview": "Aperçu",
-    "runScripts": "Exécuter son JavaScript",
     "scriptsHint": "Scripts intégrés seulement : rien n’est chargé depuis le réseau, et la page n’a pas accès à Otter.",
-    "loadResources": "Charger ses styles et images",
-    "resourcesHint": "Feuilles de style, images, polices et médias sont récupérés sur leurs serveurs, qui savent alors que la page a été ouverte. Les scripts venant du réseau et les appels des scripts restent bloqués."
+    "resourcesHint": "Feuilles de style, images, polices et médias sont récupérés sur leurs serveurs, qui savent alors que la page a été ouverte. Les scripts venant du réseau et les appels des scripts restent bloqués.",
+    "badges": {
+      "scripts": "JavaScript ({count})",
+      "resources": "{count, plural, one {# style ou image} other {# styles et images}}",
+      "csp": {
+        "origin": "Politique de la page : adaptée",
+        "keep": "Politique de la page : telle quelle",
+        "ignore": "Politique de la page : ignorée"
+      }
+    },
+    "cspHints": {
+      "origin": "La Content-Security-Policy de la page, son 'self' lu comme l’origine de la réponse. Clic : telle quelle.",
+      "keep": "La Content-Security-Policy de la page telle qu’écrite : son 'self' ne correspond à rien ici. Clic : ignorée.",
+      "ignore": "La Content-Security-Policy de la page laissée de côté ; celle d’Otter s’applique toujours. Clic : adaptée."
+    }
   },
   "codegen": {
     "title": "Générer le code",

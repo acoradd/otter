@@ -568,6 +568,12 @@ export interface Settings {
     "treeLabel": string;
 
     /**
+     * PreviewPageCSP is what an HTML preview does with the page's own
+     * Content-Security-Policy: "origin", "keep" or "ignore".
+     */
+    "previewPageCsp": string;
+
+    /**
      * Panel sizes: the sidebar and the Generate code panel in px, the
      * request's share of the editor in %.
      */

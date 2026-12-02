@@ -19,7 +19,14 @@ const (
 	settingLastWorkspace = "lastWorkspace"
 	settingCodeLanguage  = "codeLanguage"
 	settingTreeLabel     = "treeLabel"
+	settingPreviewCSP    = "previewPageCsp"
 )
+
+// What an HTML preview does with the page's own Content-Security-Policy:
+// "origin" reads its 'self' as the response's origin (the preview has none),
+// "keep" applies it as written, "ignore" leaves it out. Otter's own policy
+// applies in every case.
+var previewCSPModes = map[string]bool{"origin": true, "keep": true, "ignore": true}
 
 // Panels whose size is remembered, with their default and limits.
 var panels = map[string]struct{ def, min, max int }{
@@ -49,6 +56,9 @@ type Settings struct {
 	CodeLanguage string `json:"codeLanguage"`
 	// TreeLabel is what the tree shows of a request: "name" or "url".
 	TreeLabel string `json:"treeLabel"`
+	// PreviewPageCSP is what an HTML preview does with the page's own
+	// Content-Security-Policy: "origin", "keep" or "ignore".
+	PreviewPageCSP string `json:"previewPageCsp"`
 	// Panel sizes: the sidebar and the Generate code panel in px, the
 	// request's share of the editor in %.
 	SidebarWidth   int `json:"sidebarWidth"`
@@ -59,8 +69,13 @@ type Settings struct {
 // loadSettings reads the settings, with their defaults.
 func loadSettings(ctx context.Context, db *store.DB) (Settings, error) {
 	s := Settings{
-		Theme: "system", CodeLanguage: "curl", TreeLabel: "name",
+		Theme: "system", CodeLanguage: "curl", TreeLabel: "name", PreviewPageCSP: "origin",
 		SidebarWidth: panels["sidebar"].def, CodePanelWidth: panels["codePanel"].def, ResponseSplit: panels["responseSplit"].def,
+	}
+	if v, ok, err := db.Setting(ctx, settingPreviewCSP); err != nil {
+		return s, err
+	} else if ok && previewCSPModes[v] {
+		s.PreviewPageCSP = v
 	}
 	if v, ok, err := db.Setting(ctx, settingTreeLabel); err != nil {
 		return s, err
@@ -178,4 +193,13 @@ func (s *SettingsService) SetTreeLabel(ctx context.Context, label string) error 
 		return apperr.New(apperr.InvalidInput)
 	}
 	return setAndBroadcast(ctx, s.db, s.emit, settingTreeLabel, label)
+}
+
+// SetPreviewPageCSP sets what an HTML preview does with the page's own
+// Content-Security-Policy: "origin", "keep" or "ignore".
+func (s *SettingsService) SetPreviewPageCSP(ctx context.Context, mode string) error {
+	if !previewCSPModes[mode] {
+		return apperr.New(apperr.InvalidInput)
+	}
+	return setAndBroadcast(ctx, s.db, s.emit, settingPreviewCSP, mode)
 }

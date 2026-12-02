@@ -63,7 +63,7 @@ func TestSettingsDefaultsAndChanges(t *testing.T) {
 	rec := &emitted{}
 	s := NewSettingsService(db, rec.emit)
 
-	defaults := Settings{Theme: "system", CodeLanguage: "curl", TreeLabel: "name", SidebarWidth: 300, CodePanelWidth: 560, ResponseSplit: 55}
+	defaults := Settings{Theme: "system", CodeLanguage: "curl", TreeLabel: "name", PreviewPageCSP: "origin", SidebarWidth: 300, CodePanelWidth: 560, ResponseSplit: 55}
 	if got := must(s.GetSettings(ctx)); got != defaults {
 		t.Fatalf("defaults = %+v", got)
 	}
@@ -103,12 +103,16 @@ func TestSettingsDefaultsAndChanges(t *testing.T) {
 	if err := s.SetTreeLabel(ctx, "url"); err != nil {
 		t.Fatal(err)
 	}
+	if err := s.SetPreviewPageCSP(ctx, "keep"); err != nil {
+		t.Fatal(err)
+	}
 	got := must(s.GetSettings(ctx))
-	if got.SidebarWidth != 420 || got.CodePanelWidth != 1200 || got.ResponseSplit != 55 || got.TreeLabel != "url" {
+	if got.SidebarWidth != 420 || got.CodePanelWidth != 1200 || got.ResponseSplit != 55 || got.TreeLabel != "url" || got.PreviewPageCSP != "keep" {
 		t.Errorf("settings = %+v", got)
 	}
 	wantCode(t, s.SetPanelSize(ctx, "terminal", 10), apperr.InvalidInput)
 	wantCode(t, s.SetTreeLabel(ctx, "method"), apperr.InvalidInput)
+	wantCode(t, s.SetPreviewPageCSP(ctx, "relax"), apperr.InvalidInput)
 }
 
 func TestWorkspaceCommandsEmitAndOpen(t *testing.T) {

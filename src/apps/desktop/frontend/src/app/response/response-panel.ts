@@ -20,6 +20,8 @@ import { bodyFormat } from '../core/body-format';
 import { prettyMarkup } from '../core/markup';
 import { SendStore } from '../core/send.store';
 import { TabsStore } from '../core/tabs.store';
+import { AppSettings } from '../core/settings.store';
+import { PageCspMode, analyzePage, previewDocument } from './preview-page';
 
 type Section = 'body' | 'headers' | 'sent' | 'redirects' | 'console' | 'history';
 
@@ -47,18 +49,37 @@ export class ResponsePanel {
   protected readonly scripts = signal(false);
   /** Stylesheets, images, fonts and media of the page, loaded when asked. */
   protected readonly resources = signal(false);
+  /** What is done with the page's own policy: the setting, until changed here. */
+  private readonly chosenCsp = signal<PageCspMode | null>(null);
+  protected readonly pageCsp = computed<PageCspMode>(
+    () => this.chosenCsp() ?? ((this.settings.value()?.previewPageCsp as PageCspMode) || 'origin'),
+  );
   protected readonly previewing = computed(() => this.preview() && this.language() === 'html');
+  /** What the page holds that can be allowed: only those badges show. */
+  protected readonly page = computed(() =>
+    this.previewing()
+      ? analyzePage(this.response()?.body ?? '')
+      : { scripts: 0, resources: 0, csp: false },
+  );
   protected readonly previewDoc = computed(() =>
     this.previewing()
       ? this.sanitizer.bypassSecurityTrustHtml(
-          sandboxed(this.response()?.body ?? '', {
-            scripts: this.scripts(),
-            resources: this.resources(),
+          previewDocument(this.response()?.body ?? '', {
+            scripts: this.scripts() && this.page().scripts > 0,
+            resources: this.resources() && this.page().resources > 0,
             baseUrl: this.response()?.url ?? '',
+            pageCsp: this.pageCsp(),
           }),
         )
       : '',
   );
+  private readonly settings = inject(AppSettings);
+
+  /** The page's policy: adapted to the response's origin, as written, left out, and round. */
+  protected nextCsp(): void {
+    const order: PageCspMode[] = ['origin', 'keep', 'ignore'];
+    this.chosenCsp.set(order[(order.indexOf(this.pageCsp()) + 1) % order.length]);
+  }
   private readonly sanitizer = inject(DomSanitizer);
   protected readonly saved = signal('');
   protected readonly state = computed(() => this.sends.state(this.requestId()));
@@ -168,43 +189,4 @@ export class ResponsePanel {
     this.section.set('body');
     void this.sends.showHistory(this.requestId(), entryId);
   }
-}
-
-/** What an HTML preview may do beyond drawing the page. */
-export interface PreviewOptions {
-  /** Inline scripts run (never scripts from the network). */
-  scripts: boolean;
-  /** Stylesheets, images, fonts and media load from the network. */
-  resources: boolean;
-  /** The response's URL: relative paths of the resources start there. */
-  baseUrl: string;
-}
-
-/**
- * An HTML body made safe to draw: a Content-Security-Policy, first in the
- * document, lets nothing load from the network (images, styles, scripts,
- * fonts, frames, requests); inline styles and data: images stay. When
- * asked, stylesheets, images, fonts and media load too, relative to the
- * response's URL; scripts from the network and the requests of scripts
- * never do. Inline scripts run only when allowed, and the iframe's sandbox
- * keeps them away from Otter either way.
- */
-export function sandboxed(html: string, o: PreviewOptions): string {
-  const net = o.resources ? ' http: https:' : '';
-  const policy = [
-    "default-src 'none'",
-    `style-src 'unsafe-inline'${net}`,
-    `img-src data:${net}`,
-    `font-src data:${net}`,
-    `media-src${net || " 'none'"}`,
-    `script-src ${o.scripts ? "'unsafe-inline'" : "'none'"}`,
-    "form-action 'none'",
-  ].join('; ');
-  // Drawn as a browser would: light, unless the page says otherwise.
-  let head =
-    '<meta name="color-scheme" content="light"><style>html{background:#fff;color:#000}</style>';
-  if (o.resources && /^https?:\/\//i.test(o.baseUrl)) {
-    head = `<base href="${o.baseUrl.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}">` + head;
-  }
-  return `<meta http-equiv="Content-Security-Policy" content="${policy}">` + head + html;
 }

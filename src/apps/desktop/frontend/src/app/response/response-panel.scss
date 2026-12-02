@@ -291,9 +291,38 @@
   background: #fff;
 }
 
-.scripts {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  font-size: var(--text-sm);
+// A clickable badge of the HTML preview: what the page may do.
+.toggle {
+  @include row(var(--space-1));
+  height: 22px;
+  padding: 0 var(--space-2);
+  border: 1px dashed var(--color-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+
+  &::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-border);
+  }
+
+  &:hover {
+    color: var(--color-text);
+  }
+
+  &.on {
+    border-style: solid;
+    border-color: color-mix(in srgb, var(--color-accent) 60%, transparent);
+    background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+    color: var(--color-text);
+
+    &::before {
+      background: var(--color-accent);
+    }
+  }
 }

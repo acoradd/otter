@@ -51,7 +51,7 @@ import { Tab, TabsStore, isDirty, tabKey } from '../core/tabs.store';
       display: flex;
       overflow-x: auto;
       border-bottom: 1px solid var(--color-border);
-      background: var(--color-surface);
+      background: var(--color-chrome);
     }
     .tab {
       display: flex;
@@ -66,6 +66,9 @@ import { Tab, TabsStore, isDirty, tabKey } from '../core/tabs.store';
       color: var(--color-text-muted);
       cursor: default;
       user-select: none;
+    }
+    .tab {
+      cursor: pointer;
     }
     .tab.active {
       border-bottom-color: var(--color-accent);

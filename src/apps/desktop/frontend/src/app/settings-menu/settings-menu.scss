@@ -1,40 +1,89 @@
 @use 'mixins' as *;
 
 :host {
-  position: relative;
   display: flex;
   align-self: stretch;
 }
 
-.backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
+.gear svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
 }
 
-.menu {
-  @include stack(var(--space-3));
-  position: absolute;
-  top: calc(100% + 4px);
-  right: var(--space-2);
-  z-index: 11;
-  padding: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 25%);
+.settings {
+  top: 10%;
+  width: 720px;
+  max-width: calc(100vw - 32px);
+  height: min(520px, 80vh);
+  gap: 0;
+  padding: 0;
   --wails-draggable: no-drag;
 }
 
+.head {
+  @include row(var(--space-2));
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+
+  h2 {
+    margin: 0;
+    font-size: var(--text-lg);
+  }
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+
+.sections {
+  @include stack(2px);
+  padding: var(--space-3) var(--space-2);
+  border-right: 1px solid var(--color-border);
+  background: var(--color-chrome);
+}
+
+.section-tab {
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  text-align: left;
+
+  &:hover {
+    background: var(--color-hover);
+  }
+
+  &.active {
+    background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+    font-weight: 600;
+  }
+}
+
+.content {
+  @include stack(var(--space-6));
+  padding: var(--space-4) var(--space-6);
+  overflow-y: auto;
+}
+
 .field {
-  @include stack(var(--space-1));
+  @include stack(var(--space-2));
+
+  .seg {
+    align-self: flex-start;
+  }
 }
 
 .label {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
+  font-weight: 600;
 }
 
+.hint,
 .note {
   margin: 0;
   font-size: var(--text-sm);
@@ -45,14 +94,43 @@
   }
 }
 
+.choices {
+  @include stack(var(--space-2));
+}
+
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+
+  &.active {
+    border-color: var(--color-accent);
+  }
+
+  input {
+    margin-top: 3px;
+  }
+
+  span {
+    @include stack(2px);
+  }
+
+  small {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+}
+
 .check {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  font-size: var(--text-sm);
 }
 
-.field > .btn.small {
+.check-now {
   align-self: flex-start;
 }
 
@@ -61,7 +139,6 @@
   border: 0;
   background: transparent;
   color: var(--color-accent);
-  cursor: pointer;
 
   &:hover {
     text-decoration: underline;

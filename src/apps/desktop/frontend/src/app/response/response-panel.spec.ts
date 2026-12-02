@@ -52,9 +52,10 @@ describe('Sending', () => {
     expect(body()).toBe(fixtures.responseView().body);
   });
 
-  it('previews an HTML body in a sandbox that loads nothing, scripts on demand', async () => {
+  it('previews an HTML body in a sandbox: badges for what the page holds, nothing allowed at first', async () => {
     const html =
-      '<html><body><p>Hi</p><img src="https://evil.test/x.png"><script>alert(1)</script></body></html>';
+      '<html><head><meta http-equiv="Content-Security-Policy" content="img-src \'self\'"></head>' +
+      '<body><p>Hi</p><img src="/x.png"><script>alert(1)</script></body></html>';
     demoBackend().on('SendService.SendRequest', {
       ...fixtures.responseView(),
       contentType: 'text/html',
@@ -64,33 +65,52 @@ describe('Sending', () => {
     await click(fixture, 'Send', 'app-request-editor .send');
 
     await click(fixture, 'Preview', 'app-response-panel .seg button');
-    let frame = find(fixture, 'app-response-panel iframe') as HTMLIFrameElement;
-    expect(frame.getAttribute('sandbox')).toBe('');
-    expect(frame.srcdoc).toContain("default-src 'none'");
-    expect(frame.srcdoc).toContain("script-src 'none'");
-    expect(frame.srcdoc).toContain('<p>Hi</p>');
+    const frame = () => find(fixture, 'app-response-panel iframe') as HTMLIFrameElement;
+    const badges = () =>
+      buttons(fixture, 'app-response-panel .toggle').map(
+        (b) =>
+          `${b.textContent?.trim()}${b.getAttribute('aria-pressed') === 'true' ? ' (on)' : ''}`,
+      );
+    expect(badges()).toEqual(['JavaScript (1)', '1 stylesheet or image', 'Page policy: adapted']);
+    expect(frame().getAttribute('sandbox')).toBe('');
+    expect(frame().srcdoc).toContain("script-src 'none'");
+    expect(frame().srcdoc).toContain('img-src data:;');
+    expect(frame().srcdoc).toContain('<p>Hi</p>');
+    const origin = new URL(fixtures.responseView().url).origin;
+    expect(frame().srcdoc).toContain(`img-src ${origin}`); // the page's 'self', adapted
 
-    (find(fixture, 'app-response-panel .scripts input') as HTMLInputElement).click();
-    await settle(fixture);
-    frame = find(fixture, 'app-response-panel iframe') as HTMLIFrameElement;
-    expect(frame.getAttribute('sandbox')).toBe('allow-scripts');
-    expect(frame.srcdoc).toContain("script-src 'unsafe-inline'");
-    expect(frame.srcdoc).toContain("default-src 'none'"); // still nothing from the network
+    await click(fixture, 'JavaScript', 'app-response-panel .toggle');
+    expect(frame().getAttribute('sandbox')).toBe('allow-scripts');
+    expect(frame().srcdoc).toContain("script-src 'unsafe-inline'");
+    await click(fixture, 'stylesheet', 'app-response-panel .toggle');
+    expect(frame().srcdoc).toContain('img-src data: http: https:');
+    expect(badges()).toEqual([
+      'JavaScript (1) (on)',
+      '1 stylesheet or image (on)',
+      'Page policy: adapted',
+    ]);
 
-    // Stylesheets and images when asked, relative to the response's URL; never scripts from the network.
-    expect(frame.srcdoc).not.toContain('<base');
-    expect(frame.srcdoc).toContain('img-src data:;');
-    (find(fixture, 'app-response-panel .scripts:nth-of-type(2) input') as HTMLInputElement).click();
-    await settle(fixture);
-    frame = find(fixture, 'app-response-panel iframe') as HTMLIFrameElement;
-    expect(frame.srcdoc).toContain(`<base href="${fixtures.responseView().url}">`);
-    expect(frame.srcdoc).toContain("style-src 'unsafe-inline' http: https:");
-    expect(frame.srcdoc).toContain('img-src data: http: https:');
-    expect(frame.srcdoc).toContain("script-src 'unsafe-inline';"); // inline only
-    expect(frame.srcdoc).toContain("default-src 'none'"); // no requests from scripts
+    // The page's policy: as written, then ignored.
+    await click(fixture, 'Page policy', 'app-response-panel .toggle');
+    expect(frame().srcdoc).toContain("img-src 'self'");
+    await click(fixture, 'Page policy', 'app-response-panel .toggle');
+    expect(frame().srcdoc).not.toContain("'self'");
+    expect(frame().srcdoc).toContain("default-src 'none'"); // Otter's always
 
     await click(fixture, 'Raw', 'app-response-panel .seg button');
     expect(fixture.nativeElement.querySelector('app-response-panel iframe')).toBeNull();
+  });
+
+  it('shows no badge for a page with nothing to allow', async () => {
+    demoBackend().on('SendService.SendRequest', {
+      ...fixtures.responseView(),
+      contentType: 'text/html',
+      body: '<p>Just text</p>',
+    });
+    const fixture = await openRequest();
+    await click(fixture, 'Send', 'app-request-editor .send');
+    await click(fixture, 'Preview', 'app-response-panel .seg button');
+    expect(buttons(fixture, 'app-response-panel .toggle')).toEqual([]);
   });
 
   it('indents an HTML body, and shows it raw on demand', async () => {

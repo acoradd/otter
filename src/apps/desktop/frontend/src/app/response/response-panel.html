@@ -151,22 +151,40 @@
                   </div>
                 }
                 @if (previewing()) {
-                  <label class="check scripts" [attr.title]="t('response.scriptsHint')">
-                    <input
-                      type="checkbox"
-                      [checked]="scripts()"
-                      (change)="scripts.set($any($event.target).checked)"
-                    />
-                    {{ t('response.runScripts') }}
-                  </label>
-                  <label class="check scripts" [attr.title]="t('response.resourcesHint')">
-                    <input
-                      type="checkbox"
-                      [checked]="resources()"
-                      (change)="resources.set($any($event.target).checked)"
-                    />
-                    {{ t('response.loadResources') }}
-                  </label>
+                  @if (page().scripts) {
+                    <button
+                      type="button"
+                      class="toggle"
+                      [class.on]="scripts()"
+                      [attr.aria-pressed]="scripts()"
+                      [attr.title]="t('response.scriptsHint')"
+                      (click)="scripts.set(!scripts())"
+                    >
+                      {{ t('response.badges.scripts', { count: page().scripts }) }}
+                    </button>
+                  }
+                  @if (page().resources) {
+                    <button
+                      type="button"
+                      class="toggle"
+                      [class.on]="resources()"
+                      [attr.aria-pressed]="resources()"
+                      [attr.title]="t('response.resourcesHint')"
+                      (click)="resources.set(!resources())"
+                    >
+                      {{ t('response.badges.resources', { count: page().resources }) }}
+                    </button>
+                  }
+                  @if (page().csp) {
+                    <button
+                      type="button"
+                      class="toggle on"
+                      [attr.title]="t('response.cspHints.' + pageCsp())"
+                      (click)="nextCsp()"
+                    >
+                      {{ t('response.badges.csp.' + pageCsp()) }}
+                    </button>
+                  }
                 }
                 @if (format().detected) {
                   <span

@@ -44,6 +44,14 @@ export function SetPanelSize(panel: string, size: number): $CancellablePromise<v
 }
 
 /**
+ * SetPreviewPageCSP sets what an HTML preview does with the page's own
+ * Content-Security-Policy: "origin", "keep" or "ignore".
+ */
+export function SetPreviewPageCSP(mode: string): $CancellablePromise<void> {
+    return $Call.ByID(878070435, mode);
+}
+
+/**
  * SetTheme sets the theme: "system", "light" or "dark".
  */
 export function SetTheme(theme: string): $CancellablePromise<void> {

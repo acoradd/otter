@@ -1,102 +1,167 @@
 <ng-container *transloco="let t">
   <button
     type="button"
-    class="window-btn"
+    class="window-btn gear"
     [class.on]="open()"
     [attr.aria-label]="t('settings.title')"
     [attr.title]="t('settings.title')"
+    aria-haspopup="dialog"
     [attr.aria-expanded]="open()"
-    (click)="open.set(!open())"
+    (click)="open.set(true)"
   >
-    <svg viewBox="0 0 12 12" aria-hidden="true">
-      <circle cx="6" cy="6" r="1.7" />
+    <svg viewBox="0 0 24 24" aria-hidden="true">
       <path
-        d="M6 .8v1.4M6 9.8v1.4M.8 6h1.4M9.8 6h1.4M2.3 2.3l1 1M8.7 8.7l1 1M2.3 9.7l1-1M8.7 3.3l1-1"
+        d="M19.30 9.25 L21.95 9.77 L21.95 14.23 L19.30 14.75 L19.10 15.22 L20.61 17.46 L17.46 20.61 L15.22 19.10 L14.75 19.30 L14.23 21.95 L9.77 21.95 L9.25 19.30 L8.78 19.10 L6.54 20.61 L3.39 17.46 L4.90 15.22 L4.70 14.75 L2.05 14.23 L2.05 9.77 L4.70 9.25 L4.90 8.78 L3.39 6.54 L6.54 3.39 L8.78 4.90 L9.25 4.70 L9.77 2.05 L14.23 2.05 L14.75 4.70 L15.22 4.90 L17.46 3.39 L20.61 6.54 L19.10 8.78Z"
       />
+      <circle cx="12" cy="12" r="3.2" />
     </svg>
   </button>
 
   @if (open()) {
     <div class="backdrop" (click)="open.set(false)"></div>
-    <div class="menu" role="dialog" [attr.aria-label]="t('settings.title')">
-      <div class="field">
-        <span class="label">{{ t('settings.language') }}</span>
-        <div class="seg" role="group" [attr.aria-label]="t('settings.language')">
-          @for (l of languages; track l) {
-            <button type="button" [class.active]="language() === l" (click)="setLanguage(l)">
-              {{ t('settings.languages.' + (l || 'system')) }}
-            </button>
-          }
-        </div>
-      </div>
-      <div class="field">
-        <span class="label">{{ t('settings.treeLabel') }}</span>
-        <div class="seg" role="group" [attr.aria-label]="t('settings.treeLabel')">
-          @for (l of treeLabels; track l) {
-            <button type="button" [class.active]="treeLabel() === l" (click)="setTreeLabel(l)">
-              {{ t('settings.treeLabels.' + l) }}
-            </button>
-          }
-        </div>
-      </div>
-      <div class="field">
-        <span class="label">{{ t('update.section') }}</span>
-        @if (update(); as u) {
-          @if (u.dev) {
-            <p class="note">{{ t('update.dev') }}</p>
-          } @else {
-            <p class="note">
-              {{ t('update.version', { version: u.current }) }} ·
-              @switch (u.status) {
-                @case ('checking') {
-                  {{ t('update.checking') }}
-                }
-                @case ('available') {
-                  <button
-                    type="button"
-                    class="link"
-                    (click)="updates.open.set(true); open.set(false)"
-                  >
-                    {{ t('update.availableShort', { version: u.available?.version }) }}
-                  </button>
-                }
-                @case ('upToDate') {
-                  {{ t('update.upToDate') }}
-                }
-                @case ('error') {
-                  <span class="bad">{{ t('update.failed') }}</span>
-                }
-                @default {
-                  {{ t('update.notChecked') }}
-                }
-              }
-            </p>
-            <label class="check">
-              <input
-                type="checkbox"
-                [checked]="u.autoCheck"
-                (change)="updates.setAutoCheck($any($event.target).checked)"
-              />
-              {{ t('update.auto') }}
-            </label>
+    <div class="dialog settings" role="dialog" [attr.aria-label]="t('settings.title')">
+      <header class="head">
+        <h2>{{ t('settings.title') }}</h2>
+        <button
+          type="button"
+          class="icon-btn"
+          [attr.aria-label]="t('common.close')"
+          (click)="open.set(false)"
+        >
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" /></svg>
+        </button>
+      </header>
+      <div class="columns">
+        <nav class="sections" role="tablist" [attr.aria-label]="t('settings.title')">
+          @for (s of sections; track s) {
             <button
               type="button"
-              class="btn small"
-              [disabled]="u.status === 'checking' || u.status === 'installing'"
-              (click)="updates.check()"
+              role="tab"
+              class="section-tab"
+              [class.active]="section() === s"
+              [attr.aria-selected]="section() === s"
+              (click)="section.set(s)"
             >
-              {{ t('update.checkNow') }}
+              {{ t('settings.sections.' + s) }}
             </button>
           }
-        }
-      </div>
-      <div class="field">
-        <span class="label">{{ t('settings.theme') }}</span>
-        <div class="seg" role="group" [attr.aria-label]="t('settings.theme')">
-          @for (th of themes; track th) {
-            <button type="button" [class.active]="theme() === th" (click)="setTheme(th)">
-              {{ t('settings.themes.' + th) }}
-            </button>
+        </nav>
+
+        <div class="content" role="tabpanel">
+          @switch (section()) {
+            @case ('general') {
+              <div class="field">
+                <span class="label">{{ t('settings.language') }}</span>
+                <div class="seg" role="group" [attr.aria-label]="t('settings.language')">
+                  @for (l of languages; track l) {
+                    <button
+                      type="button"
+                      [class.active]="language() === l"
+                      (click)="setLanguage(l)"
+                    >
+                      {{ t('settings.languages.' + (l || 'system')) }}
+                    </button>
+                  }
+                </div>
+              </div>
+              <div class="field">
+                <span class="label">{{ t('settings.theme') }}</span>
+                <div class="seg" role="group" [attr.aria-label]="t('settings.theme')">
+                  @for (th of themes; track th) {
+                    <button type="button" [class.active]="theme() === th" (click)="setTheme(th)">
+                      {{ t('settings.themes.' + th) }}
+                    </button>
+                  }
+                </div>
+              </div>
+              <div class="field">
+                <span class="label">{{ t('settings.treeLabel') }}</span>
+                <div class="seg" role="group" [attr.aria-label]="t('settings.treeLabel')">
+                  @for (l of treeLabels; track l) {
+                    <button
+                      type="button"
+                      [class.active]="treeLabel() === l"
+                      (click)="setTreeLabel(l)"
+                    >
+                      {{ t('settings.treeLabels.' + l) }}
+                    </button>
+                  }
+                </div>
+                <p class="hint">{{ t('settings.treeLabelHint') }}</p>
+              </div>
+            }
+            @case ('preview') {
+              <div class="field">
+                <span class="label">{{ t('settings.pageCsp') }}</span>
+                <p class="hint">{{ t('settings.pageCspHint') }}</p>
+                <div class="choices" role="radiogroup" [attr.aria-label]="t('settings.pageCsp')">
+                  @for (m of cspModes; track m) {
+                    <label class="choice" [class.active]="pageCsp() === m">
+                      <input
+                        type="radio"
+                        name="page-csp"
+                        [checked]="pageCsp() === m"
+                        (change)="setPageCsp(m)"
+                      />
+                      <span>
+                        <strong>{{ t('settings.pageCspModes.' + m) }}</strong>
+                        <small>{{ t('response.cspHints.' + m) }}</small>
+                      </span>
+                    </label>
+                  }
+                </div>
+              </div>
+            }
+            @case ('updates') {
+              @if (update(); as u) {
+                @if (u.dev) {
+                  <p class="note">{{ t('update.dev') }}</p>
+                } @else {
+                  <p class="note">
+                    {{ t('update.version', { version: u.current }) }} ·
+                    @switch (u.status) {
+                      @case ('checking') {
+                        {{ t('update.checking') }}
+                      }
+                      @case ('available') {
+                        <button
+                          type="button"
+                          class="link"
+                          (click)="updates.open.set(true); open.set(false)"
+                        >
+                          {{ t('update.availableShort', { version: u.available?.version }) }}
+                        </button>
+                      }
+                      @case ('upToDate') {
+                        {{ t('update.upToDate') }}
+                      }
+                      @case ('error') {
+                        <span class="bad">{{ t('update.failed') }}</span>
+                      }
+                      @default {
+                        {{ t('update.notChecked') }}
+                      }
+                    }
+                  </p>
+                  <label class="check">
+                    <input
+                      type="checkbox"
+                      [checked]="u.autoCheck"
+                      (change)="updates.setAutoCheck($any($event.target).checked)"
+                    />
+                    {{ t('update.auto') }}
+                  </label>
+                  <button
+                    type="button"
+                    class="btn small check-now"
+                    [disabled]="u.status === 'checking' || u.status === 'installing'"
+                    (click)="updates.check()"
+                  >
+                    {{ t('update.checkNow') }}
+                  </button>
+                }
+              }
+            }
           }
         </div>
       </div>
