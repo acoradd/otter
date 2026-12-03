@@ -52,6 +52,7 @@
         "contentType": "",
         "enabled": true
       }
-    ]
+    ],
+    "disabledParams": []
   }
 }

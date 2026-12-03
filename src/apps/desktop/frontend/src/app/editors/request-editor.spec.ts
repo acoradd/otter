@@ -41,10 +41,63 @@ describe('RequestEditor', () => {
     expect(find(fixture, 'app-tab-bar .method').textContent?.trim()).toBe('POST');
     // Headers: one enabled set, one disabled, one ignored (struck through, no value field).
     // Headers: one undefined variable is used there, in red.
+    await tab(fixture, 'Headers');
     expect(
       find(fixture, 'app-request-editor [role="tab"].active .count.bad').textContent?.trim(),
     ).toBe('1');
     expect(text(fixture)).toContain('Ignored');
+  });
+
+  it('edits the query parameters in step with the URL, like Postman', async () => {
+    const backend = demoBackend();
+    const fixture = await openRequest();
+    const url = () => input(fixture, 'app-var-input.url input').value;
+    const rows = () => [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLTableRowElement>(
+        'app-query-params tbody tr',
+      ),
+    ];
+    const cell = (row: number, label: string) =>
+      rows()[row].querySelector<HTMLInputElement>(`input[aria-label="${label}"]`)!;
+
+    // Params is the first tab: the URL's parameters, counted.
+    expect(find(fixture, 'app-request-editor [role="tab"].active').textContent).toContain('Params');
+    expect(find(fixture, 'app-request-editor [role="tab"].active .count').textContent?.trim()).toBe(
+      '1',
+    );
+    expect(cell(0, 'Parameter').value).toBe('expand');
+    expect(cell(0, 'Value').value).toBe('cards');
+
+    // A row edits the URL.
+    await type(fixture, cell(0, 'Value'), 'cards,owner');
+    expect(url()).toBe('{{baseUrl}}/v1/customers?expand=cards,owner');
+    await click(fixture, 'Add parameter');
+    await type(fixture, cell(1, 'Parameter'), 'limit');
+    await type(fixture, cell(1, 'Value'), '10');
+    expect(url()).toBe('{{baseUrl}}/v1/customers?expand=cards,owner&limit=10');
+
+    // Unchecked: out of the URL, still in the table, at its place.
+    rows()[0].querySelector<HTMLInputElement>('input[type="checkbox"]')!.click();
+    await settle(fixture);
+    expect(url()).toBe('{{baseUrl}}/v1/customers?limit=10');
+    expect(rows().map((r) => r.className)).toEqual(['disabled', '']);
+
+    // The URL edits the rows; the unchecked one stays.
+    await type(
+      fixture,
+      input(fixture, 'app-var-input.url input'),
+      '{{baseUrl}}/v1/customers?limit=10&q=ada',
+    );
+    expect(rows().map((r) => cell(rows().indexOf(r), 'Parameter').value)).toEqual([
+      'expand',
+      'limit',
+      'q',
+    ]);
+
+    await click(fixture, 'Save', 'app-request-editor button');
+    const [[, draft]] = backend.argsOf('EditorService.SaveRequest') as [[number, RequestDraft]];
+    expect(draft.url).toBe('{{baseUrl}}/v1/customers?limit=10&q=ada');
+    expect(draft.disabledParams).toEqual([{ key: 'expand', value: 'cards,owner', at: 0 }]);
   });
 
   it('marks unsaved changes, and saves the draft with Ctrl+S', async () => {
@@ -78,6 +131,7 @@ describe('RequestEditor', () => {
   it('edits the headers in bulk, one per line', async () => {
     demoBackend();
     const fixture = await openRequest();
+    await click(fixture, 'Headers', '[role="tab"]');
 
     await click(fixture, 'Bulk edit');
     const area = find(fixture, 'app-bulk-editor textarea') as HTMLTextAreaElement;
@@ -97,6 +151,7 @@ describe('RequestEditor', () => {
   it('adds and removes headers and variables of the request', async () => {
     const backend = demoBackend();
     const fixture = await openRequest();
+    await tab(fixture, 'Headers');
 
     await click(fixture, 'Add header');
     const names = () => [

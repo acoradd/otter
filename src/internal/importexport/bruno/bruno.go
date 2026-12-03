@@ -29,8 +29,7 @@ const (
 	WarnAssertions         = "ASSERTIONS_NOT_CONVERTED"
 	WarnAuthNotSupported   = "AUTH_NOT_SUPPORTED" // type
 	WarnBasicAuthVars      = "BASIC_AUTH_VARIABLES"
-	WarnDisabledQuery      = "DISABLED_QUERY_SKIPPED" // disabled query parameters, left out of URLs
-	WarnExamplesSkipped    = "EXAMPLES_SKIPPED"       // saved examples (responses)
+	WarnExamplesSkipped    = "EXAMPLES_SKIPPED" // saved examples (responses)
 	WarnDocsSkipped        = "DOCS_SKIPPED"
 	WarnGraphQLAsJSON      = "GRAPHQL_AS_JSON"
 	WarnRequestUnsupported = "REQUEST_NOT_SUPPORTED" // type: grpc, ws…
@@ -190,16 +189,13 @@ func Parse(files Files) (store.Collection, []importexport.Warning, error) {
 	if p.docs > 0 || root.Docs != nil {
 		p.w.AddN(WarnDocsSkipped, max(p.docs, 1))
 	}
-	if p.disabledQuery > 0 {
-		p.w.AddN(WarnDisabledQuery, p.disabledQuery)
-	}
 	return c, p.w.List(), nil
 }
 
 type parser struct {
-	files                         Files
-	w                             importexport.Warnings
-	examples, docs, disabledQuery int
+	files          Files
+	w              importexport.Warnings
+	examples, docs int
 }
 
 // inherited is the auth a folder passes down.
@@ -375,16 +371,18 @@ func (p *parser) request(rf requestFile, fileName string, in inherited) store.Co
 	// :param segments become {{param}}, their values request variables.
 	values := map[string]kv{}
 	var query []string
+	at := 0 // the place among the query parameters
 	for _, prm := range h.Params {
 		switch prm.Type {
 		case "path":
 			values[prm.Name] = prm
 		case "query":
 			if !prm.on() {
-				p.disabledQuery++
-				continue
+				e.DisabledParams = append(e.DisabledParams, store.QueryParam{Key: url.QueryEscape(prm.Name), Value: scalar(prm.Value), At: at})
+			} else {
+				query = append(query, url.QueryEscape(prm.Name)+"="+scalar(prm.Value))
 			}
-			query = append(query, url.QueryEscape(prm.Name)+"="+scalar(prm.Value))
+			at++
 		}
 	}
 	base, rawQuery, hasQuery := strings.Cut(e.URL, "?")

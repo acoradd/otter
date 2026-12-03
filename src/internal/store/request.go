@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"regexp"
 	"strings"
@@ -72,6 +73,15 @@ type BodyField struct {
 	Enabled     bool
 }
 
+// QueryParam is a query parameter turned off in the editor: it is not in
+// the URL, so it is not sent. At is its place among the URL's parameters,
+// where the editor shows it.
+type QueryParam struct {
+	Key   string `json:"key"`
+	Value string `json:"value"`
+	At    int    `json:"at"`
+}
+
 // RequestEdit is what the request editor saves: everything but the name and
 // the place in the tree.
 type RequestEdit struct {
@@ -88,6 +98,10 @@ type RequestEdit struct {
 	Vars            []Var
 	Headers         []Header
 	BodyFields      []BodyField
+	// DisabledParams are the query parameters turned off, kept out of URL.
+	// Left out of RequestHash when there are none (requests imported before
+	// they existed keep their hash).
+	DisabledParams []QueryParam `json:",omitempty"`
 }
 
 // Request is a request with everything in it.
@@ -106,9 +120,9 @@ func (d *DB) LoadRequest(ctx context.Context, id int64) (Request, error) {
 	r := Request{Ref: ref}
 	e := &r.RequestEdit
 	err = d.db.QueryRowContext(ctx,
-		`SELECT method, url, body_type, body, body_file, post_script, encode_url, follow_redirects, max_redirects, timeout_ms
+		`SELECT method, url, body_type, body, body_file, post_script, encode_url, follow_redirects, max_redirects, timeout_ms, disabled_params
 		 FROM request WHERE id = ?`, id).
-		Scan(&e.Method, &e.URL, &e.BodyType, &e.Body, &e.BodyFile, &e.PostScript, &e.EncodeURL, &e.FollowRedirects, &e.MaxRedirects, &e.TimeoutMS)
+		Scan(&e.Method, &e.URL, &e.BodyType, &e.Body, &e.BodyFile, &e.PostScript, &e.EncodeURL, &e.FollowRedirects, &e.MaxRedirects, &e.TimeoutMS, paramsColumn{&e.DisabledParams})
 	if errors.Is(err, sql.ErrNoRows) {
 		return Request{}, apperr.New(apperr.NotFound)
 	}
@@ -152,10 +166,10 @@ func (d *DB) SaveRequest(ctx context.Context, id int64, e RequestEdit) error {
 	return d.tx(ctx, func(tx *sql.Tx) error {
 		if err := mustAffect(tx.ExecContext(ctx,
 			`UPDATE request SET method = ?, url = ?, body_type = ?, body = ?, body_file = ?, post_script = ?,
-			   encode_url = ?, follow_redirects = ?, max_redirects = ?, timeout_ms = ?
+			   encode_url = ?, follow_redirects = ?, max_redirects = ?, timeout_ms = ?, disabled_params = ?
 			 WHERE id = ?`,
 			e.Method, e.URL, e.BodyType, e.Body, e.BodyFile, e.PostScript,
-			e.EncodeURL, e.FollowRedirects, e.MaxRedirects, e.TimeoutMS, id)); err != nil {
+			e.EncodeURL, e.FollowRedirects, e.MaxRedirects, e.TimeoutMS, paramsJSON(e.DisabledParams), id)); err != nil {
 			return err
 		}
 		if err := saveVars(ctx, tx, "request_var", "request_id", id, vars); err != nil {
@@ -226,7 +240,49 @@ func checkRequest(e RequestEdit) (RequestEdit, error) {
 		fields = append(fields, f)
 	}
 	e.BodyFields = fields
+	var params []QueryParam // nil when there are none
+	for _, q := range e.DisabledParams {
+		if q.Key == "" && q.Value == "" {
+			continue
+		}
+		q.At = max(q.At, 0)
+		params = append(params, q)
+	}
+	e.DisabledParams = params
 	return e, nil
+}
+
+// paramsJSON is the disabled_params column of a request.
+func paramsJSON(params []QueryParam) string {
+	if len(params) == 0 {
+		return "[]"
+	}
+	b, _ := json.Marshal(params)
+	return string(b)
+}
+
+// paramsColumn scans the disabled_params column.
+type paramsColumn struct{ p *[]QueryParam }
+
+func (c paramsColumn) Scan(v any) error {
+	var b []byte
+	switch t := v.(type) {
+	case string:
+		b = []byte(t)
+	case []byte:
+		b = t
+	}
+	*c.p = nil // none: nil, as checkRequest leaves it
+	if len(b) == 0 {
+		return nil
+	}
+	if err := json.Unmarshal(b, c.p); err != nil {
+		return err
+	}
+	if len(*c.p) == 0 {
+		*c.p = nil
+	}
+	return nil
 }
 
 // FolderEdit is what the folder editor saves.

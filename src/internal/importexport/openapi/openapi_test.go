@@ -67,6 +67,9 @@ func TestParseOpenAPI3(t *testing.T) {
 	if list.Name != "List pets" || list.URL != "{{baseUrl}}/pets?status=available" {
 		t.Errorf("list = %q %q", list.Name, list.URL)
 	}
+	if !reflect.DeepEqual(list.DisabledParams, []store.QueryParam{{Key: "limit", At: 0}}) {
+		t.Errorf("an optional query parameter is there, turned off: %+v", list.DisabledParams)
+	}
 	if !reflect.DeepEqual(list.Headers, []store.Header{{Key: "X-Trace-Id", Value: ""}}) {
 		t.Errorf("an optional header parameter is disabled: %+v", list.Headers)
 	}
@@ -116,7 +119,6 @@ func TestParseOpenAPI3(t *testing.T) {
 
 	wantWarnings := []importexport.Warning{
 		{Code: WarnOAuthManual, Params: map[string]string{"scheme": "oauth"}, Count: 1},
-		{Code: WarnOptionalQuerySkip, Count: 1},
 	}
 	if !reflect.DeepEqual(warnings, wantWarnings) {
 		t.Errorf("warnings = %+v", warnings)

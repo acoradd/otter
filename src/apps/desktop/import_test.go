@@ -42,8 +42,9 @@ func TestParseCurl(t *testing.T) {
 		Draft: RequestDraft{
 			Method: "POST", URL: "https://api.test/up", BodyType: "multipart", EncodeURL: true, FollowRedirects: true,
 			MaxRedirects: 10, TimeoutMS: 3000, Vars: []VarRow{},
-			Headers:    []HeaderRow{{Key: "X-A", Value: "1", Enabled: true}},
-			BodyFields: []BodyFieldRow{{Key: "f", Value: "/tmp/a.png", File: true, Enabled: true}},
+			Headers:        []HeaderRow{{Key: "X-A", Value: "1", Enabled: true}},
+			BodyFields:     []BodyFieldRow{{Key: "f", Value: "/tmp/a.png", File: true, Enabled: true}},
+			DisabledParams: []ParamRow{},
 		},
 		Ignored: []string{"-k"},
 	}

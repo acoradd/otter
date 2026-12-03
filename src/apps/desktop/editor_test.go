@@ -45,9 +45,10 @@ func sampleDraft() RequestDraft {
 	return RequestDraft{
 		Method: "post", URL: "{{baseUrl}}/customers", BodyType: "json", Body: `{"name":"Ada"}`,
 		EncodeURL: true, FollowRedirects: true, MaxRedirects: 10, TimeoutMS: 30000,
-		Vars:       []VarRow{{Key: "tenant", Value: "acme", Enabled: true}},
-		Headers:    []HeaderRow{{Key: "Idempotency-Key", Value: "{{$uuid}}", Enabled: true}, {Key: "Accept", Ignore: true, Enabled: true}},
-		BodyFields: []BodyFieldRow{},
+		Vars:           []VarRow{{Key: "tenant", Value: "acme", Enabled: true}},
+		Headers:        []HeaderRow{{Key: "Idempotency-Key", Value: "{{$uuid}}", Enabled: true}, {Key: "Accept", Ignore: true, Enabled: true}},
+		BodyFields:     []BodyFieldRow{},
+		DisabledParams: []ParamRow{{Key: "expand", Value: "cards", At: 0}},
 	}
 }
 

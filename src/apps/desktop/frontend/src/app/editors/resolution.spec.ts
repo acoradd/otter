@@ -104,6 +104,7 @@ describe('Resolution in the request editor', () => {
 
   it('merges inherited headers: grey rows, a source on hover, an override in place', async () => {
     const { fixture } = await openRequest();
+    await click(fixture, 'Headers', '[role="tab"]');
     const rows = all(fixture, 'app-merged-headers tbody tr');
     expect(rows.map((r) => r.className.split(' ')[0])).toEqual([
       'inherited', // Authorization, from customers

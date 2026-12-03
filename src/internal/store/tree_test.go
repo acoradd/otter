@@ -224,6 +224,7 @@ func TestDuplicate(t *testing.T) {
 		}
 	}
 	exec(`UPDATE request SET method = 'POST', url = '{{baseUrl}}/users', body_type = 'json', body = '{}' WHERE id = ?`, f.create)
+	exec(`UPDATE request SET disabled_params = '[{"key":"sort","value":"name","at":0}]' WHERE id = ?`, f.list)
 	exec(`INSERT INTO request_header (request_id, key, value) VALUES (?, 'X-Trace', '1')`, f.create)
 	exec(`INSERT INTO folder_var (folder_id, key, value) VALUES (?, 'scope', 'admin')`, f.admin)
 	exec(`INSERT INTO folder_header (folder_id, key, mode) VALUES (?, 'Authorization', 'ignore')`, f.admin)
@@ -234,6 +235,9 @@ func TestDuplicate(t *testing.T) {
 	}
 	if got := f.names(t, f.users); got != "f:admin r:list r:list (copy) r:create" {
 		t.Fatalf("users = %q: the copy goes right after the original", got)
+	}
+	if r, _ := db.LoadRequest(ctx, reqCopy); !reflect.DeepEqual(r.DisabledParams, []QueryParam{{Key: "sort", Value: "name"}}) {
+		t.Errorf("the copy's disabled parameters = %+v", r.DisabledParams)
 	}
 
 	usersCopy, err := db.DuplicateFolder(ctx, f.users, "users (copy)")

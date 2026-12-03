@@ -101,6 +101,9 @@ func TestParse(t *testing.T) {
 		t.Errorf("requests follow seq: %+v", users.Requests)
 	}
 
+	if get := find(t, users, "Get user"); !reflect.DeepEqual(get.DisabledParams, []store.QueryParam{{Key: "debug", Value: "1", At: 1}}) {
+		t.Errorf("a disabled query parameter is kept aside: %+v", get.DisabledParams)
+	}
 	get := find(t, users, "Get user")
 	if get.Method != "GET" || get.URL != "{{baseUrl}}/users/{{id}}?expand=roles" {
 		t.Errorf("get = %s %s", get.Method, get.URL)
@@ -173,7 +176,7 @@ func TestParse(t *testing.T) {
 	for _, k := range []string{
 		"SCRIPT_NOT_CONVERTED folder", "SCRIPT_NOT_CONVERTED test", "ASSERTIONS_NOT_CONVERTED ",
 		"AUTH_NOT_SUPPORTED oauth2", "GRAPHQL_AS_JSON ", "REQUEST_NOT_SUPPORTED grpc",
-		"FILE_SKIPPED files/broken.yml", "EXAMPLES_SKIPPED ", "DOCS_SKIPPED ", "DISABLED_QUERY_SKIPPED ",
+		"FILE_SKIPPED files/broken.yml", "EXAMPLES_SKIPPED ", "DOCS_SKIPPED ",
 	} {
 		if codes[k] == 0 {
 			t.Errorf("missing warning %q in %v", k, codes)

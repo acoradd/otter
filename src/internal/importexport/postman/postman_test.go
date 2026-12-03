@@ -55,6 +55,9 @@ func TestParseCollection(t *testing.T) {
 	if list.Method != "GET" || list.URL != "{{baseUrl}}/users?page=2" {
 		t.Errorf("list = %s %s", list.Method, list.URL)
 	}
+	if want := []store.QueryParam{{Key: "sort", Value: "name", At: 0}}; !reflect.DeepEqual(list.DisabledParams, want) {
+		t.Errorf("a disabled query parameter is kept aside: %+v", list.DisabledParams)
+	}
 	if want := []store.Header{{Key: "Accept", Value: "application/json", Enabled: true}, {Key: "X-Debug", Value: "1"}}; !reflect.DeepEqual(list.Headers, want) {
 		t.Errorf("list headers = %+v", list.Headers)
 	}
@@ -143,6 +146,9 @@ func TestExportThenParse(t *testing.T) {
 		{Key: "X-Debug", Value: "1"},
 	}; !reflect.DeepEqual(list.Headers, want) {
 		t.Errorf("list headers = %+v", list.Headers)
+	}
+	if list.URL != "{{baseUrl}}/users?page=2" || !reflect.DeepEqual(list.DisabledParams, c.Root.Folders[0].Requests[0].DisabledParams) {
+		t.Errorf("list query = %q %+v", list.URL, list.DisabledParams)
 	}
 	avatar := back.Root.Folders[0].Requests[2]
 	if len(avatar.Headers) != 0 {

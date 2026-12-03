@@ -24,7 +24,6 @@ const (
 	WarnOAuthManual        = "OAUTH_MANUAL"              // scheme: OAuth2 / OpenID Connect, the token is set by hand
 	WarnAuthNotSupported   = "AUTH_NOT_SUPPORTED"        // type
 	WarnExternalRef        = "EXTERNAL_REF"              // ref: a $ref to another file, left out
-	WarnOptionalQuerySkip  = "OPTIONAL_QUERY_SKIPPED"    // optional query parameters left out of URLs
 	WarnNoServer           = "NO_SERVER"                 // no server: set baseUrl by hand
 	WarnRelativeServer     = "RELATIVE_SERVER"           // url: a server URL relative to the document
 	WarnMergedOperations   = "MERGED_OPERATIONS"         // export: requests with the same method and path, merged
@@ -79,8 +78,6 @@ type parser struct {
 	swagger bool
 	w       importexport.Warnings
 	schemes map[string]scheme
-	// optionalQuery counts optional query parameters left out.
-	optionalQuery int
 }
 
 // scheme is a security scheme mapped to a header or a query parameter.
@@ -165,9 +162,6 @@ func (p *parser) collection() store.Collection {
 		}
 		return oi < oj
 	})
-	if p.optionalQuery > 0 {
-		p.w.AddN(WarnOptionalQuerySkip, p.optionalQuery)
-	}
 	c.Root = root
 	return c
 }
@@ -203,10 +197,11 @@ func (p *parser) operation(path, method string, op map[string]any, common []any,
 		case "path":
 			values[n] = value
 		case "query":
+			// Optional ones are there, turned off.
 			if required {
 				query = append(query, url.QueryEscape(n)+"="+value)
 			} else {
-				p.optionalQuery++
+				e.DisabledParams = append(e.DisabledParams, store.QueryParam{Key: url.QueryEscape(n), Value: value, At: len(query) + len(e.DisabledParams)})
 			}
 		case "header":
 			if strings.EqualFold(n, "Accept") || strings.EqualFold(n, "Content-Type") || strings.EqualFold(n, "Authorization") {

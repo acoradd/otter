@@ -212,4 +212,10 @@ var migrations = []migration{
 		  data TEXT NOT NULL
 		)`,
 	),
+	// Query parameters turned off in the editor: out of the URL, as JSON
+	// [{"key","value","at"}], "at" being their place among the URL's
+	// parameters.
+	execAll(
+		`ALTER TABLE request ADD COLUMN disabled_params TEXT NOT NULL DEFAULT '[]'`,
+	),
 }

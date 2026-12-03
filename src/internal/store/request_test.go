@@ -1,7 +1,9 @@
 package store
 
 import (
+	"encoding/json"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/acoradd/otter/src/internal/apperr"
@@ -30,6 +32,7 @@ func validEdit() RequestEdit {
 			{Key: "avatar", File: true, Value: "/tmp/avatar.png", ContentType: " image/png ", Enabled: true},
 			{},
 		},
+		DisabledParams: []QueryParam{{Key: "sort", Value: "name", At: 1}, {}, {Key: "x", At: -2}},
 	}
 }
 
@@ -79,6 +82,7 @@ func TestSaveRequestRoundTrip(t *testing.T) {
 			{Key: "name", Value: "Ada", Enabled: true},
 			{Key: "avatar", File: true, Value: "/tmp/avatar.png", ContentType: "image/png", Enabled: true},
 		},
+		DisabledParams: []QueryParam{{Key: "sort", Value: "name", At: 1}, {Key: "x", At: 0}},
 	}
 	if !reflect.DeepEqual(r.RequestEdit, want) {
 		t.Fatalf("saved = %+v\nwant  %+v", r.RequestEdit, want)
@@ -193,5 +197,18 @@ func TestSavedRequestIsSearchable(t *testing.T) {
 	f.db.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM request_fts_tri WHERE request_fts_tri MATCH '"invoices"'`).Scan(&n)
 	if n != 1 {
 		t.Errorf("new URL found %d times, want 1", n)
+	}
+}
+
+func TestRequestHashWithoutDisabledParams(t *testing.T) {
+	e := validEdit()
+	e.DisabledParams = nil
+	b, _ := json.Marshal(e)
+	if strings.Contains(string(b), "DisabledParams") {
+		t.Errorf("requests without disabled parameters keep the hash they were imported with: %s", b)
+	}
+	with := validEdit()
+	if RequestHash("a", e) == RequestHash("a", with) {
+		t.Error("disabled parameters change the hash")
 	}
 }

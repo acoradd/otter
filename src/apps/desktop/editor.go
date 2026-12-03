@@ -40,6 +40,14 @@ type BodyFieldRow struct {
 	Enabled     bool   `json:"enabled"`
 }
 
+// ParamRow is a query parameter turned off: out of the URL, not sent. At is
+// its place among the URL's parameters, where the Params tab shows it.
+type ParamRow struct {
+	Key   string `json:"key"`
+	Value string `json:"value"`
+	At    int    `json:"at"`
+}
+
 // RequestDraft is what the request editor saves.
 type RequestDraft struct {
 	Method string `json:"method"`
@@ -56,6 +64,9 @@ type RequestDraft struct {
 	Vars            []VarRow       `json:"vars"`
 	Headers         []HeaderRow    `json:"headers"`
 	BodyFields      []BodyFieldRow `json:"bodyFields"`
+	// DisabledParams are the query parameters turned off; the enabled ones
+	// are in URL.
+	DisabledParams []ParamRow `json:"disabledParams"`
 }
 
 // RequestView is the request editor: the request and where it sits.
@@ -132,9 +143,13 @@ func toDraft(e store.RequestEdit) RequestDraft {
 		PostScript: e.PostScript, EncodeURL: e.EncodeURL, FollowRedirects: e.FollowRedirects,
 		MaxRedirects: e.MaxRedirects, TimeoutMS: e.TimeoutMS,
 		Vars: varRows(e.Vars), Headers: headerRows(e.Headers), BodyFields: make([]BodyFieldRow, len(e.BodyFields)),
+		DisabledParams: make([]ParamRow, len(e.DisabledParams)),
 	}
 	for i, f := range e.BodyFields {
 		d.BodyFields[i] = BodyFieldRow(f)
+	}
+	for i, q := range e.DisabledParams {
+		d.DisabledParams[i] = ParamRow(q)
 	}
 	return d
 }
@@ -153,6 +168,9 @@ func (s *EditorService) SaveRequest(ctx context.Context, id int64, d RequestDraf
 	}
 	for i, f := range d.BodyFields {
 		e.BodyFields[i] = store.BodyField(f)
+	}
+	for _, q := range d.DisabledParams {
+		e.DisabledParams = append(e.DisabledParams, store.QueryParam(q))
 	}
 	if err := s.db.SaveRequest(ctx, id, e); err != nil {
 		return err

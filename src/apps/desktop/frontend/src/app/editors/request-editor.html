@@ -89,6 +89,18 @@
       <button
         type="button"
         role="tab"
+        [class.active]="section() === 'params'"
+        [attr.aria-selected]="section() === 'params'"
+        (click)="section.set('params')"
+      >
+        {{ t('editor.params') }}
+        @if (paramCount()) {
+          <span class="count">{{ paramCount() }}</span>
+        }
+      </button>
+      <button
+        type="button"
+        role="tab"
         [class.active]="section() === 'headers'"
         [attr.aria-selected]="section() === 'headers'"
         (click)="section.set('headers')"
@@ -169,6 +181,14 @@
 
     <section class="section" role="tabpanel">
       @switch (section()) {
+        @case ('params') {
+          <app-query-params
+            [url]="draft().url"
+            [disabled]="draft().disabledParams"
+            [vars]="vars()"
+            (changed)="setParams($event)"
+          />
+        }
         @case ('headers') {
           <app-merged-headers
             [rows]="draft().headers ?? []"

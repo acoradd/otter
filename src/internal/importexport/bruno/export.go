@@ -212,19 +212,19 @@ func request(r store.CollectionRequest, seq int, w *importexport.Warnings) outRe
 	out.HTTP.URL = base
 	if hasQuery {
 		out.HTTP.URL += "?" + query
-		for _, pair := range strings.Split(query, "&") {
-			k, v, _ := strings.Cut(pair, "=")
-			if k == "" {
-				continue
-			}
-			if uk, err := url.QueryUnescape(k); err == nil {
-				k = uk
-			}
-			if uv, err := url.QueryUnescape(v); err == nil {
-				v = uv
-			}
-			out.HTTP.Params = append(out.HTTP.Params, outKV{Name: k, Value: v, Type: "query"})
+	}
+	for _, q := range importexport.QueryParams(e) {
+		k, v := q.Key, q.Value
+		if k == "" {
+			continue
 		}
+		if uk, err := url.QueryUnescape(k); err == nil {
+			k = uk
+		}
+		if uv, err := url.QueryUnescape(v); err == nil {
+			v = uv
+		}
+		out.HTTP.Params = append(out.HTTP.Params, outKV{Name: k, Value: v, Type: "query", Disabled: !q.Enabled})
 	}
 	for _, v := range e.Vars {
 		if !used[v.Key] {

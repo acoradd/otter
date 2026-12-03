@@ -12,9 +12,10 @@ func TestRoundTrip(t *testing.T) {
 	r := store.CollectionRequest{Name: "Upload", RequestEdit: store.RequestEdit{
 		Method: "POST", URL: "{{baseUrl}}/files", BodyType: store.BodyMultipart, PostScript: "bru.setVar('a', 1)",
 		EncodeURL: false, FollowRedirects: true, MaxRedirects: 3, TimeoutMS: 5000,
-		Vars:       []store.Var{{Key: "id", Value: "1", Enabled: true}},
-		Headers:    []store.Header{{Key: "Accept", Ignore: true, Enabled: true}, {Key: "X-A", Value: "b"}},
-		BodyFields: []store.BodyField{{Key: "doc", File: true, Value: "/a.pdf", ContentType: "application/pdf", Enabled: true}},
+		Vars:           []store.Var{{Key: "id", Value: "1", Enabled: true}},
+		Headers:        []store.Header{{Key: "Accept", Ignore: true, Enabled: true}, {Key: "X-A", Value: "b"}},
+		BodyFields:     []store.BodyField{{Key: "doc", File: true, Value: "/a.pdf", ContentType: "application/pdf", Enabled: true}},
+		DisabledParams: []store.QueryParam{{Key: "v", Value: "2", At: 0}},
 	}}
 	plain := store.CollectionRequest{Name: "Ping", RequestEdit: store.RequestEdit{
 		Method: "GET", URL: "https://x.test", BodyType: store.BodyNone, EncodeURL: true, FollowRedirects: true, MaxRedirects: 10, TimeoutMS: 30000,

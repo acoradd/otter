@@ -75,6 +75,15 @@ func writeItems(f store.CollectionFolder, headers []store.Header, w *importexpor
 func writeRequest(r store.CollectionRequest, inherited []store.Header, w *importexport.Warnings) item {
 	e := r.RequestEdit
 	req := &request{Method: e.Method, URL: rawURL{Raw: e.URL}, Header: []kv{}}
+	if len(e.DisabledParams) > 0 {
+		// Postman reads the parameters from the list when there is one.
+		for _, q := range importexport.QueryParams(e) {
+			if q.Key == "" && q.Value == "" {
+				continue
+			}
+			req.URL.Query = append(req.URL.Query, kv{Key: q.Key, Value: q.Value, Disabled: !q.Enabled})
+		}
+	}
 	// Inherited headers first, then the request's own (disabled ones kept
 	// disabled); an ignore row drops the inherited header of that name.
 	own := map[string]bool{}

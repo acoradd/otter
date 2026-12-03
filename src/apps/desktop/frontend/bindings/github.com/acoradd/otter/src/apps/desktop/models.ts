@@ -325,6 +325,16 @@ export enum NodeKind {
 };
 
 /**
+ * ParamRow is a query parameter turned off: out of the URL, not sent. At is
+ * its place among the URL's parameters, where the Params tab shows it.
+ */
+export interface ParamRow {
+    "key": string;
+    "value": string;
+    "at": number;
+}
+
+/**
  * RequestDraft is what the request editor saves.
  */
 export interface RequestDraft {
@@ -345,6 +355,12 @@ export interface RequestDraft {
     "vars": VarRow[] | null;
     "headers": HeaderRow[] | null;
     "bodyFields": BodyFieldRow[] | null;
+
+    /**
+     * DisabledParams are the query parameters turned off; the enabled ones
+     * are in URL.
+     */
+    "disabledParams": ParamRow[] | null;
 }
 
 /**

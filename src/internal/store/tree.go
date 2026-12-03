@@ -428,9 +428,9 @@ func copyFolder(ctx context.Context, tx *sql.Tx, id, parentID int64, name string
 func copyRequest(ctx context.Context, tx *sql.Tx, id, folderID int64, name string) (int64, error) {
 	res, err := tx.ExecContext(ctx,
 		`INSERT INTO request (folder_id, seq, name, method, url, body_type, body, body_file, post_script,
-		   encode_url, follow_redirects, max_redirects, timeout_ms)
+		   encode_url, follow_redirects, max_redirects, timeout_ms, disabled_params)
 		 SELECT ?, seq, CASE WHEN ? = '' THEN name ELSE ? END, method, url, body_type, body, body_file, post_script,
-		   encode_url, follow_redirects, max_redirects, timeout_ms
+		   encode_url, follow_redirects, max_redirects, timeout_ms, disabled_params
 		 FROM request WHERE id = ?`, folderID, name, name, id)
 	if err != nil {
 		return 0, err

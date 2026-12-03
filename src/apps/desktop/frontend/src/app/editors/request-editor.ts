@@ -4,6 +4,7 @@ import {
   BodyFieldRow,
   EditorService,
   HeaderRow,
+  ParamRow,
   RequestDraft,
   VarRow,
   ImportService,
@@ -26,6 +27,8 @@ import { VarInput } from '../shared/var-input';
 import { BodyFields } from './body-fields';
 import { MergedHeaders } from './merged-headers';
 import { MergedVars } from './merged-vars';
+import { QueryParams } from './query-params';
+import { paramsOf } from './params';
 
 export const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'];
 export const BODY_TYPES = [
@@ -37,7 +40,7 @@ export const BODY_TYPES = [
   'multipart',
   'binary',
 ] as const;
-type Section = 'headers' | 'vars' | 'body' | 'script' | 'settings';
+type Section = 'params' | 'headers' | 'vars' | 'body' | 'script' | 'settings';
 
 const LANGUAGES: Record<string, CodeLanguage> = { json: 'json', xml: 'xml', text: 'plaintext' };
 
@@ -48,6 +51,7 @@ const LANGUAGES: Record<string, CodeLanguage> = { json: 'json', xml: 'xml', text
     TranslocoDirective,
     MergedHeaders,
     MergedVars,
+    QueryParams,
     BodyFields,
     CodeEditor,
     VarInput,
@@ -64,7 +68,7 @@ export class RequestEditor {
   protected readonly tabs = inject(TabsStore);
   private readonly transloco = inject(TranslocoService);
 
-  protected readonly section = signal<Section>('headers');
+  protected readonly section = signal<Section>('params');
   private readonly sends = inject(SendStore);
   private readonly workspaces = inject(WorkspaceStore);
   protected readonly sending = computed(() => this.sends.state(this.tab().id).sending);
@@ -122,6 +126,12 @@ export class RequestEditor {
       missingBody: usedIn(['body', 'field', 'file']),
     };
   });
+  /** Query parameters sent (with a name). */
+  protected readonly paramCount = computed(
+    () =>
+      paramsOf(this.draft().url, this.draft().disabledParams).filter((p) => p.enabled && p.key)
+        .length,
+  );
   /** Warnings other than undefined variables (they are highlighted where used). */
   protected readonly warnings = computed(() =>
     (this.preview()?.warnings ?? []).filter((w) => w.code !== 'UNRESOLVED_VAR'),
@@ -146,6 +156,10 @@ export class RequestEditor {
 
   protected edit(change: Partial<RequestDraft>): void {
     this.tabs.edit<RequestDraft>(tabKey(this.tab()), (d) => ({ ...d, ...change }));
+  }
+
+  protected setParams(change: { url: string; disabledParams: ParamRow[] }): void {
+    this.edit(change);
   }
 
   protected setHeaders(headers: HeaderRow[]): void {

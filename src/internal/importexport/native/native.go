@@ -52,10 +52,19 @@ type field struct {
 	Disabled    bool   `json:"disabled,omitempty"`
 }
 
+// param is a query parameter turned off: out of the URL, at its place
+// among the URL's parameters.
+type param struct {
+	Key   string `json:"key"`
+	Value string `json:"value"`
+	At    int    `json:"at"`
+}
+
 type request struct {
 	Name            string   `json:"name"`
 	Method          string   `json:"method"`
 	URL             string   `json:"url"`
+	DisabledParams  []param  `json:"disabledParams,omitempty"`
 	BodyType        string   `json:"bodyType"`
 	Body            string   `json:"body,omitempty"`
 	BodyFile        string   `json:"bodyFile,omitempty"`
@@ -158,6 +167,9 @@ func fromFolder(f store.CollectionFolder) folder {
 		for _, fl := range e.BodyFields {
 			q.BodyFields = append(q.BodyFields, field{Key: fl.Key, Value: fl.Value, File: fl.File, ContentType: fl.ContentType, Disabled: !fl.Enabled})
 		}
+		for _, p := range e.DisabledParams {
+			q.DisabledParams = append(q.DisabledParams, param(p))
+		}
 		out.Requests = append(out.Requests, q)
 	}
 	return out
@@ -195,6 +207,9 @@ func toFolder(f folder) store.CollectionFolder {
 		}
 		for _, fl := range q.BodyFields {
 			e.BodyFields = append(e.BodyFields, store.BodyField{Key: fl.Key, Value: fl.Value, File: fl.File, ContentType: fl.ContentType, Enabled: !fl.Disabled})
+		}
+		for _, p := range q.DisabledParams {
+			e.DisabledParams = append(e.DisabledParams, store.QueryParam(p))
 		}
 		out.Requests = append(out.Requests, store.CollectionRequest{Name: q.Name, RequestEdit: e})
 	}

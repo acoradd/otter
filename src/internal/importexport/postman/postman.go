@@ -332,6 +332,11 @@ func (p parser) request(it item, in inherited) store.CollectionRequest {
 	if e.URL == "" {
 		e.URL = buildURL(r.URL)
 	}
+	for i, q := range r.URL.Query {
+		if q.Disabled {
+			e.DisabledParams = append(e.DisabledParams, store.QueryParam{Key: q.Key, Value: str(q.Value), At: i})
+		}
+	}
 	for _, h := range r.Header {
 		e.Headers = append(e.Headers, store.Header{Key: h.Key, Value: str(h.Value), Enabled: !h.Disabled})
 	}

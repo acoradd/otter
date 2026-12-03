@@ -56,6 +56,7 @@ export const newDraft = (): RequestDraft => ({
   vars: [],
   headers: [],
   bodyFields: [],
+  disabledParams: [],
 });
 
 let nextNewId = -1;

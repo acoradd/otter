@@ -234,7 +234,7 @@ func (x *exporter) request(r store.CollectionRequest, tagName string, inherited 
 	}
 	countIgnored(e.Headers, x.w)
 
-	raw, query, _ := strings.Cut(e.URL, "?")
+	raw, _, _ := strings.Cut(e.URL, "?")
 	path := raw
 	if mm := leadingVar.FindStringSubmatch(raw); mm != nil {
 		x.prefixVars[mm[1]] = true
@@ -263,24 +263,22 @@ func (x *exporter) request(r store.CollectionRequest, tagName string, inherited 
 		params = append(params, p)
 		return "{" + n + "}"
 	})
-	if query != "" {
-		for _, pair := range strings.Split(query, "&") {
-			k, v, _ := strings.Cut(pair, "=")
-			if k == "" {
-				continue
-			}
-			if uk, err := url.QueryUnescape(k); err == nil {
-				k = uk
-			}
-			if uv, err := url.QueryUnescape(v); err == nil {
-				v = uv
-			}
-			p := paramOut{Name: k, In: "query", Schema: map[string]any{"type": "string"}}
-			if v != "" && !pathVar.MatchString(v) {
-				p.Example = v
-			}
-			params = append(params, p)
+	for _, q := range importexport.QueryParams(e) {
+		k, v := q.Key, q.Value
+		if k == "" {
+			continue
 		}
+		if uk, err := url.QueryUnescape(k); err == nil {
+			k = uk
+		}
+		if uv, err := url.QueryUnescape(v); err == nil {
+			v = uv
+		}
+		p := paramOut{Name: k, In: "query", Schema: map[string]any{"type": "string"}}
+		if v != "" && !pathVar.MatchString(v) {
+			p.Example = v
+		}
+		params = append(params, p)
 	}
 	effective := layer(inherited, e.Headers)
 	var security *[]map[string][]string
