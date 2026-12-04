@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { RequestDraft, ResponseView } from '@bindings/apps/desktop';
 
 import { backendFailure } from '../../testing/backend';
-import { buttons, click, find, render, settle, text } from '../../testing/render';
+import { buttons, click, find, render, settle, text, type } from '../../testing/render';
 import { demoBackend, fixtures } from '../../testing/workspace';
 import { AppSettings } from '../core/settings.store';
 import { TabsStore } from '../core/tabs.store';
@@ -310,5 +310,74 @@ describe('Copy as cURL', () => {
     const [[id, , language, options]] = backend.argsOf('CodeService.GenerateCode');
     expect([id, language, options]).toEqual([2, 'curl', { replaceVars: true, showSecrets: true }]);
     expect(find(fixture, 'app-response-panel .copy').textContent?.trim()).toBe('Copied');
+  });
+
+  it('sends the request many times at once, then opens each response', async () => {
+    const burst = {
+      count: 3,
+      concurrency: 2,
+      cancelled: false,
+      totalMs: 300,
+      runs: [
+        { index: 0, startMs: 0, durationMs: 120, status: 200, size: 10, error: '' },
+        { index: 1, startMs: 2, durationMs: 180, status: 503, size: 4, error: '' },
+        { index: 2, startMs: 125, durationMs: 0, status: 0, size: 0, error: 'TIMEOUT' },
+      ],
+      counts: [
+        { status: 200, error: '', count: 1 },
+        { status: 503, error: '', count: 1 },
+        { status: 0, error: 'TIMEOUT', count: 1 },
+      ],
+      minMs: 120,
+      medianMs: 120,
+      p95Ms: 180,
+      maxMs: 180,
+      avgMs: 150,
+      perSecond: 6.7,
+    };
+    let finish: (b: typeof burst) => void = () => undefined;
+    const backend = demoBackend()
+      .on('SendService.SendBurst', () => new Promise((resolve) => (finish = resolve)))
+      .on('SendService.GetBurstResponse', { ...fixtures.responseView(), status: 503 });
+    const fixture = await openRequest();
+
+    await click(fixture, '', 'app-request-editor .send-more');
+    const inputs = [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLInputElement>(
+        '.burst-pop input',
+      ),
+    ];
+    await type(fixture, inputs[0], '3');
+    await type(fixture, inputs[1], '2');
+    await click(fixture, 'Send ×3');
+
+    const [[ws, id, , count, concurrency]] = backend.argsOf('SendService.SendBurst') as [
+      [number, number, RequestDraft, number, number],
+    ];
+    expect([ws, id, count, concurrency]).toEqual([1, 2, 3, 2]);
+    // While it runs: how far it is, and Cancel.
+    backend.emit('burst.progress', { key: 2, done: 1, total: 3 });
+    await settle(fixture);
+    expect(panel(fixture).textContent).toContain('1 / 3 sent');
+    expect(buttons(fixture, 'app-request-editor .send')[0].textContent).toContain('Cancel');
+
+    finish(burst);
+    await settle(fixture);
+    expect(panel(fixture).textContent).toContain('3 sends, 2 at once, in 300 ms');
+    expect(
+      buttons(fixture, 'app-burst-view .counts .status').map((s) => s.textContent?.trim()),
+    ).toEqual(['200 ×1', '503 ×1', 'TIMEOUT ×1']);
+    expect(panel(fixture).textContent).toContain('95th percentile');
+
+    await click(fixture, '', 'app-burst-view tbody tr[aria-label="Show the response of send 2"]');
+    expect(backend.argsOf('SendService.GetBurstResponse')).toEqual([[2, 1]]);
+    expect(panel(fixture).textContent).toContain('503');
+    await click(fixture, 'Back to the burst (send 2)');
+    expect(buttons(fixture, 'app-burst-view').length).toBe(1);
+
+    // A single send leaves the burst.
+    backend.on('SendService.SendRequest', fixtures.responseView());
+    await click(fixture, 'Send', 'app-request-editor .send');
+    expect(buttons(fixture, 'app-burst-view').length).toBe(0);
   });
 });

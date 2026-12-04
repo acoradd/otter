@@ -30,9 +30,9 @@ const (
 	updateChecksums  = "SHA256SUMS.txt"
 	settingUpdate    = "updateCheck" // "off" when automatic checks are off
 
-	// The first automatic check waits for the app to settle, then repeats.
-	updateFirstCheck = 10 * time.Second
-	updateEvery      = 12 * time.Hour
+	// The first automatic check runs at launch, then every 12 hours.
+	updateFirstCheck time.Duration = 0
+	updateEvery                    = 12 * time.Hour
 )
 
 // Error codes of the update.

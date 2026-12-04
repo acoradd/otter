@@ -33,6 +33,14 @@ export function ClearCookies(workspaceID: number): $CancellablePromise<void> {
 }
 
 /**
+ * GetBurstResponse returns the response of a run (BurstRun.Index) of the
+ * last burst of a request. Bursts are kept in memory only.
+ */
+export function GetBurstResponse(requestID: number, index: number): $CancellablePromise<$models.ResponseView> {
+    return $Call.ByID(2605154046, requestID, index);
+}
+
+/**
  * GetCookies lists the cookies a workspace received since Otter started.
  */
 export function GetCookies(workspaceID: number): $CancellablePromise<httpx$0.Cookie[] | null> {
@@ -59,6 +67,17 @@ export function GetHistoryResponse(id: number): $CancellablePromise<$models.Resp
  */
 export function SaveResponseBody(id: number): $CancellablePromise<string> {
     return $Call.ByID(1327104053, id);
+}
+
+/**
+ * SendBurst sends the same request count times, concurrency at once, as the
+ * editor holds it. requestID is negative for a request not saved yet, of
+ * workspaceID. The request is resolved once, as for SendRequest; the sends
+ * go to no history and run no post-request script (their runtime variables
+ * would race). CancelRequest(requestID) stops it: the sends that ended stay.
+ */
+export function SendBurst(workspaceID: number, requestID: number, d: $models.RequestDraft, count: number, concurrency: number): $CancellablePromise<$models.BurstView> {
+    return $Call.ByID(2629980229, workspaceID, requestID, d, count, concurrency);
 }
 
 /**

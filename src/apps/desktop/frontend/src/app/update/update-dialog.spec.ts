@@ -34,6 +34,25 @@ describe('Update', () => {
     expect(buttons(fixture, '.update-pill')).toEqual([]);
   });
 
+  it('opens by itself when a release is found at launch, once per version', async () => {
+    const backend = demoBackend();
+    const fixture = await renderShell();
+    expect(text(fixture)).not.toContain('Otter 1.1.0 is available');
+
+    // Go's first check, at launch, finds 1.1.0: the dialog opens.
+    backend.emit('update.changed', available());
+    await settle(fixture);
+    expect(text(fixture)).toContain('Otter 1.1.0 is available');
+    await click(fixture, 'Later');
+    expect(text(fixture)).not.toContain('Otter 1.1.0 is available');
+
+    // The next check finds the same release: the top bar offers it, no dialog.
+    backend.emit('update.changed', available());
+    await settle(fixture);
+    expect(text(fixture)).not.toContain('Otter 1.1.0 is available');
+    expect(buttons(fixture, '.update-pill').length).toBe(1);
+  });
+
   it('offers a newer release in the top bar, then installs it with its progress', async () => {
     const backend = demoBackend().on('UpdateService.GetUpdateState', available());
     const fixture = await renderShell();

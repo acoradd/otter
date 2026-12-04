@@ -12,6 +12,7 @@ import type * as main$0 from "../../../../acoradd/otter/src/apps/desktop/models.
 declare module "@wailsio/runtime" {
     namespace Events {
         interface CustomEvents {
+            "burst.progress": main$0.BurstProgress;
             "environment.changed": number;
             "folder.changed": number;
             "history.changed": number;

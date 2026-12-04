@@ -37,6 +37,82 @@ export interface BodyFieldRow {
 }
 
 /**
+ * BurstCount is how many sends ended with a status, or an error code.
+ */
+export interface BurstCount {
+    "status": number;
+    "error": string;
+    "count": number;
+}
+
+/**
+ * BurstProgress is how far a burst is.
+ */
+export interface BurstProgress {
+    "key": number;
+    "done": number;
+    "total": number;
+}
+
+/**
+ * BurstRun is one send of a burst.
+ */
+export interface BurstRun {
+    "index": number;
+
+    /**
+     * StartMS is when it left, from the start of the burst.
+     */
+    "startMs": number;
+    "durationMs": number;
+    "status": number;
+    "size": number;
+
+    /**
+     * Error is the code of a failed send, "" when a response came.
+     */
+    "error": string;
+}
+
+/**
+ * BurstView is a burst as the response panel shows it.
+ */
+export interface BurstView {
+    "count": number;
+    "concurrency": number;
+    "cancelled": boolean;
+
+    /**
+     * TotalMS is the time from the first send to the last response.
+     */
+    "totalMs": number;
+
+    /**
+     * Runs are the sends that ended, in the order they were started.
+     */
+    "runs": BurstRun[] | null;
+
+    /**
+     * Counts are the statuses then the errors, most frequent first.
+     */
+    "counts": BurstCount[] | null;
+
+    /**
+     * Durations of the sends that got a response (0 without any).
+     */
+    "minMs": number;
+    "medianMs": number;
+    "p95Ms": number;
+    "maxMs": number;
+    "avgMs": number;
+
+    /**
+     * PerSecond is the responses per second over TotalMS.
+     */
+    "perSecond": number;
+}
+
+/**
  * CodeOptions are the switches of the Generate code panel.
  */
 export interface CodeOptions {

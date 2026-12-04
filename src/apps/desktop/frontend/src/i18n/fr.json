@@ -130,6 +130,7 @@
     "DB_TOO_NEW": "Cette base a été écrite par une version plus récente d’Otter.",
     "FOLDER_CYCLE": "Un dossier ne peut pas être déplacé dans lui-même ni dans un de ses sous-dossiers.",
     "INVALID_METHOD": "« {method} » n’est pas une méthode HTTP valide.",
+    "INVALID_BURST": "De 1 à 1 000 envois, de 1 à 100 en parallèle.",
     "INVALID_TIMEOUT": "Le timeout doit être compris entre 1 ms et 1 heure.",
     "INVALID_MAX_REDIRECTS": "Le nombre de redirections doit être compris entre 0 et 100.",
     "HEADER_NAME_REQUIRED": "Un header a une valeur mais pas de nom.",
@@ -369,6 +370,29 @@
       "keep": "La Content-Security-Policy de la page telle qu’écrite : son 'self' ne correspond à rien ici. Clic : ignorée.",
       "ignore": "La Content-Security-Policy de la page laissée de côté ; celle d’Otter s’applique toujours. Clic : adaptée."
     }
+  },
+  "burst": {
+    "menu": "Envoyer plusieurs fois…",
+    "title": "Envoyer plusieurs fois",
+    "count": "Envois",
+    "concurrency": "En parallèle",
+    "hint": "Résolue une fois, comme un envoi simple. Rien n’est ajouté à l’historique, et le script post-requête n’est pas exécuté.",
+    "send": "Envoyer ×{count}",
+    "progress": "{done} / {total} envoyées",
+    "headline": "{count, plural, one {# envoi} other {# envois}}, {concurrency} en parallèle, en {time}",
+    "perSecond": "{rate} réponses/s",
+    "cancelled": "Arrêtée : {count} prévus",
+    "stats": {
+      "min": "Min",
+      "median": "Médiane",
+      "p95": "95e centile",
+      "max": "Max",
+      "avg": "Moyenne"
+    },
+    "start": "Départ",
+    "status": "Statut",
+    "open": "Voir la réponse de l’envoi {n}",
+    "back": "Retour à la rafale (envoi {n})"
   },
   "codegen": {
     "title": "Générer le code",

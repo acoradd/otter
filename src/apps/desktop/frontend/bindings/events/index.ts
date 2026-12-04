@@ -9,6 +9,11 @@ import type {} from "../github.com/wailsapp/wails/v3/internal/eventdata.js";
 import "../github.com/wailsapp/wails/v3/internal/eventcreate.js";
 
 /**
+ * Name of the custom event "burst.progress".
+ */
+export const BurstProgress = "burst.progress";
+
+/**
  * Name of the custom event "environment.changed".
  */
 export const EnvironmentChanged = "environment.changed";

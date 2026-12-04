@@ -1,6 +1,13 @@
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { Events } from '@wailsio/runtime';
-import { HistoryItem, RequestDraft, ResponseView, SendService } from '@bindings/apps/desktop';
+import {
+  BurstProgress,
+  BurstView,
+  HistoryItem,
+  RequestDraft,
+  ResponseView,
+  SendService,
+} from '@bindings/apps/desktop';
 
 import { WorkspaceStore } from './workspace.store';
 import { BackendError, backendError } from './backend-error';
@@ -13,6 +20,18 @@ export interface SendState {
   /** The response comes from the history, not the last send. */
   fromHistory: boolean;
   history: HistoryItem[];
+  /** The last burst (the same request sent many times), null after a single send. */
+  burst: BurstView | null;
+  /** A burst is running: how far it is. */
+  progress: BurstProgress | null;
+  /** The run of the burst whose response is shown; null shows the burst. */
+  burstRun: number | null;
+}
+
+/** How many times, and how many at once, a burst sends the request. */
+export interface BurstOptions {
+  count: number;
+  concurrency: number;
 }
 
 const EMPTY: SendState = {
@@ -21,7 +40,13 @@ const EMPTY: SendState = {
   error: null,
   fromHistory: false,
   history: [],
+  burst: null,
+  progress: null,
+  burstRun: null,
 };
+
+/** No burst shown: what a single send or the history leaves. */
+const NO_BURST = { burst: null, progress: null, burstRun: null };
 
 /**
  * Sends requests and keeps, per request, the last response and the history.
@@ -31,14 +56,24 @@ const EMPTY: SendState = {
 export class SendStore {
   private readonly workspaces = inject(WorkspaceStore);
   private readonly states = signal<ReadonlyMap<number, SendState>>(new Map());
+  /** The last burst's options, offered again. */
+  readonly burstOptions = signal<BurstOptions>({ count: 10, concurrency: 10 });
 
   constructor() {
-    const off = Events.On('history.changed', (e) => {
-      if (this.states().has(e.data)) {
-        void this.loadHistory(e.data);
-      }
-    });
-    inject(DestroyRef).onDestroy(off);
+    const offs = [
+      Events.On('history.changed', (e) => {
+        if (this.states().has(e.data)) {
+          void this.loadHistory(e.data);
+        }
+      }),
+      Events.On('burst.progress', (e) => {
+        const p = e.data as BurstProgress;
+        if (this.state(p.key).progress) {
+          this.set(p.key, { progress: p });
+        }
+      }),
+    ];
+    inject(DestroyRef).onDestroy(() => offs.forEach((off) => off()));
   }
 
   state(requestId: number): SendState {
@@ -50,7 +85,7 @@ export class SendStore {
     if (this.state(requestId).sending) {
       return;
     }
-    this.set(requestId, { sending: true, error: null });
+    this.set(requestId, { sending: true, error: null, ...NO_BURST });
     try {
       // A negative id is a request not saved yet, of the open workspace.
       const response =
@@ -66,6 +101,58 @@ export class SendStore {
         fromHistory: false,
       });
     }
+  }
+
+  /**
+   * Sends the draft count times, concurrency at once (SendService.SendBurst):
+   * the panel then shows the burst, and each response on demand.
+   */
+  async sendBurst(requestId: number, draft: RequestDraft, options: BurstOptions): Promise<void> {
+    if (this.state(requestId).sending) {
+      return;
+    }
+    this.burstOptions.set(options);
+    this.set(requestId, {
+      sending: true,
+      error: null,
+      response: null,
+      fromHistory: false,
+      burst: null,
+      burstRun: null,
+      progress: { key: requestId, done: 0, total: options.count },
+    });
+    try {
+      const burst = await SendService.SendBurst(
+        this.workspaces.currentId(),
+        requestId,
+        draft,
+        options.count,
+        options.concurrency,
+      );
+      this.set(requestId, { sending: false, burst, progress: null });
+    } catch (err) {
+      this.set(requestId, { sending: false, progress: null, error: backendError(err) });
+    }
+  }
+
+  /** Shows the response of a run of the burst. */
+  async openBurstRun(requestId: number, index: number): Promise<void> {
+    try {
+      const response = await SendService.GetBurstResponse(requestId, index);
+      this.set(requestId, {
+        response,
+        burstRun: index,
+        fromHistory: false,
+        error: response.error ? { code: response.error } : null,
+      });
+    } catch (err) {
+      this.set(requestId, { error: backendError(err) });
+    }
+  }
+
+  /** Back from a run to the burst. */
+  closeBurstRun(requestId: number): void {
+    this.set(requestId, { burstRun: null, response: null, error: null });
   }
 
   cancel(requestId: number): void {
@@ -92,6 +179,7 @@ export class SendStore {
         response,
         error: response.error ? { code: response.error } : null,
         fromHistory: true,
+        ...NO_BURST,
       });
     } catch (err) {
       this.set(requestId, { error: backendError(err) });

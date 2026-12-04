@@ -130,6 +130,7 @@
     "DB_TOO_NEW": "This database was written by a newer version of Otter.",
     "FOLDER_CYCLE": "A folder cannot move into itself or one of its subfolders.",
     "INVALID_METHOD": "“{method}” is not a valid HTTP method.",
+    "INVALID_BURST": "Send from 1 to 1,000 times, from 1 to 100 at once.",
     "INVALID_TIMEOUT": "The timeout must be between 1 ms and 1 hour.",
     "INVALID_MAX_REDIRECTS": "The maximum number of redirects must be between 0 and 100.",
     "HEADER_NAME_REQUIRED": "A header has a value but no name.",
@@ -369,6 +370,29 @@
       "keep": "The page's Content-Security-Policy as written: its 'self' matches nothing here. Click: ignored.",
       "ignore": "The page's Content-Security-Policy left out; Otter's still applies. Click: adapted."
     }
+  },
+  "burst": {
+    "menu": "Send several times…",
+    "title": "Send several times",
+    "count": "Sends",
+    "concurrency": "At once",
+    "hint": "Resolved once, like a single send. Not added to the history; the post-request script does not run.",
+    "send": "Send ×{count}",
+    "progress": "{done} / {total} sent",
+    "headline": "{count, plural, one {# send} other {# sends}}, {concurrency} at once, in {time}",
+    "perSecond": "{rate} responses/s",
+    "cancelled": "Stopped: {count} planned",
+    "stats": {
+      "min": "Min",
+      "median": "Median",
+      "p95": "95th percentile",
+      "max": "Max",
+      "avg": "Average"
+    },
+    "start": "Start",
+    "status": "Status",
+    "open": "Show the response of send {n}",
+    "back": "Back to the burst (send {n})"
   },
   "codegen": {
     "title": "Generate code",

@@ -35,7 +35,7 @@ checksums file next to the files.
   release is found, a dialog with the notes, "Install and restart" with the
   download progress. `UpdateService` drives the updater and reports its
   state as error codes and `update.changed`.
-- Checks: 10 s after start, then every 12 hours, unless turned off in the
+- Checks: at launch, then every 12 hours, unless turned off in the
   settings menu ("Check for updates automatically", setting `updateCheck`);
   "Check now" any time. Nothing is downloaded before the user asks.
 - An app the user cannot replace (installed from the `.deb` in `/usr/bin`)

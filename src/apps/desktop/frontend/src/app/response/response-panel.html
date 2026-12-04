@@ -1,347 +1,364 @@
 <ng-container *transloco="let t">
-  <header class="summary">
-    @if (state().sending) {
-      <span class="sending" role="status">{{ t('response.sending') }}</span>
-    } @else if (response(); as r) {
-      @if (r.error) {
-        <span class="status s5">{{ t('response.failed') }}</span>
-      } @else {
-        <span class="status" [class]="'status ' + statusClass()"
-          >{{ r.status }} {{ r.statusText }}</span
-        >
-        <span class="metric" [attr.title]="t('response.duration')">{{
-          duration(r.durationMs)
-        }}</span>
-        <span class="metric" [attr.title]="t('response.size')">
-          {{ bytes(r.size) }}
-          @if (r.encoding && r.wireSize !== r.size) {
-            <small>{{
-              t('response.compressed', { size: bytes(r.wireSize), encoding: r.encoding })
-            }}</small>
-          }
-        </span>
-        @if (r.scriptError) {
-          <span class="script bad">✗ {{ t('response.scriptFailed') }}</span>
-        } @else if (r.scriptVars?.length) {
-          <span class="script ok">
-            ✓ {{ t('response.script') }}
-            @for (v of r.scriptVars; track v) {
-              <code>{{ v }}</code>
-            }
-            {{ t('response.scriptSet', { count: r.scriptVars!.length }) }}
-          </span>
-        }
-      }
-      @if (state().fromHistory) {
-        <span class="pill muted">{{
-          t('response.fromHistory', { when: dateTime(r.sentAt) })
-        }}</span>
-      }
+  @if (burstShown()) {
+    <app-burst-view
+      [burst]="state().burst"
+      [progress]="state().progress"
+      (opened)="openRun($event)"
+    />
+  } @else {
+    @if (state().burst && state().burstRun !== null) {
+      <button type="button" class="btn small back" (click)="closeRun()">
+        ← {{ t('burst.back', { n: state().burstRun! + 1 }) }}
+      </button>
     }
-    <span class="spacer"></span>
-    <nav class="tabs" role="tablist">
-      <button
-        type="button"
-        role="tab"
-        [class.active]="section() === 'body'"
-        (click)="section.set('body')"
-      >
-        {{ t('response.body') }}
-      </button>
-      <button
-        type="button"
-        role="tab"
-        [class.active]="section() === 'headers'"
-        (click)="section.set('headers')"
-      >
-        {{ t('response.headers') }}
-        @if (response()?.headers?.length) {
-          <span class="count">{{ response()!.headers!.length }}</span>
+    <header class="summary">
+      @if (state().sending) {
+        <span class="sending" role="status">{{ t('response.sending') }}</span>
+      } @else if (response(); as r) {
+        @if (r.error) {
+          <span class="status s5">{{ t('response.failed') }}</span>
+        } @else {
+          <span class="status" [class]="'status ' + statusClass()"
+            >{{ r.status }} {{ r.statusText }}</span
+          >
+          <span class="metric" [attr.title]="t('response.duration')">{{
+            duration(r.durationMs)
+          }}</span>
+          <span class="metric" [attr.title]="t('response.size')">
+            {{ bytes(r.size) }}
+            @if (r.encoding && r.wireSize !== r.size) {
+              <small>{{
+                t('response.compressed', { size: bytes(r.wireSize), encoding: r.encoding })
+              }}</small>
+            }
+          </span>
+          @if (r.scriptError) {
+            <span class="script bad">✗ {{ t('response.scriptFailed') }}</span>
+          } @else if (r.scriptVars?.length) {
+            <span class="script ok">
+              ✓ {{ t('response.script') }}
+              @for (v of r.scriptVars; track v) {
+                <code>{{ v }}</code>
+              }
+              {{ t('response.scriptSet', { count: r.scriptVars!.length }) }}
+            </span>
+          }
         }
-      </button>
-      <button
-        type="button"
-        role="tab"
-        [class.active]="section() === 'sent'"
-        (click)="section.set('sent')"
-      >
-        {{ t('response.sent') }}
-      </button>
-      @if (response()?.redirects?.length) {
-        <button
-          type="button"
-          role="tab"
-          [class.active]="section() === 'redirects'"
-          (click)="section.set('redirects')"
-        >
-          {{ t('response.redirects') }}
-          <span class="count">{{ response()!.redirects!.length }}</span>
-        </button>
+        @if (state().fromHistory) {
+          <span class="pill muted">{{
+            t('response.fromHistory', { when: dateTime(r.sentAt) })
+          }}</span>
+        }
       }
-      @if (response()?.console?.length || response()?.scriptError) {
+      <span class="spacer"></span>
+      <nav class="tabs" role="tablist">
         <button
           type="button"
           role="tab"
-          [class.active]="section() === 'console'"
-          (click)="section.set('console')"
+          [class.active]="section() === 'body'"
+          (click)="section.set('body')"
         >
-          {{ t('response.console') }}
-          @if (response()?.scriptError) {
-            <span class="count bad" [attr.title]="t('errors.' + response()!.scriptError)">!</span>
-          } @else {
-            <span class="count">{{ response()!.console!.length }}</span>
+          {{ t('response.body') }}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [class.active]="section() === 'headers'"
+          (click)="section.set('headers')"
+        >
+          {{ t('response.headers') }}
+          @if (response()?.headers?.length) {
+            <span class="count">{{ response()!.headers!.length }}</span>
           }
         </button>
-      }
-      <button
-        type="button"
-        role="tab"
-        [class.active]="section() === 'history'"
-        (click)="section.set('history')"
-      >
-        {{ t('response.history') }}
-        @if (state().history.length) {
-          <span class="count">{{ state().history.length }}</span>
+        <button
+          type="button"
+          role="tab"
+          [class.active]="section() === 'sent'"
+          (click)="section.set('sent')"
+        >
+          {{ t('response.sent') }}
+        </button>
+        @if (response()?.redirects?.length) {
+          <button
+            type="button"
+            role="tab"
+            [class.active]="section() === 'redirects'"
+            (click)="section.set('redirects')"
+          >
+            {{ t('response.redirects') }}
+            <span class="count">{{ response()!.redirects!.length }}</span>
+          </button>
         }
+        @if (response()?.console?.length || response()?.scriptError) {
+          <button
+            type="button"
+            role="tab"
+            [class.active]="section() === 'console'"
+            (click)="section.set('console')"
+          >
+            {{ t('response.console') }}
+            @if (response()?.scriptError) {
+              <span class="count bad" [attr.title]="t('errors.' + response()!.scriptError)">!</span>
+            } @else {
+              <span class="count">{{ response()!.console!.length }}</span>
+            }
+          </button>
+        }
+        <button
+          type="button"
+          role="tab"
+          [class.active]="section() === 'history'"
+          (click)="section.set('history')"
+        >
+          {{ t('response.history') }}
+          @if (state().history.length) {
+            <span class="count">{{ state().history.length }}</span>
+          }
+        </button>
+      </nav>
+      <button type="button" class="btn small copy" (click)="copyCurl()">
+        {{ t(copied() ? 'response.curlCopied' : 'response.copyCurl') }}
       </button>
-    </nav>
-    <button type="button" class="btn small copy" (click)="copyCurl()">
-      {{ t(copied() ? 'response.curlCopied' : 'response.copyCurl') }}
-    </button>
-  </header>
+    </header>
 
-  @if (state().error; as err) {
-    <div class="alert" role="alert">{{ t(errorKey(err.code), err.params ?? {}) }}</div>
-  }
+    @if (state().error; as err) {
+      <div class="alert" role="alert">{{ t(errorKey(err.code), err.params ?? {}) }}</div>
+    }
 
-  <section class="content" role="tabpanel">
-    @switch (section()) {
-      @case ('body') {
-        @if (!response() && !state().sending && !state().error) {
-          <div class="no-response">
-            <p>{{ t('response.none') }}</p>
-            <p class="hint">{{ t('response.sendHint', { key: mod + ' ↵' }) }}</p>
-          </div>
-        }
-        @if (response(); as r) {
-          @switch (r.bodyKind) {
-            @case ('text') {
-              <div class="body-bar">
-                @if (formattable()) {
-                  <div class="seg small">
-                    <button
-                      type="button"
-                      [class.active]="pretty() && !preview()"
-                      (click)="pretty.set(true); preview.set(false)"
-                    >
-                      {{ t('response.pretty') }}
-                    </button>
-                    <button
-                      type="button"
-                      [class.active]="!pretty() && !preview()"
-                      (click)="pretty.set(false); preview.set(false)"
-                    >
-                      {{ t('response.raw') }}
-                    </button>
-                    @if (language() === 'html') {
-                      <button type="button" [class.active]="preview()" (click)="preview.set(true)">
-                        {{ t('response.preview') }}
+    <section class="content" role="tabpanel">
+      @switch (section()) {
+        @case ('body') {
+          @if (!response() && !state().sending && !state().error) {
+            <div class="no-response">
+              <p>{{ t('response.none') }}</p>
+              <p class="hint">{{ t('response.sendHint', { key: mod + ' ↵' }) }}</p>
+            </div>
+          }
+          @if (response(); as r) {
+            @switch (r.bodyKind) {
+              @case ('text') {
+                <div class="body-bar">
+                  @if (formattable()) {
+                    <div class="seg small">
+                      <button
+                        type="button"
+                        [class.active]="pretty() && !preview()"
+                        (click)="pretty.set(true); preview.set(false)"
+                      >
+                        {{ t('response.pretty') }}
+                      </button>
+                      <button
+                        type="button"
+                        [class.active]="!pretty() && !preview()"
+                        (click)="pretty.set(false); preview.set(false)"
+                      >
+                        {{ t('response.raw') }}
+                      </button>
+                      @if (language() === 'html') {
+                        <button
+                          type="button"
+                          [class.active]="preview()"
+                          (click)="preview.set(true)"
+                        >
+                          {{ t('response.preview') }}
+                        </button>
+                      }
+                    </div>
+                  }
+                  @if (previewing()) {
+                    @if (page().scripts) {
+                      <button
+                        type="button"
+                        class="toggle"
+                        [class.on]="scripts()"
+                        [attr.aria-pressed]="scripts()"
+                        [attr.title]="t('response.scriptsHint')"
+                        (click)="scripts.set(!scripts())"
+                      >
+                        {{ t('response.badges.scripts', { count: page().scripts }) }}
                       </button>
                     }
-                  </div>
-                }
-                @if (previewing()) {
-                  @if (page().scripts) {
-                    <button
-                      type="button"
-                      class="toggle"
-                      [class.on]="scripts()"
-                      [attr.aria-pressed]="scripts()"
-                      [attr.title]="t('response.scriptsHint')"
-                      (click)="scripts.set(!scripts())"
-                    >
-                      {{ t('response.badges.scripts', { count: page().scripts }) }}
-                    </button>
-                  }
-                  @if (page().resources) {
-                    <button
-                      type="button"
-                      class="toggle"
-                      [class.on]="resources()"
-                      [attr.aria-pressed]="resources()"
-                      [attr.title]="t('response.resourcesHint')"
-                      (click)="resources.set(!resources())"
-                    >
-                      {{ t('response.badges.resources', { count: page().resources }) }}
-                    </button>
-                  }
-                  @if (page().csp) {
-                    <button
-                      type="button"
-                      class="toggle on"
-                      [attr.title]="t('response.cspHints.' + pageCsp())"
-                      (click)="nextCsp()"
-                    >
-                      {{ t('response.badges.csp.' + pageCsp()) }}
-                    </button>
-                  }
-                }
-                @if (format().detected) {
-                  <span
-                    class="pill muted"
-                    [attr.title]="
-                      t('response.detectedHint', { type: response()!.contentType || '?' })
-                    "
-                  >
-                    {{
-                      t('response.detected', { format: t('response.formats.' + format().format) })
-                    }}
-                  </span>
-                }
-                <span class="spacer"></span>
-                @if (r.saveable) {
-                  <button type="button" class="btn" (click)="save()">
-                    {{ t('response.save') }}
-                  </button>
-                }
-              </div>
-              @if (previewing()) {
-                <!-- Two iframes: a sandbox only applies to what loads after it is set. -->
-                @if (scripts()) {
-                  <iframe
-                    class="html-preview"
-                    sandbox="allow-scripts"
-                    [srcdoc]="previewDoc()"
-                    [title]="t('response.preview')"
-                  ></iframe>
-                } @else {
-                  <iframe
-                    class="html-preview"
-                    sandbox=""
-                    [srcdoc]="previewDoc()"
-                    [title]="t('response.preview')"
-                  ></iframe>
-                }
-              } @else {
-                <app-code-editor
-                  class="code"
-                  [value]="body()"
-                  [language]="language()"
-                  [readOnly]="true"
-                  [wrap]="true"
-                  [label]="t('response.body')"
-                />
-              }
-            }
-            @case ('empty') {
-              @if (!r.error) {
-                <p class="empty">{{ t('response.noBody') }}</p>
-              }
-            }
-            @default {
-              <div class="empty file-body">
-                <p>
-                  {{
-                    t(r.bodyKind === 'large' ? 'response.large' : 'response.binary', {
-                      size: bytes(r.size),
-                      type: r.contentType || '?',
-                    })
-                  }}
-                </p>
-                @if (r.saveable) {
-                  <button type="button" class="btn primary" (click)="save()">
-                    {{ t('response.save') }}
-                  </button>
-                } @else {
-                  <p class="hint">{{ t('response.notKept') }}</p>
-                }
-              </div>
-            }
-          }
-          @if (saved()) {
-            <p class="hint saved">{{ t('response.savedTo', { path: saved() }) }}</p>
-          }
-        }
-      }
-      @case ('headers') {
-        <table class="grid-table readonly">
-          <tbody>
-            @for (h of response()?.headers ?? []; track $index) {
-              <tr>
-                <td class="key mono">{{ h.key }}</td>
-                <td class="mono">{{ h.value }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      }
-      @case ('sent') {
-        @if (response(); as r) {
-          <p class="mono request-line">{{ r.method }} {{ r.url }}</p>
-        }
-        <table class="grid-table readonly">
-          <tbody>
-            @for (h of response()?.sentHeaders ?? []; track $index) {
-              <tr>
-                <td class="key mono">{{ h.key }}</td>
-                <td class="mono">{{ h.value }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      }
-      @case ('redirects') {
-        <ol class="redirects">
-          @for (r of response()?.redirects ?? []; track $index) {
-            <li class="mono">
-              <span class="status s3">{{ r.status }}</span> {{ r.url }} → {{ r.location }}
-            </li>
-          }
-        </ol>
-      }
-      @case ('console') {
-        @if (response()?.scriptError; as code) {
-          <div class="alert" role="alert">{{ t('errors.' + code) }}</div>
-        }
-        <ol class="console" [attr.aria-label]="t('response.console')">
-          @for (line of response()?.console ?? []; track $index) {
-            <li [class]="'line ' + line.level">
-              @if (line.level === 'set') {
-                <span class="tag">{{ t('response.varSet') }}</span>
-              }
-              <span class="message">{{ line.message }}</span>
-            </li>
-          }
-        </ol>
-      }
-      @case ('history') {
-        @if (state().history.length) {
-          <table class="grid-table history">
-            <tbody>
-              @for (h of state().history; track h.id) {
-                <tr [class.current]="response()?.id === h.id" (click)="show(h.id)">
-                  <td class="when">{{ dateTime(h.sentAt) }}</td>
-                  <td class="mono method">{{ h.method }}</td>
-                  <td>
-                    @if (h.error) {
-                      <span class="status s5">{{ t(errorKey(h.error), {}) }}</span>
-                    } @else {
-                      <span class="status" [class]="'status ' + classOf(h.status)">{{
-                        h.status
-                      }}</span>
+                    @if (page().resources) {
+                      <button
+                        type="button"
+                        class="toggle"
+                        [class.on]="resources()"
+                        [attr.aria-pressed]="resources()"
+                        [attr.title]="t('response.resourcesHint')"
+                        (click)="resources.set(!resources())"
+                      >
+                        {{ t('response.badges.resources', { count: page().resources }) }}
+                      </button>
                     }
-                  </td>
-                  <td class="mono url" [attr.title]="h.url">{{ h.url }}</td>
-                  <td class="num">{{ duration(h.durationMs) }}</td>
-                  <td class="num">{{ bytes(h.size) }}</td>
+                    @if (page().csp) {
+                      <button
+                        type="button"
+                        class="toggle on"
+                        [attr.title]="t('response.cspHints.' + pageCsp())"
+                        (click)="nextCsp()"
+                      >
+                        {{ t('response.badges.csp.' + pageCsp()) }}
+                      </button>
+                    }
+                  }
+                  @if (format().detected) {
+                    <span
+                      class="pill muted"
+                      [attr.title]="
+                        t('response.detectedHint', { type: response()!.contentType || '?' })
+                      "
+                    >
+                      {{
+                        t('response.detected', { format: t('response.formats.' + format().format) })
+                      }}
+                    </span>
+                  }
+                  <span class="spacer"></span>
+                  @if (r.saveable) {
+                    <button type="button" class="btn" (click)="save()">
+                      {{ t('response.save') }}
+                    </button>
+                  }
+                </div>
+                @if (previewing()) {
+                  <!-- Two iframes: a sandbox only applies to what loads after it is set. -->
+                  @if (scripts()) {
+                    <iframe
+                      class="html-preview"
+                      sandbox="allow-scripts"
+                      [srcdoc]="previewDoc()"
+                      [title]="t('response.preview')"
+                    ></iframe>
+                  } @else {
+                    <iframe
+                      class="html-preview"
+                      sandbox=""
+                      [srcdoc]="previewDoc()"
+                      [title]="t('response.preview')"
+                    ></iframe>
+                  }
+                } @else {
+                  <app-code-editor
+                    class="code"
+                    [value]="body()"
+                    [language]="language()"
+                    [readOnly]="true"
+                    [wrap]="true"
+                    [label]="t('response.body')"
+                  />
+                }
+              }
+              @case ('empty') {
+                @if (!r.error) {
+                  <p class="empty">{{ t('response.noBody') }}</p>
+                }
+              }
+              @default {
+                <div class="empty file-body">
+                  <p>
+                    {{
+                      t(r.bodyKind === 'large' ? 'response.large' : 'response.binary', {
+                        size: bytes(r.size),
+                        type: r.contentType || '?',
+                      })
+                    }}
+                  </p>
+                  @if (r.saveable) {
+                    <button type="button" class="btn primary" (click)="save()">
+                      {{ t('response.save') }}
+                    </button>
+                  } @else {
+                    <p class="hint">{{ t('response.notKept') }}</p>
+                  }
+                </div>
+              }
+            }
+            @if (saved()) {
+              <p class="hint saved">{{ t('response.savedTo', { path: saved() }) }}</p>
+            }
+          }
+        }
+        @case ('headers') {
+          <table class="grid-table readonly">
+            <tbody>
+              @for (h of response()?.headers ?? []; track $index) {
+                <tr>
+                  <td class="key mono">{{ h.key }}</td>
+                  <td class="mono">{{ h.value }}</td>
                 </tr>
               }
             </tbody>
           </table>
-        } @else {
-          <p class="empty">{{ t('response.noHistory') }}</p>
+        }
+        @case ('sent') {
+          @if (response(); as r) {
+            <p class="mono request-line">{{ r.method }} {{ r.url }}</p>
+          }
+          <table class="grid-table readonly">
+            <tbody>
+              @for (h of response()?.sentHeaders ?? []; track $index) {
+                <tr>
+                  <td class="key mono">{{ h.key }}</td>
+                  <td class="mono">{{ h.value }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+        @case ('redirects') {
+          <ol class="redirects">
+            @for (r of response()?.redirects ?? []; track $index) {
+              <li class="mono">
+                <span class="status s3">{{ r.status }}</span> {{ r.url }} → {{ r.location }}
+              </li>
+            }
+          </ol>
+        }
+        @case ('console') {
+          @if (response()?.scriptError; as code) {
+            <div class="alert" role="alert">{{ t('errors.' + code) }}</div>
+          }
+          <ol class="console" [attr.aria-label]="t('response.console')">
+            @for (line of response()?.console ?? []; track $index) {
+              <li [class]="'line ' + line.level">
+                @if (line.level === 'set') {
+                  <span class="tag">{{ t('response.varSet') }}</span>
+                }
+                <span class="message">{{ line.message }}</span>
+              </li>
+            }
+          </ol>
+        }
+        @case ('history') {
+          @if (state().history.length) {
+            <table class="grid-table history">
+              <tbody>
+                @for (h of state().history; track h.id) {
+                  <tr [class.current]="response()?.id === h.id" (click)="show(h.id)">
+                    <td class="when">{{ dateTime(h.sentAt) }}</td>
+                    <td class="mono method">{{ h.method }}</td>
+                    <td>
+                      @if (h.error) {
+                        <span class="status s5">{{ t(errorKey(h.error), {}) }}</span>
+                      } @else {
+                        <span class="status" [class]="'status ' + classOf(h.status)">{{
+                          h.status
+                        }}</span>
+                      }
+                    </td>
+                    <td class="mono url" [attr.title]="h.url">{{ h.url }}</td>
+                    <td class="num">{{ duration(h.durationMs) }}</td>
+                    <td class="num">{{ bytes(h.size) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <p class="empty">{{ t('response.noHistory') }}</p>
+          }
         }
       }
-    }
-  </section>
+    </section>
+  }
 </ng-container>

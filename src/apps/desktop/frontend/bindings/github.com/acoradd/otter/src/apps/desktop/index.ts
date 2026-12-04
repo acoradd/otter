@@ -37,6 +37,10 @@ export {
 export type {
     AppInfo,
     BodyFieldRow,
+    BurstCount,
+    BurstProgress,
+    BurstRun,
+    BurstView,
     CodeOptions,
     CodeView,
     CurlDraft,

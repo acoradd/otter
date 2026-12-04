@@ -109,12 +109,15 @@ type SendService struct {
 	jars     map[int64]*httpx.Jar
 	bodies   map[int64][]byte
 	order    []int64
+	// bursts are the responses of the last burst of each request, by run.
+	bursts map[int64]map[int]ResponseView
 }
 
 func NewSendService(db *store.DB, preview *PreviewService, emit func(string, any), now func() time.Time, dialogs Dialogs) *SendService {
 	return &SendService{
 		db: db, preview: preview, emit: emit, now: now, dialogs: dialogs,
 		inflight: map[int64]context.CancelFunc{}, jars: map[int64]*httpx.Jar{}, bodies: map[int64][]byte{},
+		bursts:        map[int64]map[int]ResponseView{},
 		scriptTimeout: script.DefaultTimeout,
 	}
 }

@@ -396,6 +396,8 @@ Pas d'écran de résolution dédié. Le `Preview` alimente directement l'interfa
 
 ---
 
+- **Envoyer plusieurs fois** (menu à côté d'« Envoyer ») : la même requête envoyée N fois (1 à 1 000), M en parallèle (1 à 100), résolue une fois comme un envoi simple, annulable. Le panneau de réponse montre l'avancement, puis les statuts et erreurs comptés, les durées (min, médiane, 95e centile, max, moyenne), les réponses par seconde et chaque envoi, dont la réponse s'ouvre au clic (gardée en mémoire seulement). Rien ne va dans l'historique et le script post-requête n'est pas exécuté (les variables runtime se marcheraient dessus).
+
 ## 8. Script post-request
 
 Exécuté dans `goja` après réception de la réponse, uniquement si `post_script` n'est pas vide.

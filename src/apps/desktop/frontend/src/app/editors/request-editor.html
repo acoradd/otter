@@ -65,15 +65,68 @@
           {{ t('response.cancel') }}
         </button>
       } @else {
-        <button
-          type="button"
-          class="btn primary send"
-          [attr.title]="t('response.sendShortcut')"
-          (click)="send()"
-        >
-          {{ t('response.send') }}
-          <kbd>{{ mod }} ↵</kbd>
-        </button>
+        <div class="send-group">
+          <button
+            type="button"
+            class="btn primary send"
+            [attr.title]="t('response.sendShortcut')"
+            (click)="send()"
+          >
+            {{ t('response.send') }}
+            <kbd>{{ mod }} ↵</kbd>
+          </button>
+          <button
+            type="button"
+            class="btn primary send-more"
+            aria-haspopup="dialog"
+            [attr.aria-expanded]="burstOpen()"
+            [attr.aria-label]="t('burst.menu')"
+            [attr.title]="t('burst.menu')"
+            (click)="burstOpen.set(!burstOpen())"
+          >
+            <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 4l3 3 3-3" /></svg>
+          </button>
+          @if (burstOpen()) {
+            <div class="pop-backdrop" (click)="burstOpen.set(false)"></div>
+            <form
+              class="burst-pop"
+              role="dialog"
+              [attr.aria-label]="t('burst.title')"
+              (submit)="$event.preventDefault(); sendBurst()"
+              (keydown.escape)="burstOpen.set(false)"
+            >
+              <strong>{{ t('burst.title') }}</strong>
+              <label class="field">
+                <span>{{ t('burst.count') }}</span>
+                <input
+                  class="input"
+                  type="number"
+                  min="1"
+                  max="1000"
+                  [value]="burstCount()"
+                  (input)="burstCount.set(number($any($event.target).value, burstCount()))"
+                />
+              </label>
+              <label class="field">
+                <span>{{ t('burst.concurrency') }}</span>
+                <input
+                  class="input"
+                  type="number"
+                  min="1"
+                  max="100"
+                  [value]="burstConcurrency()"
+                  (input)="
+                    burstConcurrency.set(number($any($event.target).value, burstConcurrency()))
+                  "
+                />
+              </label>
+              <p class="hint">{{ t('burst.hint') }}</p>
+              <button type="submit" class="btn primary" [disabled]="!burstValid()">
+                {{ t('burst.send', { count: burstCount() }) }}
+              </button>
+            </form>
+          }
+        </div>
       }
     </div>
 

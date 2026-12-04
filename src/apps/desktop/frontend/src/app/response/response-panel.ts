@@ -13,6 +13,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { Clipboard, System } from '@wailsio/runtime';
 import { CodeService, RequestDraft } from '@bindings/apps/desktop';
 
+import { BurstView } from './burst-view';
 import { CodeEditor, CodeLanguage } from '../code-editor/code-editor';
 import { errorKey } from '../core/error-key';
 import { formatBytes, formatDateTime, formatDuration, prettyJson } from '../core/format';
@@ -28,7 +29,7 @@ type Section = 'body' | 'headers' | 'sent' | 'redirects' | 'console' | 'history'
 /** The response of a request: status, timing, size, then body, headers, what was sent, redirects, history. */
 @Component({
   selector: 'app-response-panel',
-  imports: [TranslocoDirective, CodeEditor],
+  imports: [TranslocoDirective, CodeEditor, BurstView],
   templateUrl: './response-panel.html',
   styleUrl: './response-panel.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -84,6 +85,11 @@ export class ResponsePanel {
   protected readonly saved = signal('');
   protected readonly state = computed(() => this.sends.state(this.requestId()));
   protected readonly response = computed(() => this.state().response);
+  /** A burst runs, or its summary is shown (no run opened). */
+  protected readonly burstShown = computed(() => {
+    const s = this.state();
+    return !!s.progress || (!!s.burst && s.burstRun === null);
+  });
   protected readonly statusClass = computed(() => this.classOf(this.response()?.status ?? 0));
   /** The format: from the Content-Type, else recognized in the content. */
   protected readonly format = computed(() => {
@@ -182,6 +188,16 @@ export class ResponsePanel {
     if (r) {
       this.saved.set(await this.sends.saveBody(this.requestId(), r.id));
     }
+  }
+
+  protected openRun(index: number): void {
+    this.saved.set('');
+    this.section.set('body');
+    void this.sends.openBurstRun(this.requestId(), index);
+  }
+
+  protected closeRun(): void {
+    this.sends.closeBurstRun(this.requestId());
   }
 
   protected show(entryId: number): void {

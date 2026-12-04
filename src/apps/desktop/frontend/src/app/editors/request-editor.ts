@@ -79,6 +79,17 @@ export class RequestEditor {
   protected readonly split = computed(
     () => this.dragged() ?? this.settings.value()?.responseSplit ?? 55,
   );
+  /** The "send many times" form is open. */
+  protected readonly burstOpen = signal(false);
+  protected readonly burstCount = signal(this.sends.burstOptions().count);
+  protected readonly burstConcurrency = signal(this.sends.burstOptions().concurrency);
+  protected readonly burstValid = computed(
+    () =>
+      this.burstCount() >= 1 &&
+      this.burstCount() <= 1000 &&
+      this.burstConcurrency() >= 1 &&
+      this.burstConcurrency() <= 100,
+  );
   /** The Generate code panel is open. */
   protected readonly codeOpen = signal(false);
   /** The notice after a cURL paste: what was ignored, and the draft to go back to. */
@@ -247,6 +258,18 @@ export class RequestEditor {
 
   send(): void {
     void this.sends.send(this.tab().id, this.draft());
+  }
+
+  /** Sends the request many times at once; the response panel shows the burst. */
+  protected sendBurst(): void {
+    if (!this.burstValid()) {
+      return;
+    }
+    this.burstOpen.set(false);
+    void this.sends.sendBurst(this.tab().id, this.draft(), {
+      count: this.burstCount(),
+      concurrency: this.burstConcurrency(),
+    });
   }
 
   protected cancel(): void {

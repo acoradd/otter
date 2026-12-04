@@ -43,6 +43,7 @@ func init() {
 	application.RegisterEvent[int64](EventHistoryChanged)
 	application.RegisterEvent[[]string](EventFilesDropped)
 	application.RegisterEvent[UpdateState](EventUpdateChanged)
+	application.RegisterEvent[BurstProgress](EventBurstProgress)
 }
 
 func main() {
