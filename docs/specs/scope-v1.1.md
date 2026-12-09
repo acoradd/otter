@@ -74,9 +74,12 @@ console.log(...)          // console de la réponse, section « Avant l'envoi »
 
 ## 4. Dossier synchronisé
 
-### Principe
+### Principe : le dossier fait foi
 
-Un workspace peut être **lié à un dossier**. Otter y écrit la collection en fichiers texte lisibles, et la relit quand les fichiers changent (après un `git pull`, un merge, une édition à la main). SQLite reste la source de vérité de l'appli : il sert l'arbre, la recherche, l'historique ; le dossier en est le reflet versionnable. Git n'est pas piloté par Otter.
+Un workspace peut être **lié à un dossier**. Otter y écrit la collection en fichiers texte lisibles, et la relit quand les fichiers changent (après un `git pull`, un changement de branche, un merge, une édition à la main). Git n'est pas piloté par Otter.
+
+- **Pour la collection d'un workspace lié, le dossier fait foi.** SQLite en est l'index local (arbre, recherche) et garde ce qui ne va jamais dans le dossier : historique, variables runtime, valeurs des secrets, onglets et brouillons non enregistrés.
+- Il n'y a pas de conflit base/dossier : chaque modification faite dans Otter est écrite sur disque pendant la commande elle-même. Après un pull, seul le disque a pu changer : c'est lui qui est appliqué. Les conflits entre versions sont ceux de Git, et c'est Git qui les règle.
 
 ### Format sur disque (natif Otter, sans perte)
 
@@ -86,26 +89,47 @@ Un workspace peut être **lié à un dossier**. Otter y écrit la collection en 
   environments/
     dev.yml                    # variables ; les secrets sont écrits vides (« secret: true »)
   <Dossier>/
-    folder.yml                 # variables, headers, ordre des enfants
-    <Requête>.yml              # une requête par fichier
+    folder.yml                 # uid, variables, headers, ordre des enfants
+    <Requête>.yml              # une requête par fichier, avec son uid
     <Sous-dossier>/…
 ```
 
 - YAML stable : clés dans un ordre fixe, une ligne par header ou variable, pas de valeur par défaut écrite, fin de ligne `\n`, pour des diffs lisibles et des merges simples.
+- **Identifiant stable** : chaque requête et chaque dossier porte un `uid` (UUID v7, nouvelle colonne `uid` sur `request` et `folder`, unique par workspace). L'identifiant entier reste la clé interne de la base ; seul le `uid` est écrit. Il permet de reconnaître une requête renommée ou déplacée (`git mv`, pull) au lieu d'une suppression suivie d'une création : elle garde son historique. Un `uid` en double (fichier copié à la main) : le premier fichier le garde, le second reçoit un nouveau `uid`, réécrit dans le fichier.
 - Noms de fichiers dérivés des noms (caractères interdits remplacés) ; collisions suffixées. L'ordre vient de `folder.yml`, pas des noms.
 - Ce qui n'est pas écrit : historique, variables runtime, valeurs des secrets, réglages réseau du workspace, état de session.
 - Un `.gitignore` n'est pas nécessaire : rien de local n'est écrit dans le dossier.
 
+### État de référence
+
+Table `sync_file`, une ligne par fichier : chemin relatif, date de modification, taille, empreinte SHA-256 du contenu tel qu'Otter l'a écrit ou lu en dernier, `uid` de la requête ou du dossier. C'est l'état de la dernière synchronisation.
+
 ### Écriture
 
-- À chaque commande qui modifie la collection (enregistrer, créer, déplacer, renommer, supprimer), Otter réécrit les seuls fichiers concernés, de façon atomique (fichier temporaire puis renommage).
+- À chaque commande qui modifie la collection (enregistrer, créer, déplacer, renommer, supprimer), Otter réécrit les seuls fichiers concernés, de façon atomique (fichier temporaire puis renommage), et met à jour `sync_file`.
+- **Reprise après plantage** : la commande enregistre en base, dans la même transaction, une ligne « à écrire » (`sync_pending`). Elle est effacée une fois le fichier écrit. Au démarrage, les lignes restantes sont rejouées si le fichier sur disque a toujours son empreinte de référence ; sinon le disque l'emporte et c'est signalé.
 
 ### Lecture
 
-- Otter surveille le dossier (fsnotify). Un changement externe est relu, comparé à la base, et appliqué : requêtes ajoutées, modifiées, supprimées, déplacées. L'arbre et les onglets ouverts sont rafraîchis (`tree.changed`, `request.changed`).
-- **Conflit** : une requête modifiée sur disque alors qu'elle a des changements non enregistrés dans un onglet → l'onglet propose « Garder ma version » ou « Prendre celle du disque ».
-- **Fichier illisible** (marqueurs de conflit Git, YAML invalide) : ignoré, signalé dans une bannière du workspace avec le chemin ; le reste est appliqué.
-- Au démarrage et à la liaison, Otter compare la base et le dossier : si le dossier a changé pendant qu'Otter était fermé, il est relu.
+- **Au démarrage et à la liaison** : parcours du dossier en ne lisant que date et taille ; seuls les fichiers dont l'une a changé sont relus et leur empreinte recalculée. Quelques dizaines de millisecondes pour 10 000 fichiers.
+- **Pendant que l'appli tourne** : surveillance des répertoires (fsnotify, un watch par répertoire, pas par fichier). Les événements sont regroupés environ 300 ms : un pull ou un changement de branche qui touche 500 fichiers devient un seul lot, appliqué dans une seule transaction, avec un seul `tree.changed` par dossier touché ; l'index FTS suit par ses triggers.
+- **Pas d'écho** : un événement dont l'empreinte est celle qu'Otter vient d'écrire est ignoré. Une date changée avec la même empreinte (`touch`, branche au contenu identique) ne met à jour que la date.
+- **Application d'un lot** : dossiers d'abord, puis requêtes. Un `uid` qui disparaît à un endroit et apparaît à un autre est un déplacement ; un `uid` qui disparaît est une suppression ; un nouveau `uid` est une création.
+- Les changements sont **appliqués automatiquement**, sans demander, comme un éditeur de code pour un fichier sans modification en cours. Une notification discrète les résume (« 12 requêtes mises à jour, 2 ajoutées depuis le disque »).
+- **Fichier illisible** (marqueurs de conflit Git, YAML invalide) : ignoré, signalé dans une bannière du workspace avec le chemin ; la base garde la dernière version valide ; le reste du lot est appliqué.
+
+### Brouillons non enregistrés
+
+Les onglets non enregistrés vivent dans la base (`workspace_session`), pas dans le dossier : un pull ou un changement de branche ne les fait jamais perdre.
+
+| Après le changement sur disque | Comportement |
+|---|---|
+| La requête n'a pas changé | Rien, le brouillon reste. |
+| La requête a changé | Bandeau sur l'onglet : « Prendre celle du disque » ou « Garder la mienne ». Rien n'est écrasé sans choix. Garder la sienne puis enregistrer réécrit le fichier (modification locale pour Git). |
+| La requête n'existe plus | Bandeau « Supprimée sur le disque » : enregistrer la recrée, ou fermer l'onglet. |
+
+- Si le disque revient à l'état de départ (retour sur la branche d'origine) avant un choix, le bandeau disparaît.
+- « Prendre celle du disque » garde le brouillon écarté pendant la session : la notification propose « Annuler ».
 
 ### Liaison
 
@@ -157,7 +181,7 @@ Migrations ajoutées (append-only) :
 
 - `request.pre_script TEXT NOT NULL DEFAULT ''`
 - `request.kind TEXT NOT NULL DEFAULT 'http'` et les colonnes propres aux types (`graphql_variables`, `operation_name`, `ws_messages` en JSON, `grpc_target` en JSON…), précisées à l'étape correspondante.
-- `workspace_sync` : `workspace_id`, `path`, `last_scan` (empreintes des fichiers), pour le dossier synchronisé.
+- `request.uid` et `folder.uid` (UUID v7, remplis pour l'existant), `workspace_sync` (`workspace_id`, `path`), `sync_file` (état de référence) et `sync_pending` (écritures à rejouer), pour le dossier synchronisé.
 
 Format natif d'export (`otter`) : version 2, qui ajoute ces champs ; la version 1 reste lue.
 
