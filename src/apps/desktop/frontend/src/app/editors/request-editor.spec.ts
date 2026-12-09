@@ -185,6 +185,28 @@ describe('RequestEditor', () => {
     expect(draft.vars!.map((v) => v.key)).toEqual(['locale', 'page']);
   });
 
+  it('formats the body for its type, and says when it cannot', async () => {
+    demoBackend();
+    const fixture = await openRequest();
+    await tab(fixture, 'Body');
+    const body = () => find(fixture, 'app-code-editor textarea') as HTMLTextAreaElement;
+
+    await type(fixture, body(), '{"id":{{id}},"n":12345678901234567890,"tags":["a"]}');
+    await click(fixture, 'Format');
+    expect(body().value).toBe(
+      '{\n  "id": {{id}},\n  "n": 12345678901234567890,\n  "tags": [\n    "a"\n  ]\n}',
+    );
+
+    await type(fixture, body(), '{"id": 1');
+    await click(fixture, 'Format');
+    expect(body().value).toBe('{"id": 1');
+    expect(text(fixture)).toContain('Not valid JSON: nothing changed.');
+
+    // Text has nothing to format.
+    await click(fixture, 'Text', '[role="radio"]');
+    expect(buttons(fixture, '.format-btn')).toEqual([]);
+  });
+
   it('edits the body by type, keeping file fields for multipart', async () => {
     const backend = demoBackend().on('EditorService.ChooseFile', '/home/ada/avatar.png');
     const fixture = await openRequest();

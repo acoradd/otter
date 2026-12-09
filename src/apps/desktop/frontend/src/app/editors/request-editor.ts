@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
   BodyFieldRow,
@@ -13,6 +21,7 @@ import { SourceKind } from '@bindings/internal/resolve';
 import { System } from '@wailsio/runtime';
 
 import { CodeEditor, CodeLanguage } from '../code-editor/code-editor';
+import { FORMATTABLE, formatBody } from '../core/json-format';
 import { SendStore } from '../core/send.store';
 import { ResponsePanel } from '../response/response-panel';
 import { CodePanel } from '../codegen/code-panel';
@@ -79,6 +88,12 @@ export class RequestEditor {
   protected readonly split = computed(
     () => this.dragged() ?? this.settings.value()?.responseSplit ?? 55,
   );
+  /** The body editor, to format it as an edit (undoable). */
+  private readonly bodyEditor = viewChild<CodeEditor>('bodyEditor');
+  /** The body type can be formatted (JSON, XML). */
+  protected readonly formattable = computed(() => FORMATTABLE.has(this.draft().bodyType));
+  /** The last format failed: the body is not valid for its type. */
+  protected readonly formatFailed = signal(false);
   /** The "send many times" form is open. */
   protected readonly burstOpen = signal(false);
   protected readonly burstCount = signal(this.sends.burstOptions().count);
@@ -185,8 +200,25 @@ export class RequestEditor {
     this.edit({ bodyFields });
   }
 
+  /** Indents the body for its type; Ctrl+Z undoes it. Nothing changes when it is not valid. */
+  protected formatBody(): void {
+    const d = this.draft();
+    if (!FORMATTABLE.has(d.bodyType)) {
+      return;
+    }
+    const pretty = formatBody(d.bodyType, d.body);
+    this.formatFailed.set(pretty === null && d.body.trim() !== '');
+    if (pretty === null || pretty === d.body) {
+      return;
+    }
+    if (!this.bodyEditor()?.replaceAll(pretty)) {
+      this.edit({ body: pretty });
+    }
+  }
+
   /** Changing the body type keeps the other types' content; file fields only travel in multipart. */
   protected setBodyType(bodyType: string): void {
+    this.formatFailed.set(false);
     const fields = this.draft().bodyFields ?? [];
     this.edit({
       bodyType,

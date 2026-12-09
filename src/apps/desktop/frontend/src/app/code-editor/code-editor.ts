@@ -142,6 +142,8 @@ export class CodeEditor {
   /** Variables of the preview: {{name}} is highlighted (red when undefined) and hovered. */
   readonly vars = input<VarMap | null>(null);
   readonly valueChange = output<string>();
+  /** Ctrl+B (Cmd+B) in the editor: format asked, as in Postman. */
+  readonly formatRequested = output<void>();
 
   protected readonly ready = signal(false);
   private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
@@ -236,6 +238,7 @@ export class CodeEditor {
         this.valueChange.emit(this.editor!.getValue());
       }
     });
+    this.editor.addCommand(m.KeyMod.CtrlCmd | m.KeyCode.KeyB, () => this.formatRequested.emit());
     this.decorations = this.editor.createDecorationsCollection();
     hovers.set(this.editor.getModel()!.uri.toString(), (name) =>
       describeVar(this.transloco, name, this.vars()?.get(name)),
@@ -244,6 +247,21 @@ export class CodeEditor {
     this.decorate();
     this.applyTheme();
     this.ready.set(true);
+  }
+
+  /**
+   * Replaces the whole text as an edit, so Ctrl+Z brings the previous text
+   * back; valueChange follows. false while Monaco is not there.
+   */
+  replaceAll(text: string): boolean {
+    const model = this.editor?.getModel();
+    if (!model) {
+      return false;
+    }
+    this.editor!.pushUndoStop();
+    this.editor!.executeEdits('format', [{ range: model.getFullModelRange(), text }]);
+    this.editor!.pushUndoStop();
+    return true;
   }
 
   /** Colours every {{name}}: defined, or in red and wavy when defined nowhere. */

@@ -257,16 +257,33 @@
           />
         }
         @case ('body') {
-          <div class="seg body-types" role="radiogroup" [attr.aria-label]="t('editor.bodyType')">
-            @for (b of bodyTypes; track b) {
+          <div class="body-bar">
+            <div class="seg body-types" role="radiogroup" [attr.aria-label]="t('editor.bodyType')">
+              @for (b of bodyTypes; track b) {
+                <button
+                  type="button"
+                  role="radio"
+                  [attr.aria-checked]="draft().bodyType === b"
+                  [class.active]="draft().bodyType === b"
+                  (click)="setBodyType(b)"
+                >
+                  {{ t('editor.bodyTypes.' + b) }}
+                </button>
+              }
+            </div>
+            @if (formattable()) {
+              @if (formatFailed()) {
+                <span class="format-error" role="status">{{
+                  t('editor.formatFailed', { type: t('editor.bodyTypes.' + draft().bodyType) })
+                }}</span>
+              }
               <button
                 type="button"
-                role="radio"
-                [attr.aria-checked]="draft().bodyType === b"
-                [class.active]="draft().bodyType === b"
-                (click)="setBodyType(b)"
+                class="btn small format-btn"
+                [attr.title]="t('editor.formatShortcut', { key: mod + ' B' })"
+                (click)="formatBody()"
               >
-                {{ t('editor.bodyTypes.' + b) }}
+                {{ t('editor.format') }}
               </button>
             }
           </div>
@@ -305,12 +322,14 @@
             }
             @default {
               <app-code-editor
+                #bodyEditor
                 class="code"
                 [value]="draft().body"
                 [language]="language()"
                 [vars]="vars()"
                 [label]="t('editor.body')"
-                (valueChange)="edit({ body: $event })"
+                (valueChange)="edit({ body: $event }); formatFailed.set(false)"
+                (formatRequested)="formatBody()"
               />
             }
           }
