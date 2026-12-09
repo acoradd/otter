@@ -27,7 +27,7 @@ The interface is in English and French.
 - Export: Otter, OpenAPI, Postman, Bruno
 - Code generation: cURL, PowerShell, fetch, Python, Go, Java, C#, PHP, raw HTTP
 
-The full functional scope is in [docs/specs/scope-v1.md](docs/specs/scope-v1.md)
+The full functional scope is in [docs/specs/scope-v1.md](docs/specs/scope-v1.md) and [docs/specs/scope-v1.1.md](docs/specs/scope-v1.1.md)
 (in French), the mockups in [docs/design/mockups.html](docs/design/mockups.html).
 
 ## Building from source

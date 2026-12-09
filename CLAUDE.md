@@ -1,12 +1,13 @@
 # CLAUDE.md
 
 **Otter**: lightweight desktop HTTP client, an alternative to Postman and Bruno built for large collections (lazy tree, instant full-text search, variable and header resolution shown before sending).
-The functional spec lives in `docs/specs/scope-v1.md`. Read it before any feature work.
+The functional spec lives in `docs/specs/scope-v1.md` (v1, shipped as 1.0.x) and `docs/specs/scope-v1.1.md` (what 1.1 adds). Read both before any feature work.
 
 ## Scope
 
 - **v1**: desktop app, 100 % local. One SQLite database, no account, no cloud sync. UI in English and French.
-- Out of scope for v1 (do not build unless asked): Git integration, collection runner, pre-request scripts, dedicated auth flows (OAuth2, Digest, NTLM), GraphQL, WebSocket, gRPC, SSE.
+- **1.1** (in progress): dynamic variables and pre-request scripts (ADR 0007), a workspace synced with a folder for Git (ADR 0008), GraphQL, WebSocket, SSE and gRPC requests (ADR 0009). Follow its plan step by step.
+- Out of scope (do not build unless asked): collection runner, dedicated auth flows (OAuth2, Digest, NTLM), Git commands run by Otter, cloud sync.
 
 ## Stack
 

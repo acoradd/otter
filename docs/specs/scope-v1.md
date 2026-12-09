@@ -48,6 +48,9 @@ Contraintes :
 
 ### Hors périmètre (v1)
 
+La 1.1 reprend une partie de cette liste : voir `docs/specs/scope-v1.1.md`.
+
+
 - Gestion Git
 - Collection runner
 - Scripts pre-request
