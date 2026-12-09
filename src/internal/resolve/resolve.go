@@ -13,8 +13,8 @@ func Resolve(in Input) Preview {
 	}
 
 	// Variables: what is inherited (no runtime, no current level), then all.
-	p.InheritedVars = resolveVars(varLayers(in, false, false)).list
-	all := resolveVars(varLayers(in, true, true))
+	p.InheritedVars = resolveVars(varLayers(in, false, false), in.Dynamic).list
+	all := resolveVars(varLayers(in, true, true), in.Dynamic)
 	in2 := newInterpolator(all.defs)
 	switch {
 	case in.KeepVariables:
@@ -24,11 +24,19 @@ func Resolve(in Input) Preview {
 	}
 
 	used := map[string][]string{} // variable → where the request uses it
+	var usedOrder []string
+	bodyComputed := false // the body holds a value drawn when sending
 	use := func(where, text string) value {
 		for _, n := range Names(text) {
+			if used[n] == nil {
+				usedOrder = append(usedOrder, n)
+			}
 			used[n] = append(used[n], where)
 		}
 		v := in2.expand(text)
+		if v.computed && (where == "body" || strings.HasPrefix(where, "field:")) {
+			bodyComputed = true
+		}
 		p.Missing = appendAll(p.Missing, v.missing)
 		for _, c := range v.cyclic {
 			addWarning(&p, WarnVarCycle, "name", c)
@@ -94,7 +102,7 @@ func Resolve(in Input) Preview {
 		case len(Names(p.URL)) == 0 && !validURL(p.URL): // a URL still holding {{…}} is not judged
 			addWarning(&p, WarnInvalidURL, "url", p.URL)
 		}
-		addComputedHeaders(&p, state)
+		addComputedHeaders(&p, state, bodyComputed)
 	}
 
 	// Values of the headers, with their own variables.
@@ -112,6 +120,31 @@ func Resolve(in Input) Preview {
 	for _, v := range all.list {
 		v.UsedIn = usedIn(v.Key)
 		p.Vars = append(p.Vars, v)
+	}
+	// Dynamic variables in use, directly or through another variable.
+	var dynamic []string
+	for _, n := range usedOrder {
+		if d := all.defs[n]; d != nil && d.source.Kind == SourceDynamic {
+			dynamic = appendOnce(dynamic, n)
+		}
+	}
+	for _, v := range all.list {
+		for _, n := range Names(v.RawValue) {
+			if d := all.defs[n]; d != nil && d.source.Kind == SourceDynamic {
+				dynamic = appendOnce(dynamic, n)
+			}
+		}
+	}
+	for _, n := range dynamic {
+		d := all.defs[n]
+		val := d.raw
+		if d.computed {
+			val = "{{" + n + "}}"
+		}
+		src := d.source
+		p.Vars = append(p.Vars, ResolvedVar{
+			Key: n, Value: val, Source: &src, Shadowed: []Candidate{}, UsedIn: usedIn(n), Computed: d.computed,
+		})
 	}
 	for _, name := range p.Missing {
 		p.Vars = append(p.Vars, ResolvedVar{Key: name, Value: "{{" + name + "}}", Shadowed: []Candidate{}, UsedIn: usedIn(name)})
@@ -181,7 +214,7 @@ type varSet struct {
 
 // resolveVars picks, for each name, the highest layer defining it; within a
 // layer the last enabled row wins. Values are interpolated with the set.
-func resolveVars(layers []varLayer) varSet {
+func resolveVars(layers []varLayer, dynamic map[string]string) varSet {
 	set := varSet{defs: map[string]*definition{}}
 	var order []string
 	for _, l := range layers {
@@ -208,6 +241,7 @@ func resolveVars(layers []varLayer) varSet {
 			order = append(order, k)
 		}
 	}
+	dynamicDefs(set.defs, dynamic)
 	in := newInterpolator(set.defs)
 	for _, k := range order {
 		d := set.defs[k]
@@ -215,6 +249,7 @@ func resolveVars(layers []varLayer) varSet {
 		src := d.source
 		set.list = append(set.list, ResolvedVar{
 			Key: k, Value: v.text, RawValue: d.raw, Source: &src, Shadowed: d.shadowed, Secret: v.secret, UsedIn: []string{},
+			Computed: v.computed,
 		})
 	}
 	if set.list == nil {
@@ -322,7 +357,7 @@ func (s *headerState) resolve(p *Preview, use, quiet func(where, text string) va
 }
 
 // addComputedHeaders adds Host and Content-Length, read-only, unless set.
-func addComputedHeaders(p *Preview, s *headerState) {
+func addComputedHeaders(p *Preview, s *headerState, bodyComputed bool) {
 	auto := Source{Kind: SourceAuto}
 	if u, err := url.Parse(p.URL); err == nil && u.Host != "" && !s.has("Host") {
 		s.add("Host", u.Host, auto)
@@ -335,9 +370,9 @@ func addComputedHeaders(p *Preview, s *headerState) {
 	length, computed := "", false
 	switch p.BodyType {
 	case "json", "xml", "text":
-		length = itoa(len(p.Body))
+		length, computed = itoa(len(p.Body)), bodyComputed
 	case "form-urlencoded":
-		length = itoa(len(EncodeForm(p.BodyFields)))
+		length, computed = itoa(len(EncodeForm(p.BodyFields))), bodyComputed
 	case "multipart", "binary":
 		computed = true
 	default:

@@ -28,6 +28,8 @@ export function sourceLabel(
       return t.translate('source.runtime');
     case SourceKind.SourceAuto:
       return t.translate('source.auto');
+    case SourceKind.SourceDynamic:
+      return t.translate('source.dynamic');
   }
   return t.translate('source.none');
 }
@@ -52,6 +54,11 @@ export function describeVar(
 ): string[] {
   if (!v?.source) {
     return [`{{${name}}}`, t.translate('source.undefined')];
+  }
+  if (v.source.kind === SourceKind.SourceDynamic) {
+    return v.computed
+      ? [`{{${name}}}`, t.translate('source.dynamicHint')]
+      : [`{{${name}}} = ${v.value}`, t.translate('source.dynamic')];
   }
   const mask = (value: string, secret: boolean) =>
     secret ? '••••••' : value === '' ? t.translate('source.empty') : value;

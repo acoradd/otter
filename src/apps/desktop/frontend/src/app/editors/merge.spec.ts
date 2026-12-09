@@ -30,6 +30,7 @@ const variable = (key: string, kind: SourceKind | null): ResolvedVar => ({
   shadowed: [],
   secret: false,
   usedIn: [],
+  computed: false,
 });
 const vrow = (key: string, enabled = true): VarRow => ({ key, value: 'x', enabled });
 
@@ -64,13 +65,14 @@ describe('mergeHeaders', () => {
 });
 
 describe('mergeVars', () => {
-  it('puts runtime first and undefined ones last; names match with case', () => {
+  it('puts runtime first, then dynamic and undefined ones last; names match with case', () => {
     const rows = mergeVars(
       [vrow('token'), vrow('Base')],
       [variable('base', SourceKind.SourceEnv), variable('token', SourceKind.SourceFolder)],
       [
         variable('session', SourceKind.SourceRuntime),
         variable('id', null),
+        variable('$uuid', SourceKind.SourceDynamic),
         variable('token', SourceKind.SourceRequest),
       ],
     );
@@ -79,6 +81,7 @@ describe('mergeVars', () => {
       'v:base inherited',
       'v:token local #0',
       'l:1 local #1',
+      'd:$uuid dynamic',
       'm:id missing',
     ]);
   });

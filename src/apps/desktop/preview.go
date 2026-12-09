@@ -2,8 +2,10 @@ package main
 
 import (
 	"context"
+	"crypto/rand"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/acoradd/otter/src/internal/resolve"
 	"github.com/acoradd/otter/src/internal/store"
@@ -15,10 +17,22 @@ type PreviewService struct {
 	db *store.DB
 	// os picks the automatic User-Agent (runtime.GOOS).
 	os string
+	// draw makes the values of the dynamic variables for one send.
+	draw func() map[string]string
 }
 
 func NewPreviewService(db *store.DB, os string) *PreviewService {
-	return &PreviewService{db: db, os: os}
+	return &PreviewService{db: db, os: os, draw: func() map[string]string { return resolve.Draw(time.Now(), rand.Read) }}
+}
+
+// usesDynamic tells whether a preview holds values drawn when sending.
+func usesDynamic(p resolve.Preview) bool {
+	for _, v := range p.Vars {
+		if v.Computed {
+			return true
+		}
+	}
+	return false
 }
 
 // GetRequestPreview resolves a request as the editor holds it, saved or not.

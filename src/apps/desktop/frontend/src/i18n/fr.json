@@ -282,7 +282,9 @@
     "newHint": "Non enregistrée · {key} pour choisir un dossier",
     "bulkEdit": "Saisie en masse",
     "tableEdit": "Saisie en tableau",
-    "bulkHint": "Une entrée par ligne, clé: valeur. Commencez une ligne par // pour la désactiver."
+    "bulkHint": "Une entrée par ligne, clé: valeur. Commencez une ligne par // pour la désactiver.",
+    "dynamic": "dynamique",
+    "dynamicUsedIn": "Tirée à l’envoi, utilisée dans : {where}"
   },
   "source": {
     "here": "Défini ici",
@@ -304,7 +306,9 @@
       "file": "chemin du fichier",
       "header": "header {name}",
       "field": "champ {name}"
-    }
+    },
+    "dynamic": "Variable dynamique",
+    "dynamicHint": "Variable dynamique : une nouvelle valeur est tirée à chaque envoi."
   },
   "warnings": {
     "UNRESOLVED_VAR": "'{{'{name}'}}' n’est pas définie.",

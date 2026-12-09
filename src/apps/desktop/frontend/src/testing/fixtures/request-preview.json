@@ -15,7 +15,8 @@
       },
       "shadowed": [],
       "secret": false,
-      "usedIn": []
+      "usedIn": [],
+      "computed": false
     },
     {
       "key": "locale",
@@ -26,7 +27,8 @@
       },
       "shadowed": [],
       "secret": false,
-      "usedIn": []
+      "usedIn": [],
+      "computed": false
     },
     {
       "key": "resource",
@@ -42,7 +44,8 @@
       },
       "shadowed": [],
       "secret": false,
-      "usedIn": []
+      "usedIn": [],
+      "computed": false
     },
     {
       "key": "baseUrl",
@@ -57,7 +60,8 @@
       "secret": false,
       "usedIn": [
         "url"
-      ]
+      ],
+      "computed": false
     },
     {
       "key": "apiKey",
@@ -72,7 +76,8 @@
       "secret": true,
       "usedIn": [
         "header:Authorization"
-      ]
+      ],
+      "computed": false
     },
     {
       "key": "requestId",
@@ -83,7 +88,8 @@
       "secret": false,
       "usedIn": [
         "header:Idempotency-Key"
-      ]
+      ],
+      "computed": false
     }
   ],
   "headers": [
@@ -226,7 +232,8 @@
       },
       "shadowed": [],
       "secret": false,
-      "usedIn": []
+      "usedIn": [],
+      "computed": false
     },
     {
       "key": "baseUrl",
@@ -239,7 +246,8 @@
       },
       "shadowed": [],
       "secret": false,
-      "usedIn": []
+      "usedIn": [],
+      "computed": false
     },
     {
       "key": "apiKey",
@@ -252,7 +260,8 @@
       },
       "shadowed": [],
       "secret": true,
-      "usedIn": []
+      "usedIn": [],
+      "computed": false
     }
   ],
   "inheritedHeaders": [

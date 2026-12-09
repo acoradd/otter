@@ -5,8 +5,9 @@ import (
 	"strings"
 )
 
-// placeholder is {{name}}, spaces tolerated, name in [\w.-]+.
-var placeholder = regexp.MustCompile(`\{\{\s*([\w.\-]+)\s*\}\}`)
+// placeholder is {{name}}, spaces tolerated, name in [\w.-]+, or $name for
+// a dynamic variable.
+var placeholder = regexp.MustCompile(`\{\{\s*(\$?[\w.\-]+)\s*\}\}`)
 
 // MaxDepth is how deep a value may reference other values.
 const MaxDepth = 10
@@ -30,6 +31,8 @@ type definition struct {
 	secret   bool
 	source   Source
 	shadowed []Candidate
+	// computed: a dynamic variable without a value yet (the preview).
+	computed bool
 }
 
 // value is a variable once interpolated.
@@ -38,6 +41,8 @@ type value struct {
 	secret  bool
 	missing []string // used but undefined, in order
 	cyclic  []string // variables on a cycle (or too deep)
+	// computed: holds a dynamic variable drawn when sending.
+	computed bool
 }
 
 // interpolator expands {{name}} with a set of definitions, memoising values.
@@ -65,8 +70,13 @@ func (in *interpolator) expandAt(text string, depth int) value {
 		if in.keep != nil && in.keep(name) {
 			return m
 		}
-		if _, ok := in.defs[name]; !ok {
+		def, ok := in.defs[name]
+		if !ok {
 			out.missing = appendOnce(out.missing, name)
+			return m
+		}
+		if def.computed {
+			out.computed = true
 			return m
 		}
 		v := in.valueAt(name, depth+1)
@@ -75,6 +85,7 @@ func (in *interpolator) expandAt(text string, depth int) value {
 			return m
 		}
 		out.secret = out.secret || v.secret
+		out.computed = out.computed || v.computed
 		out.missing = appendAll(out.missing, v.missing)
 		out.cyclic = appendAll(out.cyclic, v.cyclic)
 		return v.text

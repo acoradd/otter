@@ -58,6 +58,8 @@ export class MergedVars {
         return this.transloco.translate('source.runtimeHint');
       case 'missing':
         return this.transloco.translate('source.undefined');
+      case 'dynamic':
+        return this.transloco.translate('source.dynamicHint');
       case 'local':
         return i
           ? this.transloco.translate('source.replaces', {

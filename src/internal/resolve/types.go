@@ -85,6 +85,9 @@ type Input struct {
 	// KeepSecrets leaves {{name}} for secret variables, wherever they are
 	// used: code generated without showing secrets.
 	KeepSecrets bool
+	// Dynamic are the values of the dynamic variables for this send
+	// (Draw). Nil in a preview: {{$uuid}} stays as written, computed.
+	Dynamic map[string]string
 }
 
 // SourceKind tells where a value comes from.
@@ -98,6 +101,8 @@ const (
 	// SourceAuto is an automatic header (Content-Type, User-Agent…) or a
 	// computed one (Host, Content-Length).
 	SourceAuto SourceKind = "auto"
+	// SourceDynamic is a dynamic variable ({{$uuid}}…), drawn per send.
+	SourceDynamic SourceKind = "dynamic"
 )
 
 // Source is where a value comes from. Names are data: the frontend writes
@@ -134,6 +139,8 @@ type ResolvedVar struct {
 	Secret bool `json:"secret"`
 	// UsedIn: "url", "header:Name", "body", "field:name", "file".
 	UsedIn []string `json:"usedIn"`
+	// Computed: the value holds a dynamic variable, drawn when sending.
+	Computed bool `json:"computed"`
 }
 
 // ResolvedHeader is a header as it would be sent.

@@ -126,6 +126,25 @@
                 <td class="col-actions"></td>
               </tr>
             }
+            @case ('dynamic') {
+              <tr class="inherited dynamic">
+                <td class="col-check"></td>
+                <td class="col-name" [attr.title]="title(row)">
+                  <span class="name-with-pill">
+                    <span class="name mono">{{ row.inherited!.key }}</span>
+                    <span class="pill">{{ t('editor.dynamic') }}</span>
+                  </span>
+                </td>
+                <td>
+                  <span class="value-text">{{
+                    row.inherited!.usedIn?.length
+                      ? t('editor.dynamicUsedIn', { where: usedIn(row.inherited!) })
+                      : t('editor.computedOnSend')
+                  }}</span>
+                </td>
+                <td class="col-actions"></td>
+              </tr>
+            }
             @case ('missing') {
               <tr class="missing">
                 <td class="col-check"></td>

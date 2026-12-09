@@ -8,7 +8,7 @@ import { ResolvedHeader, ResolvedVar, SourceKind } from '@bindings/internal/reso
 export interface MergedRow<I> {
   /** Stable identity, so the row keeps its DOM (and focus) when it changes kind. */
   track: string;
-  kind: 'local' | 'inherited' | 'readonly' | 'runtime' | 'missing';
+  kind: 'local' | 'inherited' | 'readonly' | 'runtime' | 'dynamic' | 'missing';
   /** Index of the row in the editor's draft, null for a row it does not hold. */
   local: number | null;
   /** The inherited definition this row shows or replaces. */
@@ -47,7 +47,8 @@ export function mergeHeaders(
 /**
  * Variables at the current level: runtime ones first (they win over
  * everything), then each inherited one, replaced by a local row of that
- * name, then the other local rows, then those used but defined nowhere.
+ * name, then the other local rows, then the dynamic variables in use
+ * ({{$uuid}}…), then those used but defined nowhere.
  */
 export function mergeVars(
   local: VarRow[],
@@ -57,6 +58,9 @@ export function mergeVars(
   const runtime = effective
     .filter((v) => v.source?.kind === SourceKind.SourceRuntime)
     .map((v) => ({ track: 'rt:' + v.key, kind: 'runtime' as const, local: null, inherited: v }));
+  const dynamic = effective
+    .filter((v) => v.source?.kind === SourceKind.SourceDynamic)
+    .map((v) => ({ track: 'd:' + v.key, kind: 'dynamic' as const, local: null, inherited: v }));
   const missing = effective
     .filter((v) => !v.source)
     .map((v) => ({ track: 'm:' + v.key, kind: 'missing' as const, local: null, inherited: v }));
@@ -69,6 +73,7 @@ export function mergeVars(
       (i) => i.key,
       'v:',
     ),
+    ...dynamic,
     ...missing,
   ];
 }

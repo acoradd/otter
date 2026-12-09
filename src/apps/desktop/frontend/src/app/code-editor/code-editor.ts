@@ -36,7 +36,7 @@ export type CodeLanguage =
   | 'php';
 
 /** {{name}}, as Go reads it. */
-const PLACEHOLDER = /\{\{\s*([\w.-]+)\s*\}\}/g;
+const PLACEHOLDER = /\{\{\s*(\$?[\w.-]+)\s*\}\}/g;
 
 /** What hovering {{name}} tells, for each open model (by URI). */
 const hovers = new Map<string, (name: string) => string[]>();

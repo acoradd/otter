@@ -49,8 +49,30 @@ describe('source labels', () => {
       source: { kind: SourceKind.SourceRequest },
       shadowed: [{ value: 'old', source: { kind: SourceKind.SourceEnv, name: 'dev' } }],
       usedIn: [],
+      computed: false,
     });
     expect(lines).toEqual(['{{token}} = ••••••', 'Defined here', 'Hides •••••• (Environment dev)']);
     expect(describeVar(t, 'x', undefined)).toEqual(['{{x}}', 'Not defined anywhere']);
+  });
+
+  it('tells a dynamic variable is drawn when sending', () => {
+    const v = {
+      key: '$uuid',
+      value: '{{$uuid}}',
+      rawValue: '',
+      secret: false,
+      source: { kind: SourceKind.SourceDynamic },
+      shadowed: [],
+      usedIn: ['body'],
+      computed: true,
+    };
+    expect(describeVar(t, '$uuid', v)).toEqual([
+      '{{$uuid}}',
+      'Dynamic variable: a new value is drawn for each send.',
+    ]);
+    expect(describeVar(t, '$uuid', { ...v, value: 'abc', computed: false })).toEqual([
+      '{{$uuid}} = abc',
+      'Dynamic variable',
+    ]);
   });
 });

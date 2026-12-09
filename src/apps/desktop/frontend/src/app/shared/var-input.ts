@@ -17,7 +17,7 @@ import { VarMap } from '../core/preview.store';
 import { Level, describeVar } from '../core/source-label';
 
 /** {{name}}, as Go reads it. */
-const PLACEHOLDER = /\{\{\s*([\w.-]+)\s*\}\}/g;
+const PLACEHOLDER = /\{\{\s*(\$?[\w.-]+)\s*\}\}/g;
 
 interface Segment {
   text: string;

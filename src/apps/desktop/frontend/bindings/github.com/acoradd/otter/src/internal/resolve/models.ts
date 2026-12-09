@@ -113,6 +113,11 @@ export interface ResolvedVar {
      * UsedIn: "url", "header:Name", "body", "field:name", "file".
      */
     "usedIn": string[] | null;
+
+    /**
+     * Computed: the value holds a dynamic variable, drawn when sending.
+     */
+    "computed": boolean;
 }
 
 /**
@@ -158,6 +163,11 @@ export enum SourceKind {
      * computed one (Host, Content-Length).
      */
     SourceAuto = "auto",
+
+    /**
+     * SourceDynamic is a dynamic variable ({{$uuid}}…), drawn per send.
+     */
+    SourceDynamic = "dynamic",
 };
 
 /**

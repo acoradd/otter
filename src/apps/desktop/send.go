@@ -153,6 +153,7 @@ func (s *SendService) SendDraft(ctx context.Context, workspaceID, key int64, d R
 // send sends a resolved request. requestID is 0 for a draft: no history.
 // key names the send for CancelRequest.
 func (s *SendService) send(ctx context.Context, workspaceID, requestID, key int64, in resolve.Input, d RequestDraft) (ResponseView, error) {
+	in.Dynamic = s.preview.draw()
 	p := resolve.Resolve(in)
 
 	ctx, cancel := context.WithCancel(ctx)

@@ -63,6 +63,9 @@ func (s *CodeService) GenerateDraftCode(ctx context.Context, workspaceID int64, 
 func (s *CodeService) generate(in resolve.Input, d RequestDraft, language string, o CodeOptions) (CodeView, error) {
 	in.KeepVariables = !o.ReplaceVars
 	in.KeepSecrets = !o.ShowSecrets
+	if o.ReplaceVars {
+		in.Dynamic = s.preview.draw()
+	}
 	p := resolve.Resolve(in)
 	checkFiles(&p)
 	code, err := codegen.Generate(language, codegen.FromPreview(p, codegen.Settings{

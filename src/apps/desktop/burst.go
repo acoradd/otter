@@ -101,6 +101,16 @@ func (s *SendService) SendBurst(ctx context.Context, workspaceID, requestID int6
 		return BurstView{}, err
 	}
 	p := resolve.Resolve(in)
+	// Values drawn when sending ({{$uuid}}…) are drawn again for each send.
+	perSend := usesDynamic(p)
+	previewFor := func() resolve.Preview {
+		if !perSend {
+			return p
+		}
+		one := in
+		one.Dynamic = s.preview.draw()
+		return resolve.Resolve(one)
+	}
 
 	network, err := s.db.WorkspaceNetwork(ctx, workspaceID)
 	if err != nil {
@@ -163,6 +173,7 @@ func (s *SendService) SendBurst(ctx context.Context, workspaceID, requestID int6
 		go func() {
 			defer wg.Done()
 			for i := range next {
+				p := previewFor()
 				left := s.now()
 				res, err := httpx.Send(ctx, p, opts)
 				if ctx.Err() != nil && err != nil {

@@ -282,7 +282,9 @@
     "newHint": "Not saved · {key} to choose a folder",
     "bulkEdit": "Bulk edit",
     "tableEdit": "Key-value edit",
-    "bulkHint": "One per line, key: value. Start a line with // to disable it."
+    "bulkHint": "One per line, key: value. Start a line with // to disable it.",
+    "dynamic": "dynamic",
+    "dynamicUsedIn": "Drawn when sending, used in: {where}"
   },
   "source": {
     "here": "Defined here",
@@ -304,7 +306,9 @@
       "file": "file path",
       "header": "header {name}",
       "field": "field {name}"
-    }
+    },
+    "dynamic": "Dynamic variable",
+    "dynamicHint": "Dynamic variable: a new value is drawn for each send."
   },
   "warnings": {
     "UNRESOLVED_VAR": "'{{'{name}'}}' is not defined.",

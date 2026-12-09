@@ -200,6 +200,7 @@ describe('Resolution in the request editor', () => {
         shadowed: [],
         secret: false,
         usedIn: [],
+        computed: false,
       },
       ...(preview.vars ?? []),
     ];
@@ -211,6 +212,28 @@ describe('Resolution in the request editor', () => {
     (first.querySelector('button') as HTMLButtonElement).click();
     await settle(fixture);
     expect(backend.argsOf('WorkspaceService.DeleteRuntimeVar')).toEqual([[1, 1, 'session']]);
+  });
+
+  it('lists the dynamic variables in use, drawn when sending', async () => {
+    const preview = fixtures.requestPreview();
+    preview.vars = [
+      ...(preview.vars ?? []),
+      {
+        key: '$uuid',
+        value: '{{$uuid}}',
+        rawValue: '',
+        source: { kind: SourceKind.SourceDynamic },
+        shadowed: [],
+        secret: false,
+        usedIn: ['body', 'header:Idempotency-Key'],
+        computed: true,
+      },
+    ];
+    const { fixture } = await openRequest(preview, 'fr');
+    await click(fixture, 'Variables', 'app-request-editor [role="tab"]');
+    const row = all(fixture, 'app-merged-vars tbody tr.dynamic')[0];
+    expect(cells(row)).toContain('$uuid dynamique');
+    expect(cells(row)).toContain('Tirée à l’envoi, utilisée dans : body, header Idempotency-Key');
   });
 
   it('shows warnings in words, braces included', async () => {

@@ -37,10 +37,10 @@ Noms réservés, préfixés par `$`, utilisables partout où `{{var}}` l'est (UR
 | `{{$randomInt}}` | entier de 0 à 1000 |
 | `{{$randomAlphanumeric}}` | 16 caractères `[A-Za-z0-9]` |
 
-Alias importés : `{{$guid}}` et `{{$randomUUID}}` (Postman, Bruno) → `$uuid`.
+Alias (noms de Postman et Bruno, les collections importées marchent telles quelles) : `{{$guid}}` et `{{$randomUUID}}` → `$uuid`, `{{$randomAlphaNumeric}}` → `$randomAlphanumeric`. Les alias partagent la valeur de leur variable dans un envoi.
 
 - **Calculées à l'envoi**, une fois par envoi : la même variable utilisée deux fois dans une requête a la même valeur. Chaque copie d'un envoi multiple a les siennes.
-- **Aperçu** : la ligne de la variable est marquée « calculée à l'envoi », avec un exemple de valeur ; aucune alerte « variable non définie ».
+- **Aperçu** : la variable reste écrite `{{$uuid}}` ; l'onglet Variables la liste (badge « dynamique », « tirée à l'envoi, utilisée dans : … ») ; aucune alerte « variable non définie ». Le `Content-Length` d'un body qui en contient est « calculé à l'envoi ».
 - **Priorité** : une variable définie par l'utilisateur avec le même nom (`$uuid`) l'emporte (cas d'un import qui en définit une).
 - **Historique et « Requête envoyée »** : montrent les valeurs réellement envoyées.
 - **Génération de code / Copier en cURL** : la valeur est tirée au moment de la génération quand « Remplacer les variables » est coché ; sinon `{{$uuid}}` reste tel quel.
