@@ -16,6 +16,7 @@ import {
 import { TranslocoService } from '@jsverse/transloco';
 import type * as Monaco from 'monaco-editor';
 
+import { checkBody } from '../core/body-check';
 import { VarMap } from '../core/preview.store';
 import { AppSettings } from '../core/settings.store';
 import { describeVar } from '../core/source-label';
@@ -142,6 +143,11 @@ export class CodeEditor {
   /** Variables of the preview: {{name}} is highlighted (red when undefined) and hovered. */
   readonly vars = input<VarMap | null>(null);
   readonly valueChange = output<string>();
+  /**
+   * The body type to check (json, xml): syntax errors and variables whose
+   * value breaks the body are marked, as they will be sent.
+   */
+  readonly check = input<string | null>(null);
   /** Ctrl+B (Cmd+B) in the editor: format asked, as in Postman. */
   readonly formatRequested = output<void>();
 
@@ -155,6 +161,7 @@ export class CodeEditor {
   private editor: Monaco.editor.IStandaloneCodeEditor | null = null;
   /** True while the editor's text is set from value(), not typed. */
   private setting = false;
+  private checkTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -173,12 +180,17 @@ export class CodeEditor {
       if (model) {
         hovers.delete(model.uri.toString());
       }
+      clearTimeout(this.checkTimer);
       model?.dispose();
       this.editor?.dispose();
     });
     effect(() => {
       this.vars();
-      untracked(() => this.decorate());
+      this.check();
+      untracked(() => {
+        this.decorate();
+        this.scheduleCheck();
+      });
     });
 
     effect(() => {
@@ -234,6 +246,7 @@ export class CodeEditor {
     });
     this.editor.onDidChangeModelContent(() => {
       this.decorate();
+      this.scheduleCheck();
       if (!this.setting) {
         this.valueChange.emit(this.editor!.getValue());
       }
@@ -245,6 +258,7 @@ export class CodeEditor {
     );
     registerHover(m, this.language());
     this.decorate();
+    this.markIssues();
     this.applyTheme();
     this.ready.set(true);
   }
@@ -262,6 +276,37 @@ export class CodeEditor {
     this.editor!.executeEdits('format', [{ range: model.getFullModelRange(), text }]);
     this.editor!.pushUndoStop();
     return true;
+  }
+
+  private scheduleCheck(): void {
+    clearTimeout(this.checkTimer);
+    this.checkTimer = setTimeout(() => this.markIssues(), 200);
+  }
+
+  /** Marks the issues of the body, as it will be sent. */
+  private markIssues(): void {
+    const model = this.editor?.getModel();
+    const m = this.monaco;
+    if (!model || !m) {
+      return;
+    }
+    const issues = checkBody(this.check() ?? '', model.getValue(), this.vars());
+    m.editor.setModelMarkers(
+      model,
+      'otter-check',
+      issues.map((issue) => {
+        const start = model.getPositionAt(issue.offset);
+        const end = model.getPositionAt(issue.offset + Math.max(issue.length, 1));
+        return {
+          severity: issue.severity === 'error' ? m.MarkerSeverity.Error : m.MarkerSeverity.Warning,
+          message: this.transloco.translate('editor.check.' + issue.code, issue.params ?? {}),
+          startLineNumber: start.lineNumber,
+          startColumn: start.column,
+          endLineNumber: end.lineNumber,
+          endColumn: end.column,
+        };
+      }),
+    );
   }
 
   /** Colours every {{name}}: defined, or in red and wavy when defined nowhere. */

@@ -44,6 +44,7 @@ Alias (noms de Postman et Bruno, les collections importées marchent telles quel
 - **Priorité** : une variable définie par l'utilisateur avec le même nom (`$uuid`) l'emporte (cas d'un import qui en définit une).
 - **Historique et « Requête envoyée »** : montrent les valeurs réellement envoyées.
 - **Génération de code / Copier en cURL** : la valeur est tirée au moment de la génération quand « Remplacer les variables » est coché ; sinon `{{$uuid}}` reste tel quel.
+- **Vérification des body JSON et XML** : Otter vérifie le body tel qu'il sera envoyé (la vérification JSON de Monaco, qui ignore les variables, est coupée). Une variable peut se trouver partout où Go la remplace ; sa valeur (ou, pour une valeur tirée à l'envoi, un exemple de même forme fourni par Go) est vérifiée là où elle tombe : texte laissé sans guillemets en JSON, guillemet qui casse une chaîne, `<` ou `&` en XML → avertissement. Une erreur de syntaxe → erreur. Une variable définie nulle part reste signalée en rouge comme avant.
 - `resolve` reste pur : les valeurs sont tirées par le service d'envoi et passées à `resolve` comme une couche (ADR 0007).
 
 ---

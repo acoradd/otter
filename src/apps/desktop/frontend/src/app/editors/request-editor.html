@@ -327,6 +327,7 @@
                 [value]="draft().body"
                 [language]="language()"
                 [vars]="vars()"
+                [check]="draft().bodyType"
                 [label]="t('editor.body')"
                 (valueChange)="edit({ body: $event }); formatFailed.set(false)"
                 (formatRequested)="formatBody()"

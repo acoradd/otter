@@ -284,7 +284,29 @@
     "tableEdit": "Saisie en tableau",
     "bulkHint": "Une entrée par ligne, clé: valeur. Commencez une ligne par // pour la désactiver.",
     "dynamic": "dynamique",
-    "dynamicUsedIn": "Tirée à l’envoi, utilisée dans : {where}"
+    "dynamicUsedIn": "Tirée à l’envoi, utilisée dans : {where}",
+    "check": {
+      "unexpected": "Texte inattendu ici.",
+      "unclosedString": "Cette chaîne n’est pas fermée.",
+      "badEscape": "Séquence d’échappement non valide.",
+      "badNumber": "Nombre non valide.",
+      "expectedValue": "Une valeur est attendue ici.",
+      "expectedKey": "Une clé entre guillemets est attendue ici.",
+      "expectedColon": "Deux-points (:) attendus après la clé.",
+      "expectedCommaOrClose": "Une virgule ou un crochet fermant est attendu ici.",
+      "unclosed": "Jamais fermé.",
+      "trailing": "Du texte après la fin du JSON.",
+      "badEntity": "Un & seul : écrire &amp; (ou une entité valide).",
+      "badAttribute": "Attribut non valide : nom=\"valeur\" attendu.",
+      "mismatchedTag": "La balise fermante </{name}> ne correspond pas à <{expected}>.",
+      "unclosedTag": "<{name}> n’est jamais fermée.",
+      "multipleRoots": "Un document XML n’a qu’un seul élément racine.",
+      "textOutsideRoot": "Du texte hors de l’élément racine.",
+      "varNotJson": "Une fois remplacée, '{{'{name}'}}' ne donne pas du JSON valide ici : mettez-la entre guillemets si sa valeur est du texte.",
+      "varNotKey": "Une fois remplacée, '{{'{name}'}}' n’est pas une clé entre guillemets : écrivez \"'{{'{name}'}}'\".",
+      "varBreaksString": "La valeur de '{{'{name}'}}' contient un guillemet, un antislash ou un saut de ligne : la chaîne sera cassée.",
+      "varBreaksXml": "La valeur de '{{'{name}'}}' contient <, & ou un guillemet : le XML sera cassé."
+    }
   },
   "source": {
     "here": "Défini ici",

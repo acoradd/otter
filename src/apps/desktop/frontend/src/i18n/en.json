@@ -284,7 +284,29 @@
     "tableEdit": "Key-value edit",
     "bulkHint": "One per line, key: value. Start a line with // to disable it.",
     "dynamic": "dynamic",
-    "dynamicUsedIn": "Drawn when sending, used in: {where}"
+    "dynamicUsedIn": "Drawn when sending, used in: {where}",
+    "check": {
+      "unexpected": "Unexpected text here.",
+      "unclosedString": "This string is not closed.",
+      "badEscape": "Invalid escape sequence.",
+      "badNumber": "Invalid number.",
+      "expectedValue": "A value is expected here.",
+      "expectedKey": "A key in quotes is expected here.",
+      "expectedColon": "A colon (:) is expected after the key.",
+      "expectedCommaOrClose": "A comma or a closing bracket is expected here.",
+      "unclosed": "This is never closed.",
+      "trailing": "Text after the end of the JSON.",
+      "badEntity": "A lone & : write &amp; (or a valid entity).",
+      "badAttribute": "Invalid attribute: name=\"value\" expected.",
+      "mismatchedTag": "Closing tag </{name}> does not match <{expected}>.",
+      "unclosedTag": "<{name}> is never closed.",
+      "multipleRoots": "An XML document has a single root element.",
+      "textOutsideRoot": "Text outside the root element.",
+      "varNotJson": "Once replaced, '{{'{name}'}}' does not give valid JSON here: put it in quotes if its value is text.",
+      "varNotKey": "Once replaced, '{{'{name}'}}' is not a key in quotes: write \"'{{'{name}'}}'\".",
+      "varBreaksString": "The value of '{{'{name}'}}' holds a quote, a backslash or a line break: the string will be broken.",
+      "varBreaksXml": "The value of '{{'{name}'}}' holds <, & or a quote: the XML will be broken."
+    }
   },
   "source": {
     "here": "Defined here",

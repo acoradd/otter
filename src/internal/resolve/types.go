@@ -141,6 +141,9 @@ type ResolvedVar struct {
 	UsedIn []string `json:"usedIn"`
 	// Computed: the value holds a dynamic variable, drawn when sending.
 	Computed bool `json:"computed"`
+	// Example is a value of the shape a computed variable takes when sent
+	// (fixed dynamic values): the body editor checks JSON and XML with it.
+	Example string `json:"example,omitempty"`
 }
 
 // ResolvedHeader is a header as it would be sent.

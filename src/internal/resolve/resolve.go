@@ -153,7 +153,34 @@ func Resolve(in Input) Preview {
 	if p.Vars == nil {
 		p.Vars = []ResolvedVar{}
 	}
+	addExamples(&p, in)
 	return p
+}
+
+// addExamples gives each computed variable a value of the shape it takes
+// when sent, from fixed dynamic values.
+func addExamples(p *Preview, in Input) {
+	var ex map[string]*definition
+	for i := range p.Vars {
+		v := &p.Vars[i]
+		if !v.Computed {
+			continue
+		}
+		if v.Source != nil && v.Source.Kind == SourceDynamic {
+			v.Example = exampleDynamic[v.Key]
+			continue
+		}
+		if ex == nil {
+			set := resolveVars(varLayers(in, true, true), exampleDynamic)
+			ex = set.defs
+			for _, x := range set.list {
+				ex[x.Key] = &definition{raw: x.Value}
+			}
+		}
+		if d := ex[v.Key]; d != nil {
+			v.Example = d.raw
+		}
+	}
 }
 
 func addWarning(p *Preview, code, key, value string) {

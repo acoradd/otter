@@ -87,3 +87,7 @@ func dynamicDefs(defs map[string]*definition, values map[string]string) {
 		defs[name] = d
 	}
 }
+
+// exampleDynamic are fixed values of the dynamic variables, to show the
+// shape a computed value takes: a UUID, a number, a date.
+var exampleDynamic = Draw(time.Unix(0, 0), func(b []byte) (int, error) { clear(b); return len(b), nil })

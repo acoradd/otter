@@ -118,6 +118,12 @@ export interface ResolvedVar {
      * Computed: the value holds a dynamic variable, drawn when sending.
      */
     "computed": boolean;
+
+    /**
+     * Example is a value of the shape a computed variable takes when sent
+     * (fixed dynamic values): the body editor checks JSON and XML with it.
+     */
+    "example"?: string;
 }
 
 /**

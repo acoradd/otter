@@ -77,8 +77,11 @@ func TestDynamicVariables(t *testing.T) {
 		if x := varByKey(p, "$uuid"); len(x.UsedIn) != 1 || x.UsedIn[0] != "body" {
 			t.Errorf("$uuid used in %v", x.UsedIn)
 		}
-		if x := varByKey(p, "ref"); !x.Computed || x.Value != "ORD-{{$randomAlphanumeric}}" {
+		if x := varByKey(p, "ref"); !x.Computed || x.Value != "ORD-{{$randomAlphanumeric}}" || x.Example != "ORD-AAAAAAAAAAAAAAAA" {
 			t.Errorf("ref = %+v", x)
+		}
+		if x := varByKey(p, "$timestamp"); x.Example != "0" {
+			t.Errorf("$timestamp example = %q", x.Example)
 		}
 		if x := varByKey(p, "$randomInt"); x != nil {
 			t.Errorf("unused dynamic variable listed: %+v", x)
@@ -99,7 +102,7 @@ func TestDynamicVariables(t *testing.T) {
 		if k := headerByKey(p.Headers, "Idempotency-Key"); k.Value != "00000000-0000-4000-8000-000000000000" {
 			t.Errorf("header = %q", k.Value)
 		}
-		if x := varByKey(p, "$uuid"); x.Computed || x.Value != "00000000-0000-4000-8000-000000000000" {
+		if x := varByKey(p, "$uuid"); x.Computed || x.Example != "" || x.Value != "00000000-0000-4000-8000-000000000000" {
 			t.Errorf("$uuid = %+v", x)
 		}
 		if x := varByKey(p, "ref"); x.Computed || x.Value != "ORD-AAAAAAAAAAAAAAAA" {

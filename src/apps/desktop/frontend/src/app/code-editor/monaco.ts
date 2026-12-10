@@ -108,6 +108,8 @@ export function load(): Monaco {
     const m = monaco as unknown as { typescript?: Defaults; languages: { typescript?: Defaults } };
     const js = (m.typescript ?? m.languages.typescript)?.javascriptDefaults;
     js?.addExtraLib(SCRIPT_API, 'ts:otter/script-api.d.ts');
+    // Bodies are checked by Otter (core/body-check.ts), {{variables}} included.
+    monaco.json.jsonDefaults.setDiagnosticsOptions({ validate: false });
     // Each language's tokenizer is its own chunk, fetched on first use: an
     // editor opened before it arrives shows plain text for a moment.
     for (const language of ['javascript', 'json', 'xml', 'html']) {
