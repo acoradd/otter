@@ -24,6 +24,8 @@ type Collection struct {
 
 // CollectionFolder is a folder of a collection with everything in it.
 type CollectionFolder struct {
+	// UID is the folder's stable id in a synced folder; "" gives a new one.
+	UID      string
 	Name     string
 	Vars     []Var
 	Headers  []Header
@@ -33,6 +35,8 @@ type CollectionFolder struct {
 
 // CollectionRequest is a request of a collection.
 type CollectionRequest struct {
+	// UID is the request's stable id in a synced folder; "" gives a new one.
+	UID  string
 	Name string
 	// Key identifies the request in its source (an OpenAPI operation), for
 	// a resync. Empty when the source cannot be resynchronized.
@@ -346,11 +350,11 @@ func newTreeWriter(ctx context.Context, tx *sql.Tx) *treeWriter {
 		w.err = err
 		return s
 	}
-	w.folderStmt = prep(`INSERT INTO folder (workspace_id, parent_id, name, seq) VALUES (?, ?, ?, ?)`)
+	w.folderStmt = prep(`INSERT INTO folder (workspace_id, parent_id, name, seq, uid) VALUES (?, ?, ?, ?, ?)`)
 	w.folderVar = prep(`INSERT INTO folder_var (folder_id, seq, key, value, enabled) VALUES (?, ?, ?, ?, ?)`)
 	w.folderHeader = prep(`INSERT INTO folder_header (folder_id, seq, key, value, mode, enabled) VALUES (?, ?, ?, ?, ?, ?)`)
 	w.requestStmt = prep(`INSERT INTO request (folder_id, seq, name, method, url, body_type, body, body_file, post_script,
-	  encode_url, follow_redirects, max_redirects, timeout_ms, disabled_params, pre_script) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+	  encode_url, follow_redirects, max_redirects, timeout_ms, disabled_params, pre_script, uid) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
 	w.requestVar = prep(`INSERT INTO request_var (request_id, seq, key, value, enabled) VALUES (?, ?, ?, ?, ?)`)
 	w.requestHeader = prep(`INSERT INTO request_header (request_id, seq, key, value, mode, enabled) VALUES (?, ?, ?, ?, ?, ?)`)
 	w.requestField = prep(`INSERT INTO request_body_field (request_id, seq, key, kind, value, content_type, enabled) VALUES (?, ?, ?, ?, ?, ?, ?)`)
@@ -368,7 +372,7 @@ func (w *treeWriter) close() {
 // folder inserts a checked folder and everything in it, and returns its ID.
 // keys collects the IDs of keyed requests.
 func (w *treeWriter) folder(ws, parentID int64, seq int, f CollectionFolder, keys map[string]int64) (int64, error) {
-	r, err := w.folderStmt.ExecContext(w.ctx, ws, nullID(parentID), f.Name, seq)
+	r, err := w.folderStmt.ExecContext(w.ctx, ws, nullID(parentID), f.Name, seq, uidOr(f.UID))
 	if err != nil {
 		return 0, err
 	}
@@ -404,7 +408,7 @@ func (w *treeWriter) folder(ws, parentID int64, seq int, f CollectionFolder, key
 func (w *treeWriter) request(folderID int64, seq int, q CollectionRequest) (int64, error) {
 	e := q.RequestEdit
 	r, err := w.requestStmt.ExecContext(w.ctx, folderID, seq, q.Name, e.Method, e.URL, e.BodyType, e.Body, e.BodyFile, e.PostScript,
-		e.EncodeURL, e.FollowRedirects, e.MaxRedirects, e.TimeoutMS, paramsJSON(e.DisabledParams), e.PreScript)
+		e.EncodeURL, e.FollowRedirects, e.MaxRedirects, e.TimeoutMS, paramsJSON(e.DisabledParams), e.PreScript, uidOr(q.UID))
 	if err != nil {
 		return 0, err
 	}

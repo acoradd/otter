@@ -77,7 +77,7 @@ func TestImportBruno(t *testing.T) {
 	back := must(s.RunImport(ctx, b.Token, ImportDestination{}))
 	first := must(db.ExportCollection(ctx, done.WorkspaceID, 0, true))
 	second := must(db.ExportCollection(ctx, back.WorkspaceID, 0, true))
-	if !reflect.DeepEqual(first.Root, second.Root) {
+	if !reflect.DeepEqual(first.Root.WithoutUIDs(), second.Root.WithoutUIDs()) {
 		t.Errorf("round trip:\n%+v\n%+v", first.Root, second.Root)
 	}
 	cancelled := must(NewExportService(db, &fakeDialogs{}).Export(ctx, ExportRequest{WorkspaceID: done.WorkspaceID, Format: FormatBruno}))

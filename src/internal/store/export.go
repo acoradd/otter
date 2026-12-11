@@ -91,14 +91,14 @@ func (d *DB) loadTree(ctx context.Context, ws int64) (*tree, error) {
 	err := each(ctx, d.db, func(r *sql.Rows) error {
 		var id int64
 		var parent sql.NullInt64
-		var name string
-		if err := r.Scan(&id, &parent, &name); err != nil {
+		var name, uid string
+		if err := r.Scan(&id, &parent, &name, &uid); err != nil {
 			return err
 		}
-		t.folders[id] = &CollectionFolder{Name: name}
+		t.folders[id] = &CollectionFolder{Name: name, UID: uid}
 		t.children[parent.Int64] = append(t.children[parent.Int64], id)
 		return nil
-	}, `SELECT id, parent_id, name FROM folder WHERE workspace_id = ? ORDER BY seq, id`, ws)
+	}, `SELECT id, parent_id, name, uid FROM folder WHERE workspace_id = ? ORDER BY seq, id`, ws)
 	if err != nil {
 		return nil, err
 	}
@@ -141,7 +141,7 @@ func (d *DB) loadTree(ctx context.Context, ws int64) (*tree, error) {
 		q := CollectionRequest{}
 		e := &q.RequestEdit
 		if err := r.Scan(&id, &folder, &q.Name, &e.Method, &e.URL, &e.BodyType, &e.Body, &e.BodyFile, &e.PostScript,
-			&e.EncodeURL, &e.FollowRedirects, &e.MaxRedirects, &e.TimeoutMS, paramsColumn{&e.DisabledParams}, &e.PreScript); err != nil {
+			&e.EncodeURL, &e.FollowRedirects, &e.MaxRedirects, &e.TimeoutMS, paramsColumn{&e.DisabledParams}, &e.PreScript, &q.UID); err != nil {
 			return err
 		}
 		e.Vars, e.Headers, e.BodyFields = []Var{}, []Header{}, []BodyField{}
@@ -149,7 +149,7 @@ func (d *DB) loadTree(ctx context.Context, ws int64) (*tree, error) {
 		t.requests[folder] = append(t.requests[folder], q)
 		return nil
 	}, `SELECT r.id, r.folder_id, r.name, r.method, r.url, r.body_type, r.body, r.body_file, r.post_script,
-	    r.encode_url, r.follow_redirects, r.max_redirects, r.timeout_ms, r.disabled_params, r.pre_script
+	    r.encode_url, r.follow_redirects, r.max_redirects, r.timeout_ms, r.disabled_params, r.pre_script, r.uid
 	    FROM request r JOIN folder f ON f.id = r.folder_id WHERE f.workspace_id = ? ORDER BY r.seq, r.id`, ws)
 	if err != nil {
 		return nil, err

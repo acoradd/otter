@@ -100,7 +100,7 @@ func TestImportThenExportIsLossless(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := normalized(sample().Root)
-	if !reflect.DeepEqual(out.Root, want) {
+	if !reflect.DeepEqual(out.Root.WithoutUIDs(), want) {
 		t.Errorf("root:\n got %+v\nwant %+v", out.Root, want)
 	}
 	if !reflect.DeepEqual(out.Environments, sample().Environments) {

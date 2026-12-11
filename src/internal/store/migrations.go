@@ -222,4 +222,27 @@ var migrations = []migration{
 	execAll(
 		`ALTER TABLE request ADD COLUMN pre_script TEXT NOT NULL DEFAULT ''`,
 	),
+	// A workspace synced with a folder (docs/adr/0008-synced-folder.md):
+	// stable ids written in the files (UUID v7, '' until given one: FillUIDs),
+	// the folder, and the files as last written or read (the base of the
+	// three-way comparison).
+	execAll(
+		`ALTER TABLE folder ADD COLUMN uid TEXT NOT NULL DEFAULT ''`,
+		`ALTER TABLE request ADD COLUMN uid TEXT NOT NULL DEFAULT ''`,
+		`CREATE INDEX idx_folder_uid ON folder(uid)`,
+		`CREATE INDEX idx_request_uid ON request(uid)`,
+		`CREATE TABLE workspace_sync (
+		  workspace_id INTEGER PRIMARY KEY REFERENCES workspace(id) ON DELETE CASCADE,
+		  path TEXT NOT NULL
+		)`,
+		`CREATE TABLE sync_file (
+		  workspace_id INTEGER NOT NULL REFERENCES workspace(id) ON DELETE CASCADE,
+		  path TEXT NOT NULL,
+		  uid TEXT NOT NULL,
+		  mtime INTEGER NOT NULL,
+		  size INTEGER NOT NULL,
+		  hash TEXT NOT NULL,
+		  PRIMARY KEY (workspace_id, path)
+		)`,
+	),
 }

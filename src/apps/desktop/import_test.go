@@ -252,6 +252,7 @@ func TestExport(t *testing.T) {
 	first := must(db.ExportCollection(ctx, done.WorkspaceID, 0, true))
 	second := must(db.ExportCollection(ctx, again.WorkspaceID, 0, true))
 	first.Environments[0].Vars[1].Value = "" // the secret was not exported
+	first.Root, second.Root = first.Root.WithoutUIDs(), second.Root.WithoutUIDs()
 	if !reflect.DeepEqual(first, second) {
 		t.Errorf("round trip:\n%+v\n%+v", first, second)
 	}
