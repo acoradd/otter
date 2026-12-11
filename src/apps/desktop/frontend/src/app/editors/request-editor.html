@@ -336,6 +336,14 @@
                 (rowsChange)="setFields($event)"
               />
             }
+            @case ('graphql') {
+              <app-graphql-body
+                [draft]="draft()"
+                [requestId]="tab().id"
+                [vars]="vars()"
+                (change)="edit($event)"
+              />
+            }
             @case ('binary') {
               <div class="file-row">
                 <app-var-input

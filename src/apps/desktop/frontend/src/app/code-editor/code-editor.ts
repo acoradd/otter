@@ -23,6 +23,7 @@ import { describeVar } from '../core/source-label';
 
 export type CodeLanguage =
   | 'json'
+  | 'graphql'
   | 'xml'
   | 'html'
   | 'plaintext'
@@ -148,6 +149,8 @@ export class CodeEditor {
    * value breaks the body are marked, as they will be sent.
    */
   readonly check = input<string | null>(null);
+  /** For a GraphQL query: the introspection answer it completes and checks with. */
+  readonly graphqlSchema = input<string | null>(null);
   /** Ctrl+B (Cmd+B) in the editor: format asked, as in Postman. */
   readonly formatRequested = output<void>();
 
@@ -162,6 +165,8 @@ export class CodeEditor {
   /** True while the editor's text is set from value(), not typed. */
   private setting = false;
   private checkTimer: ReturnType<typeof setTimeout> | undefined;
+  /** The GraphQL support, loaded with the first GraphQL query. */
+  private gql: Promise<typeof import('./graphql-support')> | null = null;
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -181,12 +186,18 @@ export class CodeEditor {
         hovers.delete(model.uri.toString());
       }
       clearTimeout(this.checkTimer);
+      if (model && this.gql) {
+        const uri = model.uri.toString();
+        void this.gql.then((g) => g.forget(uri));
+      }
       model?.dispose();
       this.editor?.dispose();
     });
     effect(() => {
       this.vars();
       this.check();
+      this.graphqlSchema();
+      this.language();
       untracked(() => {
         this.decorate();
         this.scheduleCheck();
@@ -289,6 +300,19 @@ export class CodeEditor {
     const m = this.monaco;
     if (!model || !m) {
       return;
+    }
+    if (this.language() === 'graphql') {
+      this.gql ??= import('./graphql-support');
+      const schema = this.graphqlSchema();
+      void this.gql.then((g) => {
+        if (this.monaco && !model.isDisposed()) {
+          g.register(this.monaco);
+          g.setSchema(model.uri.toString(), schema);
+          g.check(this.monaco, model);
+        }
+      });
+    } else if (this.gql) {
+      m.editor.setModelMarkers(model, 'graphql', []);
     }
     const issues = checkBody(this.check() ?? '', model.getValue(), this.vars());
     m.editor.setModelMarkers(

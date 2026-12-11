@@ -112,7 +112,7 @@ export function load(): Monaco {
     monaco.json.jsonDefaults.setDiagnosticsOptions({ validate: false });
     // Each language's tokenizer is its own chunk, fetched on first use: an
     // editor opened before it arrives shows plain text for a moment.
-    for (const language of ['javascript', 'json', 'xml', 'html']) {
+    for (const language of ['javascript', 'json', 'xml', 'html', 'graphql']) {
       void monaco.editor.colorize('', language, {}).catch(() => undefined);
     }
   }

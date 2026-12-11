@@ -152,10 +152,12 @@ Une requête a un **type** : `http` (défaut, v1), `graphql`, `websocket`, `sse`
 
 ### GraphQL
 
-- Éditeur de requête (Monaco, langage GraphQL) + éditeur de variables JSON + nom d'opération.
-- Envoi en `POST` JSON (`query`, `variables`, `operationName`) par le même chemin que HTTP : aperçu, historique, scripts identiques.
-- Schéma : bouton « Récupérer le schéma » (introspection), gardé en cache par requête ; autocomplétion et validation dans l'éditeur ; explorateur des types en panneau latéral.
-- Import/export : body GraphQL de Postman et Bruno (aujourd'hui converti en JSON avec un avertissement).
+- **Un type de body**, pas un type de requête : Body › GraphQL (la méthode passe à `POST` si elle était `GET`). La requête reste une requête HTTP : URL, headers hérités, variables, scripts, historique, envoi multiple, dossier synchronisé s'appliquent tels quels.
+- Éditeur de requête (Monaco, langage GraphQL) et éditeur de variables (JSON, vérifié comme un body JSON), côte à côte, l'un sous l'autre sur un écran étroit. `{{variables}}` utilisables dans les deux. Pas de nom d'opération en 1.1 : un document à une opération (le cas courant).
+- Envoi : `resolve` construit `{"query": …, "variables": …}` (variables écrites telles quelles : les nombres gardent leurs chiffres), `Content-Type: application/json` automatique ; l'aperçu, « Requête envoyée » et le code généré le montrent. Variables qui ne sont pas du JSON : envoyées telles quelles, avertissement `GRAPHQL_VARIABLES_INVALID`.
+- Schéma : « Récupérer le schéma » envoie la requête d'introspection comme la requête elle-même (headers, authentification, pré-script, réseau), sans historique ; la réponse est gardée en cache par requête (table `graphql_schema`, jamais synchronisée). Complétion, survol et vérifications dans l'éditeur (graphql-language-service, chargé seulement pour un body GraphQL) ; sans schéma, seule la syntaxe est vérifiée ; un `{{variable}}` n'est jamais signalé. Explorateur du schéma en panneau latéral (racines, puis chaque type, filtre).
+- Formater (Ctrl+B) : la requête (graphql-js) et les variables (JSON) ; une requête avec des commentaires ou des `{{variables}}` est laissée telle quelle.
+- Import/export : body GraphQL de Postman et Bruno lus et écrits comme tels ; OpenAPI exporte un body JSON ; format natif et dossier synchronisé gardent les variables.
 
 ### WebSocket
 

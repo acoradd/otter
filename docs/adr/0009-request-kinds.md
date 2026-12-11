@@ -19,8 +19,13 @@ folder.
 - **One resolution for all**: every kind is resolved by `resolve` into a
   preview (URL, headers, body or message), so inheritance, warnings and
   the preview work the same.
-- **GraphQL is HTTP**: a JSON `POST` built from the query, variables and
-  operation name, sent by `httpx`, with history and scripts.
+- **GraphQL is HTTP, so it is a body type**, not a kind: an HTTP request
+  whose body is GraphQL (`body_type = 'graphql'`, the query in `body`, its
+  variables in `graphql_variables`). `resolve` builds the JSON sent
+  (`{"query", "variables"}`), so the preview, history, scripts, bursts
+  and generated code need nothing new. Its schema, fetched by
+  introspection, is a local cache per request (`graphql_schema`). The
+  kinds below are for what is not a request and a response.
 - **Streams** (WebSocket, SSE, gRPC streaming) are connections owned by a
   Go service: commands open, send and close; each message or event is
   emitted to the frontend as it comes (`stream.message`), with a stable

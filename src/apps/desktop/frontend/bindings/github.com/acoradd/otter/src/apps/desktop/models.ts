@@ -284,6 +284,22 @@ export interface FolderView {
 }
 
 /**
+ * GraphQLSchemaView is the schema of a GraphQL request.
+ */
+export interface GraphQLSchemaView {
+    /**
+     * FetchedAt is when it was fetched (Unix ms), 0 when never.
+     */
+    "fetchedAt": number;
+
+    /**
+     * Schema is the server's answer to the introspection query (JSON with
+     * data.__schema), "" when never fetched.
+     */
+    "schema": string;
+}
+
+/**
  * HeaderRow is a header row of a request or a folder. Ignore removes the
  * inherited header of that name instead of setting it.
  */

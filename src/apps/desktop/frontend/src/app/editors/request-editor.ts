@@ -36,6 +36,7 @@ import { VarInput } from '../shared/var-input';
 import { BodyFields } from './body-fields';
 import { MergedHeaders } from './merged-headers';
 import { MergedVars } from './merged-vars';
+import { GraphqlBody } from './graphql-body';
 import { QueryParams } from './query-params';
 import { paramsOf } from './params';
 
@@ -43,6 +44,7 @@ export const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTION
 export const BODY_TYPES = [
   'none',
   'json',
+  'graphql',
   'xml',
   'text',
   'form-urlencoded',
@@ -66,6 +68,7 @@ const LANGUAGES: Record<string, CodeLanguage> = { json: 'json', xml: 'xml', text
     VarInput,
     ResponsePanel,
     CodePanel,
+    GraphqlBody,
   ],
   host: { '[style.--split]': 'split() + "%"' },
   templateUrl: './request-editor.html',
@@ -228,6 +231,8 @@ export class RequestEditor {
     this.formatFailed.set(false);
     const fields = this.draft().bodyFields ?? [];
     this.edit({
+      // GraphQL is sent with POST.
+      ...(bodyType === 'graphql' && this.draft().method === 'GET' ? { method: 'POST' } : {}),
       bodyType,
       bodyFields:
         bodyType === 'multipart' ? fields : fields.map((f) => (f.file ? { ...f, file: false } : f)),

@@ -33,6 +33,16 @@ export function ClearCookies(workspaceID: number): $CancellablePromise<void> {
 }
 
 /**
+ * FetchGraphQLSchema asks the server of a GraphQL request for its schema,
+ * with the introspection query sent like the request itself (URL, headers,
+ * variables, network settings), and caches it for a saved request.
+ * requestID < 0 is a request not saved yet of workspaceID.
+ */
+export function FetchGraphQLSchema(workspaceID: number, requestID: number, d: $models.RequestDraft): $CancellablePromise<$models.GraphQLSchemaView> {
+    return $Call.ByID(3429521673, workspaceID, requestID, d);
+}
+
+/**
  * GetBurstResponse returns the response of a run (BurstRun.Index) of the
  * last burst of a request. Bursts are kept in memory only.
  */
@@ -45,6 +55,13 @@ export function GetBurstResponse(requestID: number, index: number): $Cancellable
  */
 export function GetCookies(workspaceID: number): $CancellablePromise<httpx$0.Cookie[] | null> {
     return $Call.ByID(3998509616, workspaceID);
+}
+
+/**
+ * GetGraphQLSchema returns the schema cached for a request.
+ */
+export function GetGraphQLSchema(requestID: number): $CancellablePromise<$models.GraphQLSchemaView> {
+    return $Call.ByID(1628205241, requestID);
 }
 
 /**

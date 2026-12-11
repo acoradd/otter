@@ -177,7 +177,8 @@
     "SYNC_FOLDER_NOT_EMPTY": "Ce dossier contient déjà d’autres fichiers. Choisissez un dossier vide (un nouveau dans votre dépôt, par exemple) ou un dossier qui contient une collection Otter.",
     "SYNC_NOT_A_COLLECTION": "Ce dossier ne contient pas de collection Otter (pas de otter.yml).",
     "SYNC_FOLDER_MISSING": "Le dossier synchronisé est introuvable : il a été déplacé ou supprimé, ou son disque n’est pas là.",
-    "SYNC_FAILED": "Le dossier synchronisé n’a pas pu être lu ou écrit."
+    "SYNC_FAILED": "Le dossier synchronisé n’a pas pu être lu ou écrit.",
+    "GRAPHQL_INTROSPECTION_FAILED": "Le serveur n’a pas répondu à la requête d’introspection par un schéma (HTTP {status}). Vérifiez l’URL et les headers (authentification), ou que l’introspection est autorisée."
   },
   "tree": {
     "title": "Collection",
@@ -244,7 +245,8 @@
       "text": "Texte",
       "form-urlencoded": "Form URL-encoded",
       "multipart": "Multipart",
-      "binary": "Fichier"
+      "binary": "Fichier",
+      "graphql": "GraphQL"
     },
     "noBody": "Cette requête n’a pas de body.",
     "fieldName": "Champ",
@@ -362,7 +364,8 @@
     "EMPTY_HEADER": "Le header {name} est vide une fois ses variables remplacées. Il est quand même envoyé.",
     "INVALID_URL": "L’URL « {url} » n’est pas une URL http ou https valide.",
     "EMPTY_URL": "L’URL est vide.",
-    "FILE_NOT_FOUND": "Le fichier {path} est introuvable : il ne sera pas envoyé."
+    "FILE_NOT_FOUND": "Le fichier {path} est introuvable : il ne sera pas envoyé.",
+    "GRAPHQL_VARIABLES_INVALID": "Les variables GraphQL ne sont pas du JSON valide. Elles sont envoyées telles quelles."
   },
   "response": {
     "send": "Envoyer",
@@ -717,5 +720,20 @@
     "stateOk": "Synchronisé",
     "stateProblems": "Fichiers à vérifier",
     "stateError": "Non synchronisé"
+  },
+  "graphql": {
+    "fetch": "Récupérer le schéma",
+    "refetch": "Récupérer à nouveau",
+    "fetching": "Récupération…",
+    "fetchedAt": "Schéma récupéré {when} : complétion et vérifications le suivent.",
+    "noSchemaYet": "Pas encore de schéma : récupérez-le pour la complétion et les vérifications.",
+    "explorer": "Schéma",
+    "root": "Schéma",
+    "filter": "Filtrer les champs",
+    "noMatch": "Aucun champ.",
+    "noSchema": "Pas de schéma.",
+    "query": "Requête",
+    "variables": "Variables (JSON)",
+    "formatFailed": "Non formaté : une requête avec des commentaires ou des '{{'variables'}}' est laissée telle quelle, les variables doivent être du JSON."
   }
 }

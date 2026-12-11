@@ -177,7 +177,8 @@
     "SYNC_FOLDER_NOT_EMPTY": "This folder already holds other files. Choose an empty folder (a new one in your repository, for instance) or a folder that holds an Otter collection.",
     "SYNC_NOT_A_COLLECTION": "This folder holds no Otter collection (no otter.yml).",
     "SYNC_FOLDER_MISSING": "The synced folder cannot be found: it was moved or removed, or its drive is not there.",
-    "SYNC_FAILED": "The synced folder could not be read or written."
+    "SYNC_FAILED": "The synced folder could not be read or written.",
+    "GRAPHQL_INTROSPECTION_FAILED": "The server did not answer the introspection query with a schema (HTTP {status}). Check the URL and the headers (authentication), or that introspection is allowed."
   },
   "tree": {
     "title": "Collection",
@@ -244,7 +245,8 @@
       "text": "Text",
       "form-urlencoded": "Form URL-encoded",
       "multipart": "Multipart",
-      "binary": "File"
+      "binary": "File",
+      "graphql": "GraphQL"
     },
     "noBody": "This request has no body.",
     "fieldName": "Field",
@@ -362,7 +364,8 @@
     "EMPTY_HEADER": "The header {name} is empty once its variables are replaced. It is still sent.",
     "INVALID_URL": "The URL “{url}” is not a valid http or https URL.",
     "EMPTY_URL": "The URL is empty.",
-    "FILE_NOT_FOUND": "The file {path} cannot be found: it will be left out."
+    "FILE_NOT_FOUND": "The file {path} cannot be found: it will be left out.",
+    "GRAPHQL_VARIABLES_INVALID": "The GraphQL variables are not valid JSON. They are sent as they are."
   },
   "response": {
     "send": "Send",
@@ -717,5 +720,20 @@
     "stateOk": "Synced",
     "stateProblems": "Files to check",
     "stateError": "Not synced"
+  },
+  "graphql": {
+    "fetch": "Fetch the schema",
+    "refetch": "Fetch again",
+    "fetching": "Fetching…",
+    "fetchedAt": "Schema fetched {when}: completion and checks follow it.",
+    "noSchemaYet": "No schema yet: fetch it for completion and checks.",
+    "explorer": "Schema",
+    "root": "Schema",
+    "filter": "Filter fields",
+    "noMatch": "No field.",
+    "noSchema": "No schema.",
+    "query": "Query",
+    "variables": "Variables (JSON)",
+    "formatFailed": "Not formatted: a query with comments or '{{'variables'}}' is left as it is, variables must be JSON."
   }
 }

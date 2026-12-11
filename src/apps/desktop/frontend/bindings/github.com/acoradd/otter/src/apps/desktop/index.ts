@@ -54,6 +54,7 @@ export type {
     FolderChoice,
     FolderDraft,
     FolderView,
+    GraphQLSchemaView,
     HeaderRow,
     HistoryItem,
     ImportAnalysis,
