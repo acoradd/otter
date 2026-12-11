@@ -2,8 +2,10 @@ package syncdir
 
 import (
 	"path"
+	"runtime"
 	"sort"
 	"strconv"
+	"sync"
 	"strings"
 	"unicode/utf8"
 
@@ -80,6 +82,7 @@ func (n namer) take(name string) string {
 // Render writes a tree as the files of a synced folder, in a stable order.
 // Every folder and request must have a uid.
 func Render(t Tree) []File {
+	encoded := encodeRequests(t.Root)
 	var files []File
 	top := namer{EnvDir: true}
 	var order []string
@@ -90,7 +93,7 @@ func Render(t Tree) []File {
 	}
 	files = append(files, File{Path: RootFile, Data: EncodeRoot(RootDoc{Name: t.Name, Order: order})})
 	for i, f := range t.Root.Folders {
-		files = renderFolder(files, dirs[i], f)
+		files = renderFolder(files, dirs[i], f, encoded)
 	}
 	envs := namer{}
 	for _, e := range t.Envs {
@@ -99,7 +102,7 @@ func Render(t Tree) []File {
 	return files
 }
 
-func renderFolder(files []File, dir string, f store.CollectionFolder) []File {
+func renderFolder(files []File, dir string, f store.CollectionFolder, encoded map[*store.CollectionRequest][]byte) []File {
 	n := namer{strings.TrimSuffix(FolderFile, Ext): true}
 	sub := make([]string, len(f.Folders))
 	var order []string
@@ -114,13 +117,48 @@ func renderFolder(files []File, dir string, f store.CollectionFolder) []File {
 	}
 	files = append(files, File{Path: dir + "/" + FolderFile, UID: f.UID,
 		Data: EncodeFolder(FolderDoc{UID: f.UID, Name: f.Name, Order: order, Vars: f.Vars, Headers: f.Headers})})
-	for i, q := range f.Requests {
-		files = append(files, File{Path: dir + "/" + reqs[i] + Ext, UID: q.UID, Data: EncodeRequest(q)})
+	for i := range f.Requests {
+		q := &f.Requests[i]
+		files = append(files, File{Path: dir + "/" + reqs[i] + Ext, UID: q.UID, Data: encoded[q]})
 	}
 	for i, c := range f.Folders {
-		files = renderFolder(files, dir+"/"+sub[i], c)
+		files = renderFolder(files, dir+"/"+sub[i], c, encoded)
 	}
 	return files
+}
+
+// encodeRequests encodes every request of a tree, on every core: most of
+// the time of a render, with thousands of requests.
+func encodeRequests(root store.CollectionFolder) map[*store.CollectionRequest][]byte {
+	var all []*store.CollectionRequest
+	var walk func(f store.CollectionFolder)
+	walk = func(f store.CollectionFolder) {
+		for i := range f.Requests {
+			all = append(all, &f.Requests[i])
+		}
+		for _, c := range f.Folders {
+			walk(c)
+		}
+	}
+	walk(root)
+	out := make([][]byte, len(all))
+	workers := min(runtime.GOMAXPROCS(0), max(1, len(all)/64))
+	var wg sync.WaitGroup
+	for w := range workers {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for i := w; i < len(all); i += workers {
+				out[i] = EncodeRequest(*all[i])
+			}
+		}()
+	}
+	wg.Wait()
+	m := make(map[*store.CollectionRequest][]byte, len(all))
+	for i, q := range all {
+		m[q] = out[i]
+	}
+	return m
 }
 
 // Problem is a file that could not be read: it is left out, and reported.

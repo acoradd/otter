@@ -334,6 +334,7 @@ func (s *SyncService) Sync(ctx context.Context, workspaceID int64) (SyncStatus, 
 	err = s.sync(ctx, workspaceID, dir, &st)
 	if err != nil {
 		st.Error = string(apperr.CodeOf(err))
+		slog.Warn("sync", "workspace", workspaceID, "err", err)
 		if !errors.Is(err, fs.ErrNotExist) && apperr.CodeOf(err) == apperr.Internal {
 			slog.Error("sync", "workspace", workspaceID, "err", err)
 			st.Error = string(CodeSyncFailed)
@@ -368,7 +369,7 @@ func (s *SyncService) sync(ctx context.Context, ws int64, dir string, st *SyncSt
 		}
 		plan := syncdir.MakePlan(syncdir.Input{Base: base, Disk: disk, DB: files, NewUID: store.NewUID})
 
-		var set []store.SyncFile
+		var set []store.SyncFile // only rows that change: 10 000 files, one save
 		written := map[string]bool{}
 		for _, f := range plan.Write {
 			sf, err := syncdir.WriteFile(dir, f)
@@ -388,7 +389,10 @@ func (s *SyncService) sync(ctx context.Context, ws int64, dir string, st *SyncSt
 				continue
 			}
 			if d, ok := disk[p]; ok && d.Hash == syncdir.Hash(f.Data) {
-				set = append(set, store.SyncFile{Path: p, UID: f.UID, MTime: d.MTime, Size: d.Size, Hash: d.Hash})
+				row := store.SyncFile{Path: p, UID: f.UID, MTime: d.MTime, Size: d.Size, Hash: d.Hash}
+				if base[p] != row {
+					set = append(set, row)
+				}
 				continue
 			}
 			if sf, err := syncdir.Stat(dir, f); err == nil {
