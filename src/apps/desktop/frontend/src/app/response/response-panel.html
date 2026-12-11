@@ -1,5 +1,40 @@
 <ng-container *transloco="let t">
-  @if (burstShown()) {
+  @if (state().preRun; as run) {
+    <header class="summary">
+      <span class="status" [class]="'status ' + (run.error ? 's5' : 's2')">{{
+        t(run.error ? 'response.preRunFailed' : 'response.preRunDone')
+      }}</span>
+      <span class="pre-note">{{ t('response.preRunNothingSent') }}</span>
+      <button type="button" class="btn small close-pre" (click)="closePreRun()">
+        {{ t('common.close') }}
+      </button>
+    </header>
+    <div class="pane pre-run">
+      @if (run.error) {
+        <div class="alert" role="alert">{{ t('errors.' + run.error) }}</div>
+      }
+      @if (run.preview; as p) {
+        <p class="pre-request mono">{{ p.method }} {{ p.url }}</p>
+        @if (p.body) {
+          <pre class="pre-body mono">{{ p.body }}</pre>
+        }
+      }
+      @if (run.console?.length) {
+        <ol class="console" [attr.aria-label]="t('response.console')">
+          @for (line of run.console; track $index) {
+            <li [class]="'line ' + line.level">
+              @if (line.level === 'set') {
+                <span class="tag">{{ t('response.varSet') }}</span>
+              }
+              <span class="message">{{ line.message }}</span>
+            </li>
+          }
+        </ol>
+      } @else if (!run.error) {
+        <p class="empty-run">{{ t('editor.preScriptNoOutput') }}</p>
+      }
+    </div>
+  } @else if (burstShown()) {
     <app-burst-view
       [burst]="state().burst"
       [progress]="state().progress"

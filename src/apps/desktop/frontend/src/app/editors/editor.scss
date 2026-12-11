@@ -11,7 +11,9 @@
 :host(app-request-editor) {
   position: relative;
   display: grid;
-  grid-template-rows: minmax(160px, var(--split, 55%)) 6px minmax(100px, 1fr);
+  // On a short window the request keeps room for its editors (340px, or
+  // 65% when even that is too much); the response takes the rest.
+  grid-template-rows: minmax(min(340px, 65%), var(--split, 55%)) 6px minmax(100px, 1fr);
   gap: 0;
   padding: 0;
 }
@@ -176,9 +178,11 @@
   flex-wrap: wrap;
 }
 
+// The editor takes what the pane leaves; small screens keep a usable one
+// without the pane scrolling.
 .code {
   flex: 1;
-  min-height: 220px;
+  min-height: 80px;
 }
 
 .file-row {
@@ -405,82 +409,21 @@
   color: var(--color-danger);
 }
 
-.scripts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-4);
-  flex: 1;
-  min-height: 0;
-
-  @media (max-width: 900px) {
-    grid-template-columns: 1fr;
-  }
-}
-
-.script-part {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  min-width: 0;
-  min-height: 0;
-
-  // The editor gives way to the result of a run.
-  .code {
-    min-height: 96px;
-  }
-}
-
-.script-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  min-height: 28px;
-
-  h3 {
-    margin: 0;
-    font-size: var(--text-sm);
-    font-weight: 600;
-  }
-}
-
-.pre-run {
-  display: flex;
+// A hint on one line: small screens keep the room for the editor; the
+// whole text is in its title.
+.hint.one-line {
   flex: none;
-  flex-direction: column;
-  gap: var(--space-1);
-  max-height: 140px;
-  overflow: auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.pre-result {
-  margin: 0;
-  font-size: var(--text-sm);
-  overflow-wrap: anywhere;
-}
-
-.pre-console {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--text-sm);
-
-  .line {
-    padding: 2px var(--space-2);
-    border-bottom: 1px solid var(--color-border);
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-
-  .warn {
-    color: var(--color-warning);
-  }
-
-  .error {
-    color: var(--color-danger);
-  }
-
-  .set {
-    color: var(--color-accent);
-  }
+.body-bar .seg .dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: var(--space-1);
+  border-radius: 50%;
+  background: var(--color-accent);
+  vertical-align: middle;
 }

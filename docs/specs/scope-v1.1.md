@@ -51,7 +51,7 @@ Alias (noms de Postman et Bruno, les collections importées marchent telles quel
 
 ## 3. Script pre-request
 
-- Nouvel onglet de l'éditeur de requête : **Script** devient **Scripts**, avec deux éditeurs « Avant l'envoi » et « Après la réponse ». Nouvelle colonne `request.pre_script`.
+- Nouvel onglet de l'éditeur de requête : **Script** devient **Scripts**, avec un sélecteur « Avant l'envoi » / « Après la réponse » et un seul éditeur à la fois (pleine largeur, lisible sur petit écran). Nouvelle colonne `request.pre_script`.
 - Exécuté dans `goja`, juste avant l'envoi, avec la même limite de 2 s.
 
 ```js
@@ -66,7 +66,7 @@ console.log(...)          // console de la réponse, section « Avant l'envoi »
 
 - **Modèle** : le script ne modifie pas la requête. Il pose des variables, que l'URL, les headers et le body utilisent (`"id": "{{orderId}}"`). La requête est ensuite résolue à nouveau avec cette couche, par le même chemin que l'aperçu.
 - **Priorité de la couche script** : au-dessus des variables de requête, sous rien (c'est la dernière couche).
-- **Aperçu** : le script ne tourne pas pendant la frappe. Les variables qu'il pose avec un nom littéral (`bru.setVar("orderId", …)`) sont repérées dans son code : elles apparaissent « posée par le pré-script, calculée à l'envoi » (badge « pré-script » dans l'onglet Variables), sans alerte « non définie ». Un bouton « Exécuter » au-dessus de l'éditeur « Avant l'envoi » lance le script seul : console, variables posées, requête obtenue ; rien n'est envoyé, aucune variable runtime n'est gardée.
+- **Aperçu** : le script ne tourne pas pendant la frappe. Les variables qu'il pose avec un nom littéral (`bru.setVar("orderId", …)`) sont repérées dans son code : elles apparaissent « posée par le pré-script, calculée à l'envoi » (badge « pré-script » dans l'onglet Variables), sans alerte « non définie ». Un bouton « Exécuter » à côté du sélecteur lance le script seul ; le résultat (console, variables posées, requête obtenue) s'affiche dans le panneau de réponse, avec « Fermer » pour revenir à la réponse ; rien n'est envoyé, aucune variable runtime n'est gardée.
 - **Erreur ou timeout** : l'envoi n'a pas lieu ni n'entre dans l'historique ; la réponse affiche « Échec », `PRE_SCRIPT_ERROR`, et ouvre la console (`SCRIPT_ERROR` / `SCRIPT_TIMEOUT`). Les lignes du pré-script y sont marquées « avant l'envoi ».
 - **Génération de code** : avec « Remplacer les variables », le pré-script tourne aussi (sans garder de variable runtime) ; sinon `{{orderId}}` reste tel quel.
 - **Envoi multiple** : le pré-script tourne pour chaque copie ; `bru.setVar` reste propre à la copie. `bru.setRuntimeVar` est refusé dans une rafale (ordre imprévisible).

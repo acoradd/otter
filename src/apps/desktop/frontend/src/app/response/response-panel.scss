@@ -330,3 +330,42 @@
 .back {
   align-self: flex-start;
 }
+
+.close-pre {
+  margin-left: auto;
+}
+
+.pre-run {
+  @include stack(var(--space-2));
+  min-height: 0;
+  overflow: auto;
+}
+
+.pre-request {
+  margin: 0;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.pre-body {
+  margin: 0;
+  max-height: 40%;
+  padding: var(--space-2);
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.empty-run {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.pre-note {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}

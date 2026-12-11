@@ -316,7 +316,8 @@
     "preScriptNoOutput": "Nothing logged, no variable set.",
     "preScriptHint": "Runs before each send. req holds the request as resolved (read only); bru.setVar(name, value) sets a variable for this send, to use as {example} in the URL, headers or body; uuid() makes a UUID.",
     "preScriptPill": "pre-script",
-    "scriptSetsOnSend": "Set by the pre-request script when sending"
+    "scriptSetsOnSend": "Set by the pre-request script when sending",
+    "runPreScriptHint": "Run the script alone, without sending: its result shows in the response panel."
   },
   "source": {
     "here": "Defined here",
@@ -411,7 +412,10 @@
       "keep": "The page's Content-Security-Policy as written: its 'self' matches nothing here. Click: ignored.",
       "ignore": "The page's Content-Security-Policy left out; Otter's still applies. Click: adapted."
     },
-    "beforeSend": "before sending"
+    "beforeSend": "before sending",
+    "preRunDone": "Pre-request script run",
+    "preRunFailed": "Pre-request script failed",
+    "preRunNothingSent": "Nothing was sent."
   },
   "burst": {
     "menu": "Send several times…",

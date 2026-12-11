@@ -202,6 +202,10 @@ export class ResponsePanel {
     void this.sends.openBurstRun(this.requestId(), index);
   }
 
+  protected closePreRun(): void {
+    this.sends.closePreRun(this.requestId());
+  }
+
   protected closeRun(): void {
     this.sends.closeBurstRun(this.requestId());
   }

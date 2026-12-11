@@ -316,7 +316,8 @@
     "preScriptNoOutput": "Rien d’affiché, aucune variable posée.",
     "preScriptHint": "S’exécute avant chaque envoi. req contient la requête résolue (lecture seule) ; bru.setVar(nom, valeur) pose une variable pour cet envoi, à utiliser en {example} dans l’URL, les headers ou le body ; uuid() génère un UUID.",
     "preScriptPill": "pré-script",
-    "scriptSetsOnSend": "Posée par le pré-script à l’envoi"
+    "scriptSetsOnSend": "Posée par le pré-script à l’envoi",
+    "runPreScriptHint": "Exécuter le script seul, sans envoyer : le résultat s’affiche dans le panneau de réponse."
   },
   "source": {
     "here": "Défini ici",
@@ -411,7 +412,10 @@
       "keep": "La Content-Security-Policy de la page telle qu’écrite : son 'self' ne correspond à rien ici. Clic : ignorée.",
       "ignore": "La Content-Security-Policy de la page laissée de côté ; celle d’Otter s’applique toujours. Clic : adaptée."
     },
-    "beforeSend": "avant l’envoi"
+    "beforeSend": "avant l’envoi",
+    "preRunDone": "Pré-script exécuté",
+    "preRunFailed": "Pré-script en échec",
+    "preRunNothingSent": "Rien n’a été envoyé."
   },
   "burst": {
     "menu": "Envoyer plusieurs fois…",

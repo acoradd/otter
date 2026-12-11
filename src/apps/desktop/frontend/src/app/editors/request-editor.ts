@@ -18,7 +18,6 @@ import {
   ImportService,
 } from '@bindings/apps/desktop';
 import { SourceKind } from '@bindings/internal/resolve';
-import { PreScriptView, SendService } from '@bindings/apps/desktop';
 import { System } from '@wailsio/runtime';
 
 import { CodeEditor, CodeLanguage } from '../code-editor/code-editor';
@@ -79,10 +78,10 @@ export class RequestEditor {
   private readonly transloco = inject(TranslocoService);
 
   protected readonly section = signal<Section>('params');
-  /** The last run of the pre-request script alone, per tab. */
-  private readonly preRuns = signal<ReadonlyMap<number, PreScriptView>>(new Map());
-  protected readonly preRun = computed(() => this.preRuns().get(this.tab().id) ?? null);
-  protected readonly preRunning = signal(false);
+  /** Which script the Scripts tab shows: before sending, or after the response. */
+  protected readonly scriptKind = signal<'pre' | 'post'>('pre');
+  protected readonly scriptKinds = ['pre', 'post'] as const;
+  protected readonly preRunning = computed(() => this.sends.state(this.tab().id).preRunning);
   /** How a variable set by the pre-request script is used, in its hint. */
   protected readonly varExample = '{{orderId}}';
   private readonly sends = inject(SendStore);
@@ -296,24 +295,9 @@ export class RequestEditor {
     this.noticeTimer = setTimeout(() => this.pasteNotice.set(null), 12_000);
   }
 
-  /**
-   * Runs the pre-request script alone (SendService.RunPreScript): its
-   * console and the request it would send, nothing sent, nothing kept.
-   */
-  protected async runPreScript(): Promise<void> {
-    const id = this.tab().id;
-    this.preRunning.set(true);
-    try {
-      const view = await SendService.RunPreScript(this.workspaces.currentId(), id, this.draft());
-      this.preRuns.update((m) => new Map(m).set(id, view));
-    } catch (err) {
-      const code = backendError(err).code;
-      this.preRuns.update((m) =>
-        new Map(m).set(id, { console: [], error: code, preview: null } as PreScriptView),
-      );
-    } finally {
-      this.preRunning.set(false);
-    }
+  /** Runs the pre-request script alone: its result shows in the response panel. */
+  protected runPreScript(): void {
+    void this.sends.runPreScript(this.tab().id, this.draft());
   }
 
   send(): void {

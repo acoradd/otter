@@ -4,6 +4,7 @@ import {
   BurstProgress,
   BurstView,
   HistoryItem,
+  PreScriptView,
   RequestDraft,
   ResponseView,
   SendService,
@@ -26,6 +27,9 @@ export interface SendState {
   progress: BurstProgress | null;
   /** The run of the burst whose response is shown; null shows the burst. */
   burstRun: number | null;
+  /** The pre-request script run alone: shown instead of the response. */
+  preRun: PreScriptView | null;
+  preRunning: boolean;
 }
 
 /** How many times, and how many at once, a burst sends the request. */
@@ -43,10 +47,12 @@ const EMPTY: SendState = {
   burst: null,
   progress: null,
   burstRun: null,
+  preRun: null,
+  preRunning: false,
 };
 
 /** No burst shown: what a single send or the history leaves. */
-const NO_BURST = { burst: null, progress: null, burstRun: null };
+const NO_BURST = { burst: null, progress: null, burstRun: null, preRun: null };
 
 /**
  * Sends requests and keeps, per request, the last response and the history.
@@ -119,6 +125,7 @@ export class SendStore {
       fromHistory: false,
       burst: null,
       burstRun: null,
+      preRun: null,
       progress: { key: requestId, done: 0, total: options.count },
     });
     try {
@@ -133,6 +140,32 @@ export class SendStore {
     } catch (err) {
       this.set(requestId, { sending: false, progress: null, error: backendError(err) });
     }
+  }
+
+  /**
+   * Runs the pre-request script alone (SendService.RunPreScript): nothing
+   * is sent or kept; the panel shows its console and the request it gives.
+   */
+  async runPreScript(requestId: number, draft: RequestDraft): Promise<void> {
+    if (this.state(requestId).preRunning) {
+      return;
+    }
+    this.set(requestId, { preRunning: true });
+    try {
+      const preRun = await SendService.RunPreScript(this.workspaces.currentId(), requestId, draft);
+      this.set(requestId, { preRunning: false, preRun });
+    } catch (err) {
+      const code = backendError(err).code;
+      this.set(requestId, {
+        preRunning: false,
+        preRun: { console: [], error: code, preview: null },
+      });
+    }
+  }
+
+  /** Back to the response after a run of the pre-request script. */
+  closePreRun(requestId: number): void {
+    this.set(requestId, { preRun: null });
   }
 
   /** Shows the response of a run of the burst. */
