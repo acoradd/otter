@@ -4,6 +4,7 @@ import (
 	"context"
 	"slices"
 	"sort"
+	"strings"
 	"sync"
 	"time"
 
@@ -101,15 +102,22 @@ func (s *SendService) SendBurst(ctx context.Context, workspaceID, requestID int6
 		return BurstView{}, err
 	}
 	p := resolve.Resolve(in)
-	// Values drawn when sending ({{$uuid}}…) are drawn again for each send.
-	perSend := usesDynamic(p)
-	previewFor := func() resolve.Preview {
+	// Values drawn when sending ({{$uuid}}…) are drawn again, and the
+	// pre-request script runs again, for each send.
+	preScript := strings.TrimSpace(d.PreScript) != ""
+	perSend := usesDynamic(p) || preScript
+	previewFor := func() (resolve.Preview, apperr.Code) {
 		if !perSend {
-			return p
+			return p, ""
 		}
 		one := in
 		one.Dynamic = s.preview.draw()
-		return resolve.Resolve(one)
+		if preScript {
+			if run := runPreScript(ctx, d.PreScript, &one, true, s.scriptTimeout); run.failed != "" {
+				return run.base, CodePreScriptError
+			}
+		}
+		return resolve.Resolve(one), ""
 	}
 
 	network, err := s.db.WorkspaceNetwork(ctx, workspaceID)
@@ -173,9 +181,15 @@ func (s *SendService) SendBurst(ctx context.Context, workspaceID, requestID int6
 		go func() {
 			defer wg.Done()
 			for i := range next {
-				p := previewFor()
+				p, preErr := previewFor()
 				left := s.now()
-				res, err := httpx.Send(ctx, p, opts)
+				var res *httpx.Response
+				var err error
+				if preErr != "" {
+					err = apperr.New(preErr) // its pre-request script failed: not sent
+				} else {
+					res, err = httpx.Send(ctx, p, opts)
+				}
 				if ctx.Err() != nil && err != nil {
 					return // cancelled: not a result
 				}

@@ -229,6 +229,9 @@ func (x *exporter) request(r store.CollectionRequest, tagName string, inherited 
 		x.w.Add(WarnRequestWithoutPath)
 		return
 	}
+	if strings.TrimSpace(e.PreScript) != "" {
+		x.w.Add(WarnScriptLost, "kind", "prerequest")
+	}
 	if strings.TrimSpace(e.PostScript) != "" {
 		x.w.Add(WarnScriptLost, "kind", "post")
 	}

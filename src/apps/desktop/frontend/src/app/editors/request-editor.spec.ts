@@ -256,12 +256,14 @@ describe('RequestEditor', () => {
   it('edits the script and the settings', async () => {
     const backend = demoBackend();
     const fixture = await openRequest();
-    await tab(fixture, 'Script');
-    await type(
-      fixture,
-      find(fixture, 'app-code-editor textarea') as HTMLTextAreaElement,
-      'console.log(res.status)',
-    );
+    await tab(fixture, 'Scripts');
+    const [pre, post] = [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLTextAreaElement>(
+        'app-code-editor textarea',
+      ),
+    ];
+    await type(fixture, pre, "bru.setVar('id', uuid())");
+    await type(fixture, post, 'console.log(res.status)');
     await tab(fixture, 'Settings');
     const checks = [
       ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLInputElement>(
@@ -281,10 +283,45 @@ describe('RequestEditor', () => {
     const [[, draft]] = backend.argsOf('EditorService.SaveRequest') as [[number, RequestDraft]];
     expect(draft).toEqual({
       ...saved(),
+      preScript: "bru.setVar('id', uuid())",
       postScript: 'console.log(res.status)',
       encodeUrl: false,
       timeoutMs: 5000,
     });
+  });
+
+  it('runs the pre-request script alone and shows what it did', async () => {
+    const backend = demoBackend();
+    backend.on('SendService.RunPreScript', {
+      console: [
+        { level: 'set', message: 'id = ORD-1', phase: 'pre' },
+        { level: 'log', message: 'ready', phase: 'pre' },
+      ],
+      error: '',
+      preview: { ...fixtures.requestPreview(), method: 'POST', url: 'https://api.test/orders' },
+    });
+    const fixture = await openRequest();
+    await tab(fixture, 'Scripts');
+    const runButton = () =>
+      buttons(fixture, 'app-request-editor .script-head button').find(
+        (b) => b.textContent?.trim() === 'Run',
+      ) as HTMLButtonElement;
+    expect(runButton().disabled).toBe(true); // nothing to run yet
+    const pre = find(fixture, 'app-code-editor textarea') as HTMLTextAreaElement;
+    await type(fixture, pre, "bru.setVar('id', 'ORD-1')");
+    runButton().click();
+    await settle(fixture);
+
+    const [[ws, id, draft]] = backend.argsOf('SendService.RunPreScript') as [
+      [number, number, RequestDraft],
+    ];
+    expect([ws, id > 0, draft.preScript]).toEqual([1, true, "bru.setVar('id', 'ORD-1')"]);
+    expect(find(fixture, '.pre-result').textContent?.trim()).toBe('POST https://api.test/orders');
+    expect(buttons(fixture, '.pre-console li').map((li) => li.textContent?.trim())).toEqual([
+      'id = ORD-1',
+      'ready',
+    ]);
+    expect(backend.called('SendService.SendRequest')).toBe(false);
   });
 
   it('shows the code Go refuses a save with, and reverts', async () => {

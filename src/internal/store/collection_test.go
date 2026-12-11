@@ -22,6 +22,7 @@ func sample() Collection {
 	post.Vars = []Var{{Key: "id", Value: "42", Enabled: false}}
 	post.PostScript = `bru.setVar("id", res.body.id)`
 	upload := req("Upload", "POST", "{{baseUrl}}/files")
+	post.PreScript = `bru.setVar("n", 1)`
 	upload.BodyType = BodyMultipart
 	upload.BodyFields = []BodyField{{Key: "doc", File: true, Value: "/tmp/a.pdf", ContentType: "application/pdf", Enabled: true}, {Key: "note", Value: "hi", Enabled: true}}
 	return Collection{

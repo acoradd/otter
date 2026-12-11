@@ -411,6 +411,25 @@ export interface ParamRow {
 }
 
 /**
+ * PreScriptView is what running the pre-request script alone shows: its
+ * console, and the request it would send.
+ */
+export interface PreScriptView {
+    "console": script$0.Log[] | null;
+
+    /**
+     * Error is SCRIPT_ERROR or SCRIPT_TIMEOUT when it did not finish.
+     */
+    "error": string;
+
+    /**
+     * Preview is the request with the values it set (and dynamic values
+     * drawn for this run); nil when it failed.
+     */
+    "preview": resolve$0.Preview | null;
+}
+
+/**
  * RequestDraft is what the request editor saves.
  */
 export interface RequestDraft {
@@ -423,6 +442,7 @@ export interface RequestDraft {
     "bodyType": string;
     "body": string;
     "bodyFile": string;
+    "preScript": string;
     "postScript": string;
     "encodeUrl": boolean;
     "followRedirects": boolean;
@@ -507,12 +527,14 @@ export interface ResponseView {
     "error": string;
 
     /**
-     * Console is what the post-request script logged, and the variables it set.
+     * Console is what the scripts logged (the pre-request script's lines
+     * first, phase "pre"), and the variables they set.
      */
     "console": script$0.Log[] | null;
 
     /**
-     * ScriptError is SCRIPT_ERROR or SCRIPT_TIMEOUT when the script did not finish.
+     * ScriptError is SCRIPT_ERROR or SCRIPT_TIMEOUT when a script did not
+     * finish. With Error PRE_SCRIPT_ERROR, it is the pre-request script's.
      */
     "scriptError": string;
 

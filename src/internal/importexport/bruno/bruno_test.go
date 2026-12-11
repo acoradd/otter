@@ -114,6 +114,9 @@ func TestParse(t *testing.T) {
 	if !reflect.DeepEqual(get.Headers, []store.Header{{Key: "Accept", Value: "application/json", Enabled: true}, {Key: "X-Trace", Value: "1"}}) {
 		t.Errorf("get headers = %+v", get.Headers)
 	}
+	if get.PreScript != "bru.setVar(\"trace\", uuid());\nreq.setHeader(\"X-Trace\", bru.getVar(\"trace\"));" {
+		t.Errorf("pre-request script = %q", get.PreScript)
+	}
 	if get.PostScript != `bru.setVar("userId", res.getBody().id);` || get.EncodeURL || get.FollowRedirects || get.MaxRedirects != 3 || get.TimeoutMS != 30000 {
 		t.Errorf("get = %+v", get.RequestEdit)
 	}
@@ -174,7 +177,7 @@ func TestParse(t *testing.T) {
 		codes[w.Code+" "+w.Params["kind"]+w.Params["type"]+w.Params["path"]] = w.Count
 	}
 	for _, k := range []string{
-		"SCRIPT_NOT_CONVERTED folder", "SCRIPT_NOT_CONVERTED test", "ASSERTIONS_NOT_CONVERTED ",
+		"SCRIPT_NOT_CONVERTED folder", "SCRIPT_NOT_CONVERTED test", "PRE_SCRIPT_CHANGES_REQUEST ", "ASSERTIONS_NOT_CONVERTED ",
 		"AUTH_NOT_SUPPORTED oauth2", "GRAPHQL_AS_JSON ", "REQUEST_NOT_SUPPORTED grpc",
 		"FILE_SKIPPED files/broken.yml", "EXAMPLES_SKIPPED ", "DOCS_SKIPPED ",
 	} {
@@ -209,7 +212,7 @@ func TestExportThenParse(t *testing.T) {
 		}
 	}
 	get := string(out["Users/Get user.yml"])
-	for _, want := range []string{"url: '{{baseUrl}}/users/:id?expand=roles'", "type: path", "type: after-response", "auth: inherit"} {
+	for _, want := range []string{"url: '{{baseUrl}}/users/:id?expand=roles'", "type: path", "type: before-request", "type: after-response", "auth: inherit"} {
 		if !strings.Contains(get, want) {
 			t.Errorf("missing %q in:\n%s", want, get)
 		}

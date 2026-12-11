@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/acoradd/otter/src/internal/resolve"
+	"github.com/acoradd/otter/src/internal/script"
 	"github.com/acoradd/otter/src/internal/store"
 )
 
@@ -126,6 +127,7 @@ func (s *PreviewService) draftInput(ctx context.Context, workspaceID, folderID i
 		Method: d.Method, URL: d.URL, BodyType: d.BodyType, Body: d.Body, BodyFile: d.BodyFile, Fields: fields,
 		Vars: resolveVars(storeVars(d.Vars)), Headers: resolveHeaders(storeHeaders(d.Headers)),
 	}
+	in.ScriptNames = script.SetNames(d.PreScript)
 	return in, nil
 }
 

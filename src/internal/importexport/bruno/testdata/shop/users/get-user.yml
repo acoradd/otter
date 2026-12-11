@@ -27,6 +27,10 @@ http:
 
 runtime:
   scripts:
+    - type: before-request
+      code: |-
+        bru.setVar("trace", uuid());
+        req.setHeader("X-Trace", bru.getVar("trace"));
     - type: after-response
       code: |-
         bru.setVar("userId", res.getBody().id);

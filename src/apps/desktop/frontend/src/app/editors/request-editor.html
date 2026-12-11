@@ -216,8 +216,8 @@
         [attr.aria-selected]="section() === 'script'"
         (click)="section.set('script')"
       >
-        {{ t('editor.script') }}
-        @if (draft().postScript.trim()) {
+        {{ t('editor.scripts') }}
+        @if (draft().preScript.trim() || draft().postScript.trim()) {
           <span class="dot" aria-hidden="true"></span>
         }
       </button>
@@ -336,14 +336,60 @@
           }
         }
         @case ('script') {
-          <p class="hint">{{ t('editor.scriptHint') }}</p>
-          <app-code-editor
-            class="code"
-            [value]="draft().postScript"
-            language="javascript"
-            [label]="t('editor.script')"
-            (valueChange)="edit({ postScript: $event })"
-          />
+          <div class="scripts">
+            <section class="script-part">
+              <div class="script-head">
+                <h3>{{ t('editor.preScript') }}</h3>
+                <button
+                  type="button"
+                  class="btn small"
+                  [disabled]="!draft().preScript.trim() || preRunning()"
+                  (click)="runPreScript()"
+                >
+                  {{ t(preRunning() ? 'editor.preScriptRunning' : 'editor.runPreScript') }}
+                </button>
+              </div>
+              <p class="hint">{{ t('editor.preScriptHint', { example: varExample }) }}</p>
+              <app-code-editor
+                class="code"
+                [value]="draft().preScript"
+                language="javascript"
+                [label]="t('editor.preScript')"
+                (valueChange)="edit({ preScript: $event })"
+              />
+              @if (preRun(); as run) {
+                <div class="pre-run" role="status">
+                  @if (run.error) {
+                    <div class="alert">{{ t('errors.' + run.error) }}</div>
+                  } @else if (run.preview) {
+                    <p class="pre-result mono">{{ run.preview.method }} {{ run.preview.url }}</p>
+                  }
+                  @if (run.console?.length) {
+                    <ol class="pre-console mono" [attr.aria-label]="t('response.console')">
+                      @for (line of run.console; track $index) {
+                        <li [class]="'line ' + line.level">{{ line.message }}</li>
+                      }
+                    </ol>
+                  } @else if (!run.error) {
+                    <p class="hint">{{ t('editor.preScriptNoOutput') }}</p>
+                  }
+                </div>
+              }
+            </section>
+            <section class="script-part">
+              <div class="script-head">
+                <h3>{{ t('editor.postScript') }}</h3>
+              </div>
+              <p class="hint">{{ t('editor.scriptHint') }}</p>
+              <app-code-editor
+                class="code"
+                [value]="draft().postScript"
+                language="javascript"
+                [label]="t('editor.postScript')"
+                (valueChange)="edit({ postScript: $event })"
+              />
+            </section>
+          </div>
         }
         @case ('settings') {
           <div class="settings">

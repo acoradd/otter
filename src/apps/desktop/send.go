@@ -72,9 +72,11 @@ type ResponseView struct {
 	Saveable bool `json:"saveable"`
 	// Error is the code of a failed send, "" when a response came.
 	Error string `json:"error"`
-	// Console is what the post-request script logged, and the variables it set.
+	// Console is what the scripts logged (the pre-request script's lines
+	// first, phase "pre"), and the variables they set.
 	Console []script.Log `json:"console"`
-	// ScriptError is SCRIPT_ERROR or SCRIPT_TIMEOUT when the script did not finish.
+	// ScriptError is SCRIPT_ERROR or SCRIPT_TIMEOUT when a script did not
+	// finish. With Error PRE_SCRIPT_ERROR, it is the pre-request script's.
 	ScriptError string `json:"scriptError"`
 	// ScriptVars are the runtime variables the script set, in order.
 	ScriptVars []string `json:"scriptVars"`
@@ -154,6 +156,15 @@ func (s *SendService) SendDraft(ctx context.Context, workspaceID, key int64, d R
 // key names the send for CancelRequest.
 func (s *SendService) send(ctx context.Context, workspaceID, requestID, key int64, in resolve.Input, d RequestDraft) (ResponseView, error) {
 	in.Dynamic = s.preview.draw()
+	pre := []script.Log{}
+	if strings.TrimSpace(d.PreScript) != "" {
+		run := runPreScript(ctx, d.PreScript, &in, false, s.scriptTimeout)
+		s.keepRuntime(context.WithoutCancel(ctx), &run, in, workspaceID, requestID, s.now())
+		if run.failed != "" {
+			return failedView(run, s.now()), nil // nothing sent, nothing in the history
+		}
+		pre = run.logs
+	}
 	p := resolve.Resolve(in)
 
 	ctx, cancel := context.WithCancel(ctx)
@@ -229,7 +240,7 @@ func (s *SendService) send(ctx context.Context, workspaceID, requestID, key int6
 		s.keep(id, res.Body)
 		view.Saveable = len(res.Body) > 0
 	}
-	view.Console = []script.Log{}
+	view.Console = pre
 	if strings.TrimSpace(d.PostScript) != "" {
 		s.runScript(context.WithoutCancel(ctx), d.PostScript, res, in, p, workspaceID, requestID, sentAt, &view)
 	}
@@ -265,7 +276,7 @@ func (s *SendService) runScript(ctx context.Context, source string, res *httpx.R
 		Var:      func(name string) (string, bool) { v, ok := resolved[name]; return v, ok },
 		EnvVar:   func(name string) (string, bool) { v, ok := env[name]; return v, ok },
 	}, s.scriptTimeout)
-	view.Console = result.Logs
+	view.Console = append(view.Console, result.Logs...)
 	view.ScriptError = string(result.Error)
 	for _, v := range result.Vars {
 		if err := s.db.SetRuntimeVar(ctx, workspaceID, envID, v.Key, v.Value, requestID, sentAt); err != nil {

@@ -3,10 +3,12 @@ package main
 import (
 	"context"
 	"os"
+	"strings"
 
 	"github.com/acoradd/otter/src/internal/apperr"
 	"github.com/acoradd/otter/src/internal/codegen"
 	"github.com/acoradd/otter/src/internal/resolve"
+	"github.com/acoradd/otter/src/internal/script"
 )
 
 // CodeOptions are the switches of the Generate code panel.
@@ -47,7 +49,7 @@ func (s *CodeService) GenerateCode(ctx context.Context, requestID int64, d Reque
 	if err != nil {
 		return CodeView{}, err
 	}
-	return s.generate(in, d, language, o)
+	return s.generate(ctx, in, d, language, o)
 }
 
 // GenerateDraftCode writes a request not saved yet (in no folder) of a
@@ -57,14 +59,22 @@ func (s *CodeService) GenerateDraftCode(ctx context.Context, workspaceID int64, 
 	if err != nil {
 		return CodeView{}, err
 	}
-	return s.generate(in, d, language, o)
+	return s.generate(ctx, in, d, language, o)
 }
 
-func (s *CodeService) generate(in resolve.Input, d RequestDraft, language string, o CodeOptions) (CodeView, error) {
+func (s *CodeService) generate(ctx context.Context, in resolve.Input, d RequestDraft, language string, o CodeOptions) (CodeView, error) {
 	in.KeepVariables = !o.ReplaceVars
 	in.KeepSecrets = !o.ShowSecrets
 	if o.ReplaceVars {
 		in.Dynamic = s.preview.draw()
+		// The pre-request script runs too, so what it sets is replaced;
+		// its runtime variables are not kept. If it fails, they stay {{name}}.
+		if strings.TrimSpace(d.PreScript) != "" {
+			names := in.ScriptNames
+			if run := runPreScript(ctx, d.PreScript, &in, true, script.DefaultTimeout); run.failed != "" {
+				in.ScriptNames = names
+			}
+		}
 	}
 	p := resolve.Resolve(in)
 	checkFiles(&p)

@@ -174,6 +174,11 @@ export enum SourceKind {
      * SourceDynamic is a dynamic variable ({{$uuid}}…), drawn per send.
      */
     SourceDynamic = "dynamic",
+
+    /**
+     * SourceScript is a variable set by the pre-request script.
+     */
+    SourceScript = "script",
 };
 
 /**

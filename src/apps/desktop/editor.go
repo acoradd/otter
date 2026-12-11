@@ -56,6 +56,7 @@ type RequestDraft struct {
 	BodyType        string         `json:"bodyType"`
 	Body            string         `json:"body"`
 	BodyFile        string         `json:"bodyFile"`
+	PreScript       string         `json:"preScript"`
 	PostScript      string         `json:"postScript"`
 	EncodeURL       bool           `json:"encodeUrl"`
 	FollowRedirects bool           `json:"followRedirects"`
@@ -140,7 +141,7 @@ func (s *EditorService) GetRequestView(ctx context.Context, id int64) (RequestVi
 func toDraft(e store.RequestEdit) RequestDraft {
 	d := RequestDraft{
 		Method: e.Method, URL: e.URL, BodyType: e.BodyType, Body: e.Body, BodyFile: e.BodyFile,
-		PostScript: e.PostScript, EncodeURL: e.EncodeURL, FollowRedirects: e.FollowRedirects,
+		PreScript: e.PreScript, PostScript: e.PostScript, EncodeURL: e.EncodeURL, FollowRedirects: e.FollowRedirects,
 		MaxRedirects: e.MaxRedirects, TimeoutMS: e.TimeoutMS,
 		Vars: varRows(e.Vars), Headers: headerRows(e.Headers), BodyFields: make([]BodyFieldRow, len(e.BodyFields)),
 		DisabledParams: make([]ParamRow, len(e.DisabledParams)),
@@ -162,7 +163,7 @@ func (s *EditorService) SaveRequest(ctx context.Context, id int64, d RequestDraf
 	}
 	e := store.RequestEdit{
 		Method: d.Method, URL: d.URL, BodyType: d.BodyType, Body: d.Body, BodyFile: d.BodyFile,
-		PostScript: d.PostScript, EncodeURL: d.EncodeURL, FollowRedirects: d.FollowRedirects,
+		PreScript: d.PreScript, PostScript: d.PostScript, EncodeURL: d.EncodeURL, FollowRedirects: d.FollowRedirects,
 		MaxRedirects: d.MaxRedirects, TimeoutMS: d.TimeoutMS,
 		Vars: storeVars(d.Vars), Headers: storeHeaders(d.Headers), BodyFields: make([]store.BodyField, len(d.BodyFields)),
 	}

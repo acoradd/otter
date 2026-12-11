@@ -41,9 +41,9 @@ func TestResponseAPI(t *testing.T) {
 		console.log(res.getStatus(), res.getBody().id, res.getResponseTime());
 	`)
 	want := []Log{
-		{"log", "201 42 object 2 true"},
-		{"log", "application/json; charset=utf-8 a=1, b=2"},
-		{"log", "201 cus_42 42"},
+		{Level: "log", Message: "201 42 object 2 true"},
+		{Level: "log", Message: "application/json; charset=utf-8 a=1, b=2"},
+		{Level: "log", Message: "201 cus_42 42"},
 	}
 	if r.Error != "" || !reflect.DeepEqual(r.Logs, want) {
 		t.Fatalf("logs = %+v, error %s", r.Logs, r.Error)
@@ -103,7 +103,7 @@ func TestVariables(t *testing.T) {
 
 func TestConsoleFormatsValues(t *testing.T) {
 	r := run(`console.log({a: [1, 'x']}, null, undefined, 1.5, new Error('boom')); console.warn('w'); console.error('e'); console.info('i')`)
-	want := []Log{{"log", `{"a":[1,"x"]} null undefined 1.5 Error: boom`}, {"warn", "w"}, {"error", "e"}, {"info", "i"}}
+	want := []Log{{Level: "log", Message: `{"a":[1,"x"]} null undefined 1.5 Error: boom`}, {Level: "warn", Message: "w"}, {Level: "error", Message: "e"}, {Level: "info", Message: "i"}}
 	if !reflect.DeepEqual(r.Logs, want) {
 		t.Errorf("logs = %+v", r.Logs)
 	}

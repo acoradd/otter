@@ -30,6 +30,8 @@ export function sourceLabel(
       return t.translate('source.auto');
     case SourceKind.SourceDynamic:
       return t.translate('source.dynamic');
+    case SourceKind.SourceScript:
+      return t.translate('source.script');
   }
   return t.translate('source.none');
 }
@@ -54,6 +56,9 @@ export function describeVar(
 ): string[] {
   if (!v?.source) {
     return [`{{${name}}}`, t.translate('source.undefined')];
+  }
+  if (v.source.kind === SourceKind.SourceScript && v.computed) {
+    return [`{{${name}}}`, t.translate('source.scriptHint')];
   }
   if (v.source.kind === SourceKind.SourceDynamic) {
     return v.computed

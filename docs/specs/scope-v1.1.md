@@ -59,17 +59,18 @@ req.method, req.url, req.headers, req.body   // la requête telle que résolue, 
 bru.setVar(key, value)    // variable de cet envoi uniquement (couche « script »)
 bru.getVar(key)           // valeur résolue (toutes sources, dynamiques comprises)
 bru.getEnvVar(key)        // environnement actif
-bru.setRuntimeVar(key, value) // variable runtime persistée, comme le post-script
+bru.setRuntimeVar(key, value) // variable runtime persistée (après la réponse : comme setVar)
 uuid()                    // UUID v4
 console.log(...)          // console de la réponse, section « Avant l'envoi »
 ```
 
 - **Modèle** : le script ne modifie pas la requête. Il pose des variables, que l'URL, les headers et le body utilisent (`"id": "{{orderId}}"`). La requête est ensuite résolue à nouveau avec cette couche, par le même chemin que l'aperçu.
 - **Priorité de la couche script** : au-dessus des variables de requête, sous rien (c'est la dernière couche).
-- **Aperçu** : le script ne tourne pas pendant la frappe. Les variables qu'il pose apparaissent « posée par le pré-script, calculée à l'envoi ». Un bouton « Exécuter le pré-script » dans l'aperçu permet de voir le résultat sans envoyer.
-- **Erreur ou timeout** : l'envoi n'a pas lieu, la console montre l'erreur (code `PRE_SCRIPT_ERROR` / `SCRIPT_TIMEOUT`).
+- **Aperçu** : le script ne tourne pas pendant la frappe. Les variables qu'il pose avec un nom littéral (`bru.setVar("orderId", …)`) sont repérées dans son code : elles apparaissent « posée par le pré-script, calculée à l'envoi » (badge « pré-script » dans l'onglet Variables), sans alerte « non définie ». Un bouton « Exécuter » au-dessus de l'éditeur « Avant l'envoi » lance le script seul : console, variables posées, requête obtenue ; rien n'est envoyé, aucune variable runtime n'est gardée.
+- **Erreur ou timeout** : l'envoi n'a pas lieu ni n'entre dans l'historique ; la réponse affiche « Échec », `PRE_SCRIPT_ERROR`, et ouvre la console (`SCRIPT_ERROR` / `SCRIPT_TIMEOUT`). Les lignes du pré-script y sont marquées « avant l'envoi ».
+- **Génération de code** : avec « Remplacer les variables », le pré-script tourne aussi (sans garder de variable runtime) ; sinon `{{orderId}}` reste tel quel.
 - **Envoi multiple** : le pré-script tourne pour chaque copie ; `bru.setVar` reste propre à la copie. `bru.setRuntimeVar` est refusé dans une rafale (ordre imprévisible).
-- **Import/export** : scripts pre-request de Postman (`prerequest`) et Bruno (`before-request`) importés tels quels, avec un avertissement « à vérifier » (les API `pm.*` ne sont pas émulées) ; exportés vers les deux formats.
+- **Import/export** : les scripts `before-request` de Bruno sont importés et exportés tels quels ; un script qui modifie la requête (`req.setHeader`…) donne l'avertissement `PRE_SCRIPT_CHANGES_REQUEST` (à adapter : poser des variables). Les scripts Postman restent non convertis, comme les post-scripts (API `pm.*` non émulée) ; l'export Postman et OpenAPI le signale. Le format natif a un champ `preScript`.
 
 ---
 

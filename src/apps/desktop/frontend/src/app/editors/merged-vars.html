@@ -126,6 +126,23 @@
                 <td class="col-actions"></td>
               </tr>
             }
+            @case ('script') {
+              <tr class="inherited script">
+                <td class="col-check"></td>
+                <td class="col-name" [attr.title]="title(row)">
+                  <span class="name-with-pill">
+                    <span class="name mono">{{ row.inherited!.key }}</span>
+                    <span class="pill">{{ t('editor.preScriptPill') }}</span>
+                  </span>
+                </td>
+                <td>
+                  <span class="value-text">{{
+                    row.inherited!.computed ? t('editor.scriptSetsOnSend') : row.inherited!.value
+                  }}</span>
+                </td>
+                <td class="col-actions"></td>
+              </tr>
+            }
             @case ('dynamic') {
               <tr class="inherited dynamic">
                 <td class="col-check"></td>

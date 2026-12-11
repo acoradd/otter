@@ -261,8 +261,15 @@ func request(r store.CollectionRequest, seq int, w *importexport.Warnings) outRe
 	case store.BodyBinaryFile:
 		out.HTTP.Body = &outBody{Type: "file", Data: []outFile{{FilePath: e.BodyFile, ContentType: "", Selected: true}}}
 	}
+	var scripts []script
+	if strings.TrimSpace(e.PreScript) != "" {
+		scripts = append(scripts, script{Type: "before-request", Code: e.PreScript})
+	}
 	if strings.TrimSpace(e.PostScript) != "" {
-		out.Runtime = &outRuntime{Scripts: []script{{Type: "after-response", Code: e.PostScript}}}
+		scripts = append(scripts, script{Type: "after-response", Code: e.PostScript})
+	}
+	if len(scripts) > 0 {
+		out.Runtime = &outRuntime{Scripts: scripts}
 	}
 	return out
 }

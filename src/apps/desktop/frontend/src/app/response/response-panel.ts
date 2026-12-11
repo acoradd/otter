@@ -119,6 +119,12 @@ export class ResponsePanel {
   });
 
   constructor() {
+    // A send stopped by its pre-request script: its console says why.
+    effect(() => {
+      if (this.response()?.error === 'PRE_SCRIPT_ERROR') {
+        untracked(() => this.section.set('console'));
+      }
+    });
     effect(() => {
       const id = this.requestId();
       untracked(() => {

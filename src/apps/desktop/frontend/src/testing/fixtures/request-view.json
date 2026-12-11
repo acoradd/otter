@@ -12,6 +12,7 @@
     "bodyType": "json",
     "body": "{\n  \"name\": \"Ada Lovelace\",\n  \"email\": \"ada@example.test\"\n}",
     "bodyFile": "",
+    "preScript": "",
     "postScript": "bru.setVar(\"customerId\", res.body.id);",
     "encodeUrl": true,
     "followRedirects": true,

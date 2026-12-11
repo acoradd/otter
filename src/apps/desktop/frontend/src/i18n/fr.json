@@ -150,8 +150,8 @@
     "WRITE_FAILED": "Le fichier {path} n’a pas pu être écrit.",
     "CURL_INVALID": "Cette commande curl n’a pas pu être lue.",
     "UNKNOWN_LANGUAGE": "Otter ne sait pas écrire de code en {language}.",
-    "SCRIPT_ERROR": "Le script post-request a échoué : voir sa console.",
-    "SCRIPT_TIMEOUT": "Le script post-request a été arrêté au bout de 2 secondes.",
+    "SCRIPT_ERROR": "Le script a échoué : voir sa console.",
+    "SCRIPT_TIMEOUT": "Le script a été arrêté au bout de 2 secondes.",
     "KEYRING_UNAVAILABLE": "Le trousseau de votre système n’est pas disponible : les valeurs secrètes ne peuvent pas être enregistrées.",
     "SECRET_UNREADABLE": "Un secret est illisible ici : saisissez-le à nouveau.",
     "INVALID_PROXY": "« {url} » n’est pas un proxy utilisable (http://, https:// ou socks5://hôte:port).",
@@ -170,7 +170,8 @@
     "UPDATE_CHECK_FAILED": "Impossible de rechercher les mises à jour : GitHub n’est pas joignable.",
     "UPDATE_INSTALL_FAILED": "La mise à jour n’a pas pu être installée. Otter reste tel quel.",
     "UPDATE_NOT_INSTALLABLE": "Cette mise à jour ne peut pas être installée depuis Otter.",
-    "UPDATE_DEV_BUILD": "Une version de développement ne se met pas à jour."
+    "UPDATE_DEV_BUILD": "Une version de développement ne se met pas à jour.",
+    "PRE_SCRIPT_ERROR": "Le pré-script a échoué : rien n’a été envoyé."
   },
   "tree": {
     "title": "Collection",
@@ -306,7 +307,16 @@
       "varNotKey": "Une fois remplacée, '{{'{name}'}}' n’est pas une clé entre guillemets : écrivez \"'{{'{name}'}}'\".",
       "varBreaksString": "La valeur de '{{'{name}'}}' contient un guillemet, un antislash ou un saut de ligne : la chaîne sera cassée.",
       "varBreaksXml": "La valeur de '{{'{name}'}}' contient <, & ou un guillemet : le XML sera cassé."
-    }
+    },
+    "scripts": "Scripts",
+    "preScript": "Avant l’envoi",
+    "postScript": "Après la réponse",
+    "runPreScript": "Exécuter",
+    "preScriptRunning": "Exécution…",
+    "preScriptNoOutput": "Rien d’affiché, aucune variable posée.",
+    "preScriptHint": "S’exécute avant chaque envoi. req contient la requête résolue (lecture seule) ; bru.setVar(nom, valeur) pose une variable pour cet envoi, à utiliser en {example} dans l’URL, les headers ou le body ; uuid() génère un UUID.",
+    "preScriptPill": "pré-script",
+    "scriptSetsOnSend": "Posée par le pré-script à l’envoi"
   },
   "source": {
     "here": "Défini ici",
@@ -330,7 +340,9 @@
       "field": "champ {name}"
     },
     "dynamic": "Variable dynamique",
-    "dynamicHint": "Variable dynamique : une nouvelle valeur est tirée à chaque envoi."
+    "dynamicHint": "Variable dynamique : une nouvelle valeur est tirée à chaque envoi.",
+    "script": "Posée par le pré-script",
+    "scriptHint": "Posée par le pré-script à l’envoi."
   },
   "warnings": {
     "UNRESOLVED_VAR": "'{{'{name}'}}' n’est pas définie.",
@@ -398,7 +410,8 @@
       "origin": "La Content-Security-Policy de la page, son 'self' lu comme l’origine de la réponse. Clic : telle quelle.",
       "keep": "La Content-Security-Policy de la page telle qu’écrite : son 'self' ne correspond à rien ici. Clic : ignorée.",
       "ignore": "La Content-Security-Policy de la page laissée de côté ; celle d’Otter s’applique toujours. Clic : adaptée."
-    }
+    },
+    "beforeSend": "avant l’envoi"
   },
   "burst": {
     "menu": "Envoyer plusieurs fois…",
@@ -575,7 +588,8 @@
       "EXAMPLES_SKIPPED": "Les exemples enregistrés ne sont pas importés.",
       "DOCS_SKIPPED": "La documentation n’est pas importée.",
       "REQUEST_NOT_SUPPORTED": "Les requêtes « {type} » ne sont pas prises en charge : laissées de côté.",
-      "FILE_SKIPPED": "« {path} » ne peut pas être lu : laissé de côté."
+      "FILE_SKIPPED": "« {path} » ne peut pas être lu : laissé de côté.",
+      "PRE_SCRIPT_CHANGES_REQUEST": "Les scripts pre-request qui modifient la requête (req.setHeader…) sont à adapter : dans Otter, un pré-script pose des variables que la requête utilise."
     },
     "kinds": {
       "openapi": {

@@ -62,6 +62,15 @@ export function GetHistoryResponse(id: number): $CancellablePromise<$models.Resp
 }
 
 /**
+ * RunPreScript runs the pre-request script of a request as the editor
+ * holds it, without sending; requestID 0 is a request not saved yet of
+ * workspaceID. Runtime variables it sets are shown, not kept.
+ */
+export function RunPreScript(workspaceID: number, requestID: number, d: $models.RequestDraft): $CancellablePromise<$models.PreScriptView> {
+    return $Call.ByID(3701923254, workspaceID, requestID, d);
+}
+
+/**
  * SaveResponseBody asks where to save the body of a response and writes it.
  * It returns the path, "" when the user cancelled.
  */

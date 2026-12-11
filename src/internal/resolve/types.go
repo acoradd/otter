@@ -88,6 +88,13 @@ type Input struct {
 	// Dynamic are the values of the dynamic variables for this send
 	// (Draw). Nil in a preview: {{$uuid}} stays as written, computed.
 	Dynamic map[string]string
+	// Script are the variables the pre-request script set for this send:
+	// they win over everything.
+	Script []Var
+	// ScriptNames are the variables the pre-request script sets, before it
+	// runs (the preview): they win over everything too, kept as {{name}}
+	// and computed when sending.
+	ScriptNames []string
 }
 
 // SourceKind tells where a value comes from.
@@ -103,6 +110,8 @@ const (
 	SourceAuto SourceKind = "auto"
 	// SourceDynamic is a dynamic variable ({{$uuid}}…), drawn per send.
 	SourceDynamic SourceKind = "dynamic"
+	// SourceScript is a variable set by the pre-request script.
+	SourceScript SourceKind = "script"
 )
 
 // Source is where a value comes from. Names are data: the frontend writes

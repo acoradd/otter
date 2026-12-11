@@ -102,6 +102,8 @@ type RequestEdit struct {
 	// Left out of RequestHash when there are none (requests imported before
 	// they existed keep their hash).
 	DisabledParams []QueryParam `json:",omitempty"`
+	// PreScript runs before each send. Left out of RequestHash when empty.
+	PreScript string `json:",omitempty"`
 }
 
 // Request is a request with everything in it.
@@ -120,9 +122,9 @@ func (d *DB) LoadRequest(ctx context.Context, id int64) (Request, error) {
 	r := Request{Ref: ref}
 	e := &r.RequestEdit
 	err = d.db.QueryRowContext(ctx,
-		`SELECT method, url, body_type, body, body_file, post_script, encode_url, follow_redirects, max_redirects, timeout_ms, disabled_params
+		`SELECT method, url, body_type, body, body_file, post_script, encode_url, follow_redirects, max_redirects, timeout_ms, disabled_params, pre_script
 		 FROM request WHERE id = ?`, id).
-		Scan(&e.Method, &e.URL, &e.BodyType, &e.Body, &e.BodyFile, &e.PostScript, &e.EncodeURL, &e.FollowRedirects, &e.MaxRedirects, &e.TimeoutMS, paramsColumn{&e.DisabledParams})
+		Scan(&e.Method, &e.URL, &e.BodyType, &e.Body, &e.BodyFile, &e.PostScript, &e.EncodeURL, &e.FollowRedirects, &e.MaxRedirects, &e.TimeoutMS, paramsColumn{&e.DisabledParams}, &e.PreScript)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Request{}, apperr.New(apperr.NotFound)
 	}
@@ -166,10 +168,10 @@ func (d *DB) SaveRequest(ctx context.Context, id int64, e RequestEdit) error {
 	return d.tx(ctx, func(tx *sql.Tx) error {
 		if err := mustAffect(tx.ExecContext(ctx,
 			`UPDATE request SET method = ?, url = ?, body_type = ?, body = ?, body_file = ?, post_script = ?,
-			   encode_url = ?, follow_redirects = ?, max_redirects = ?, timeout_ms = ?, disabled_params = ?
+			   encode_url = ?, follow_redirects = ?, max_redirects = ?, timeout_ms = ?, disabled_params = ?, pre_script = ?
 			 WHERE id = ?`,
 			e.Method, e.URL, e.BodyType, e.Body, e.BodyFile, e.PostScript,
-			e.EncodeURL, e.FollowRedirects, e.MaxRedirects, e.TimeoutMS, paramsJSON(e.DisabledParams), id)); err != nil {
+			e.EncodeURL, e.FollowRedirects, e.MaxRedirects, e.TimeoutMS, paramsJSON(e.DisabledParams), e.PreScript, id)); err != nil {
 			return err
 		}
 		if err := saveVars(ctx, tx, "request_var", "request_id", id, vars); err != nil {

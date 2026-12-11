@@ -65,7 +65,7 @@ describe('mergeHeaders', () => {
 });
 
 describe('mergeVars', () => {
-  it('puts runtime first, then dynamic and undefined ones last; names match with case', () => {
+  it('puts the pre-script ones and runtime first, then dynamic and undefined ones last; names match with case', () => {
     const rows = mergeVars(
       [vrow('token'), vrow('Base')],
       [variable('base', SourceKind.SourceEnv), variable('token', SourceKind.SourceFolder)],
@@ -73,10 +73,12 @@ describe('mergeVars', () => {
         variable('session', SourceKind.SourceRuntime),
         variable('id', null),
         variable('$uuid', SourceKind.SourceDynamic),
+        variable('orderId', SourceKind.SourceScript),
         variable('token', SourceKind.SourceRequest),
       ],
     );
     expect(shape(rows)).toEqual([
+      's:orderId script',
       'rt:session runtime',
       'v:base inherited',
       'v:token local #0',

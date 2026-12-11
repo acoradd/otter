@@ -10,4 +10,9 @@ export interface Log {
      */
     "level": string;
     "message": string;
+
+    /**
+     * Phase is "pre" for a line of the pre-request script, "" after the response.
+     */
+    "phase"?: string;
 }

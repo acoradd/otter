@@ -218,4 +218,8 @@ var migrations = []migration{
 	execAll(
 		`ALTER TABLE request ADD COLUMN disabled_params TEXT NOT NULL DEFAULT '[]'`,
 	),
+	// The script run before each send (docs/specs/scope-v1.1.md, section 3).
+	execAll(
+		`ALTER TABLE request ADD COLUMN pre_script TEXT NOT NULL DEFAULT ''`,
+	),
 }

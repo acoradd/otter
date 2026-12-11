@@ -17,6 +17,9 @@
       } @else if (response(); as r) {
         @if (r.error) {
           <span class="status s5">{{ t('response.failed') }}</span>
+          @if (r.error === 'PRE_SCRIPT_ERROR') {
+            <span class="script bad">✗ {{ t('errors.PRE_SCRIPT_ERROR') }}</span>
+          }
         } @else {
           <span class="status" [class]="'status ' + statusClass()"
             >{{ r.status }} {{ r.statusText }}</span
@@ -322,6 +325,12 @@
           <ol class="console" [attr.aria-label]="t('response.console')">
             @for (line of response()?.console ?? []; track $index) {
               <li [class]="'line ' + line.level">
+                @if (
+                  line.phase === 'pre' &&
+                  ($first || response()!.console![$index - 1].phase !== 'pre')
+                ) {
+                  <span class="tag pre">{{ t('response.beforeSend') }}</span>
+                }
                 @if (line.level === 'set') {
                   <span class="tag">{{ t('response.varSet') }}</span>
                 }

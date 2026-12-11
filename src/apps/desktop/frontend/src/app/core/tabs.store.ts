@@ -48,6 +48,7 @@ export const newDraft = (): RequestDraft => ({
   bodyType: 'none',
   body: '',
   bodyFile: '',
+  preScript: '',
   postScript: '',
   encodeUrl: true,
   followRedirects: true,

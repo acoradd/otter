@@ -185,7 +185,7 @@ describe('Sending', () => {
       ['error', 'TypeError: x is undefined'],
     ]);
     expect(find(fixture, 'app-response-panel [role="alert"]').textContent).toContain(
-      'The post-request script failed',
+      'The script failed',
     );
   });
 

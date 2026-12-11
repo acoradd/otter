@@ -18,6 +18,7 @@ import {
   ImportService,
 } from '@bindings/apps/desktop';
 import { SourceKind } from '@bindings/internal/resolve';
+import { PreScriptView, SendService } from '@bindings/apps/desktop';
 import { System } from '@wailsio/runtime';
 
 import { CodeEditor, CodeLanguage } from '../code-editor/code-editor';
@@ -78,6 +79,12 @@ export class RequestEditor {
   private readonly transloco = inject(TranslocoService);
 
   protected readonly section = signal<Section>('params');
+  /** The last run of the pre-request script alone, per tab. */
+  private readonly preRuns = signal<ReadonlyMap<number, PreScriptView>>(new Map());
+  protected readonly preRun = computed(() => this.preRuns().get(this.tab().id) ?? null);
+  protected readonly preRunning = signal(false);
+  /** How a variable set by the pre-request script is used, in its hint. */
+  protected readonly varExample = '{{orderId}}';
   private readonly sends = inject(SendStore);
   private readonly workspaces = inject(WorkspaceStore);
   protected readonly sending = computed(() => this.sends.state(this.tab().id).sending);
@@ -256,6 +263,7 @@ export class RequestEditor {
       this.tabs.edit<RequestDraft>(tabKey(this.tab()), () => ({
         ...parsed.draft,
         vars: previous.vars,
+        preScript: previous.preScript,
         postScript: previous.postScript,
       }));
       this.showNotice({
@@ -286,6 +294,26 @@ export class RequestEditor {
     clearTimeout(this.noticeTimer);
     this.pasteNotice.set(notice);
     this.noticeTimer = setTimeout(() => this.pasteNotice.set(null), 12_000);
+  }
+
+  /**
+   * Runs the pre-request script alone (SendService.RunPreScript): its
+   * console and the request it would send, nothing sent, nothing kept.
+   */
+  protected async runPreScript(): Promise<void> {
+    const id = this.tab().id;
+    this.preRunning.set(true);
+    try {
+      const view = await SendService.RunPreScript(this.workspaces.currentId(), id, this.draft());
+      this.preRuns.update((m) => new Map(m).set(id, view));
+    } catch (err) {
+      const code = backendError(err).code;
+      this.preRuns.update((m) =>
+        new Map(m).set(id, { console: [], error: code, preview: null } as PreScriptView),
+      );
+    } finally {
+      this.preRunning.set(false);
+    }
   }
 
   send(): void {

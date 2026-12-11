@@ -150,8 +150,8 @@
     "WRITE_FAILED": "The file {path} could not be written.",
     "CURL_INVALID": "This curl command could not be read.",
     "UNKNOWN_LANGUAGE": "Otter cannot write code in {language}.",
-    "SCRIPT_ERROR": "The post-request script failed: see its console.",
-    "SCRIPT_TIMEOUT": "The post-request script was stopped after 2 seconds.",
+    "SCRIPT_ERROR": "The script failed: see its console.",
+    "SCRIPT_TIMEOUT": "The script was stopped after 2 seconds.",
     "KEYRING_UNAVAILABLE": "The keyring of your system is not available: secret values cannot be saved.",
     "SECRET_UNREADABLE": "A secret cannot be read here: enter it again.",
     "INVALID_PROXY": "“{url}” is not a proxy Otter can use (http://, https:// or socks5://host:port).",
@@ -170,7 +170,8 @@
     "UPDATE_CHECK_FAILED": "Could not check for updates: GitHub is not reachable.",
     "UPDATE_INSTALL_FAILED": "The update could not be installed. Otter stays as it is.",
     "UPDATE_NOT_INSTALLABLE": "This update cannot be installed from Otter.",
-    "UPDATE_DEV_BUILD": "A development version does not update."
+    "UPDATE_DEV_BUILD": "A development version does not update.",
+    "PRE_SCRIPT_ERROR": "The pre-request script failed: nothing was sent."
   },
   "tree": {
     "title": "Collection",
@@ -306,7 +307,16 @@
       "varNotKey": "Once replaced, '{{'{name}'}}' is not a key in quotes: write \"'{{'{name}'}}'\".",
       "varBreaksString": "The value of '{{'{name}'}}' holds a quote, a backslash or a line break: the string will be broken.",
       "varBreaksXml": "The value of '{{'{name}'}}' holds <, & or a quote: the XML will be broken."
-    }
+    },
+    "scripts": "Scripts",
+    "preScript": "Before sending",
+    "postScript": "After the response",
+    "runPreScript": "Run",
+    "preScriptRunning": "Running…",
+    "preScriptNoOutput": "Nothing logged, no variable set.",
+    "preScriptHint": "Runs before each send. req holds the request as resolved (read only); bru.setVar(name, value) sets a variable for this send, to use as {example} in the URL, headers or body; uuid() makes a UUID.",
+    "preScriptPill": "pre-script",
+    "scriptSetsOnSend": "Set by the pre-request script when sending"
   },
   "source": {
     "here": "Defined here",
@@ -330,7 +340,9 @@
       "field": "field {name}"
     },
     "dynamic": "Dynamic variable",
-    "dynamicHint": "Dynamic variable: a new value is drawn for each send."
+    "dynamicHint": "Dynamic variable: a new value is drawn for each send.",
+    "script": "Set by the pre-request script",
+    "scriptHint": "Set by the pre-request script when sending."
   },
   "warnings": {
     "UNRESOLVED_VAR": "'{{'{name}'}}' is not defined.",
@@ -398,7 +410,8 @@
       "origin": "The page's Content-Security-Policy, its 'self' read as the response's origin. Click: as written.",
       "keep": "The page's Content-Security-Policy as written: its 'self' matches nothing here. Click: ignored.",
       "ignore": "The page's Content-Security-Policy left out; Otter's still applies. Click: adapted."
-    }
+    },
+    "beforeSend": "before sending"
   },
   "burst": {
     "menu": "Send several times…",
@@ -575,7 +588,8 @@
       "EXAMPLES_SKIPPED": "Saved examples are not imported.",
       "DOCS_SKIPPED": "Documentation is not imported.",
       "REQUEST_NOT_SUPPORTED": "“{type}” requests are not supported: left out.",
-      "FILE_SKIPPED": "“{path}” cannot be read: left out."
+      "FILE_SKIPPED": "“{path}” cannot be read: left out.",
+      "PRE_SCRIPT_CHANGES_REQUEST": "Pre-request scripts that change the request (req.setHeader…) need adapting: in Otter, a pre-request script sets variables that the request uses."
     },
     "kinds": {
       "openapi": {

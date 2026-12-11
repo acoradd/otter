@@ -132,6 +132,9 @@ func writeRequest(r store.CollectionRequest, inherited []store.Header, w *import
 	if len(e.Vars) > 0 {
 		w.Add(WarnVarsLost, "level", "request")
 	}
+	if strings.TrimSpace(e.PreScript) != "" {
+		w.Add(WarnScriptNotRun, "kind", "prerequest")
+	}
 	if strings.TrimSpace(e.PostScript) != "" {
 		w.Add(WarnScriptNotRun, "kind", "post")
 	}

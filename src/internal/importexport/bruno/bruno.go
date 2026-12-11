@@ -20,22 +20,28 @@ import (
 	"github.com/acoradd/otter/src/internal/store"
 )
 
+// changesRequest finds a script that changes the request (Bruno's req API).
+var changesRequest = regexp.MustCompile(`\breq\.set[A-Z]\w*\s*\(`)
+
 // RootFile marks the root of a collection.
 const RootFile = "opencollection.yml"
 
 // Warning codes.
 const (
-	WarnScriptNotRun       = "SCRIPT_NOT_CONVERTED" // kind: prerequest, test, folder, hooks
-	WarnAssertions         = "ASSERTIONS_NOT_CONVERTED"
-	WarnAuthNotSupported   = "AUTH_NOT_SUPPORTED" // type
-	WarnBasicAuthVars      = "BASIC_AUTH_VARIABLES"
-	WarnExamplesSkipped    = "EXAMPLES_SKIPPED" // saved examples (responses)
-	WarnDocsSkipped        = "DOCS_SKIPPED"
-	WarnGraphQLAsJSON      = "GRAPHQL_AS_JSON"
-	WarnRequestUnsupported = "REQUEST_NOT_SUPPORTED" // type: grpc, ws…
-	WarnInvalidFile        = "FILE_SKIPPED"          // path: a file that does not parse
-	WarnIgnoredHeaderLost  = "IGNORED_HEADER_LOST"
-	WarnVarsLost           = "VARIABLES_LOST" // level: request
+	WarnScriptNotRun = "SCRIPT_NOT_CONVERTED" // kind: test, folder, hooks
+	// WarnPreScriptChangesRequest: a pre-request script calls req.set…;
+	// Otter's sets variables the request uses, it does not change it.
+	WarnPreScriptChangesRequest = "PRE_SCRIPT_CHANGES_REQUEST"
+	WarnAssertions              = "ASSERTIONS_NOT_CONVERTED"
+	WarnAuthNotSupported        = "AUTH_NOT_SUPPORTED" // type
+	WarnBasicAuthVars           = "BASIC_AUTH_VARIABLES"
+	WarnExamplesSkipped         = "EXAMPLES_SKIPPED" // saved examples (responses)
+	WarnDocsSkipped             = "DOCS_SKIPPED"
+	WarnGraphQLAsJSON           = "GRAPHQL_AS_JSON"
+	WarnRequestUnsupported      = "REQUEST_NOT_SUPPORTED" // type: grpc, ws…
+	WarnInvalidFile             = "FILE_SKIPPED"          // path: a file that does not parse
+	WarnIgnoredHeaderLost       = "IGNORED_HEADER_LOST"
+	WarnVarsLost                = "VARIABLES_LOST" // level: request
 )
 
 // Files is a collection folder in memory: slash paths relative to its root.
@@ -416,7 +422,7 @@ func (p *parser) request(rf requestFile, fileName string, in inherited) store.Co
 		for _, v := range rt.Variables {
 			e.Vars = append(e.Vars, store.Var{Key: v.Name, Value: scalar(v.Value), Enabled: v.on()})
 		}
-		var post []string
+		var pre, post []string
 		for _, s := range rt.Scripts {
 			if strings.TrimSpace(s.Code) == "" {
 				continue
@@ -425,13 +431,17 @@ func (p *parser) request(rf requestFile, fileName string, in inherited) store.Co
 			case "after-response":
 				post = append(post, s.Code)
 			case "before-request":
-				p.w.Add(WarnScriptNotRun, "kind", "prerequest")
+				pre = append(pre, s.Code)
+				if changesRequest.MatchString(s.Code) {
+					p.w.Add(WarnPreScriptChangesRequest)
+				}
 			case "tests":
 				p.w.Add(WarnScriptNotRun, "kind", "test")
 			default:
 				p.w.Add(WarnScriptNotRun, "kind", "hooks")
 			}
 		}
+		e.PreScript = strings.Join(pre, "\n\n")
 		e.PostScript = strings.Join(post, "\n\n")
 		if len(rt.Assertions) > 0 {
 			p.w.Add(WarnAssertions)

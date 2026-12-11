@@ -13,8 +13,8 @@ func Resolve(in Input) Preview {
 	}
 
 	// Variables: what is inherited (no runtime, no current level), then all.
-	p.InheritedVars = resolveVars(varLayers(in, false, false), in.Dynamic).list
-	all := resolveVars(varLayers(in, true, true), in.Dynamic)
+	p.InheritedVars = resolveVars(varLayers(in, false, false), in.Dynamic, nil).list
+	all := resolveVars(varLayers(in, true, true), in.Dynamic, in.ScriptNames)
 	in2 := newInterpolator(all.defs)
 	switch {
 	case in.KeepVariables:
@@ -170,8 +170,11 @@ func addExamples(p *Preview, in Input) {
 			v.Example = exampleDynamic[v.Key]
 			continue
 		}
+		if v.Source != nil && v.Source.Kind == SourceScript {
+			continue // what a script will set is not known before it runs
+		}
 		if ex == nil {
-			set := resolveVars(varLayers(in, true, true), exampleDynamic)
+			set := resolveVars(varLayers(in, true, true), exampleDynamic, nil)
 			ex = set.defs
 			for _, x := range set.list {
 				ex[x.Key] = &definition{raw: x.Value}
@@ -208,10 +211,14 @@ type varLayer struct {
 	source Source
 }
 
-// varLayers lists the variable layers, highest priority first: runtime,
-// request (or the edited folder), folders closest first, environment.
+// varLayers lists the variable layers, highest priority first: the
+// pre-request script, runtime, request (or the edited folder), folders
+// closest first, environment.
 func varLayers(in Input, runtime, current bool) []varLayer {
 	var layers []varLayer
+	if runtime && len(in.Script) > 0 {
+		layers = append(layers, varLayer{in.Script, Source{Kind: SourceScript}})
+	}
 	if runtime && len(in.Runtime) > 0 {
 		layers = append(layers, varLayer{in.Runtime, Source{Kind: SourceRuntime}})
 	}
@@ -241,9 +248,16 @@ type varSet struct {
 
 // resolveVars picks, for each name, the highest layer defining it; within a
 // layer the last enabled row wins. Values are interpolated with the set.
-func resolveVars(layers []varLayer, dynamic map[string]string) varSet {
+func resolveVars(layers []varLayer, dynamic map[string]string, scriptNames []string) varSet {
 	set := varSet{defs: map[string]*definition{}}
 	var order []string
+	// What the pre-request script will set wins, computed when sending.
+	for _, k := range scriptNames {
+		if _, ok := set.defs[k]; !ok {
+			set.defs[k] = &definition{source: Source{Kind: SourceScript}, shadowed: []Candidate{}, computed: true}
+			order = append(order, k)
+		}
+	}
 	for _, l := range layers {
 		// The last enabled row of a layer wins over the others of that layer.
 		rows := map[string]Var{}
@@ -272,6 +286,13 @@ func resolveVars(layers []varLayer, dynamic map[string]string) varSet {
 	in := newInterpolator(set.defs)
 	for _, k := range order {
 		d := set.defs[k]
+		if d.computed {
+			src := d.source
+			set.list = append(set.list, ResolvedVar{
+				Key: k, Value: "{{" + k + "}}", Source: &src, Shadowed: d.shadowed, UsedIn: []string{}, Computed: true,
+			})
+			continue
+		}
 		v := in.valueOf(k)
 		src := d.source
 		set.list = append(set.list, ResolvedVar{
