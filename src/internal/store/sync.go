@@ -300,3 +300,57 @@ func eachTx(ctx context.Context, tx *sql.Tx, fn func(*sql.Rows) error, query str
 	}
 	return rows.Err()
 }
+
+// ApplyEnvironments makes the environments of a workspace those of a synced
+// folder, matched by name: variables replaced, colours set, missing ones
+// created, others deleted. A secret keeps its stored value: the folder
+// never holds one.
+func (d *DB) ApplyEnvironments(ctx context.Context, workspaceID int64, envs []CollectionEnv) error {
+	current, err := d.Environments(ctx, workspaceID)
+	if err != nil {
+		return err
+	}
+	byName := map[string]Environment{}
+	for _, e := range current {
+		byName[e.Name] = e
+	}
+	keep := map[int64]bool{}
+	for _, e := range envs {
+		id := byName[e.Name].ID
+		if id == 0 {
+			if id, err = d.CreateEnvironment(ctx, workspaceID, e.Name); err != nil {
+				return err
+			}
+		}
+		keep[id] = true
+		old := map[string]EnvVar{}
+		if list, err := d.EnvVars(ctx, id); err == nil {
+			for _, v := range list {
+				old[v.Key] = v
+			}
+		}
+		vars := make([]EnvVar, len(e.Vars))
+		for i, v := range e.Vars {
+			if o, ok := old[v.Key]; ok && v.Secret && v.Value == "" && o.Secret {
+				v.Value, v.Locked = o.Value, o.Locked // keeps what is stored
+			}
+			vars[i] = v
+		}
+		if err := d.SetEnvVars(ctx, id, vars); err != nil {
+			return err
+		}
+		if byName[e.Name].Color != e.Color {
+			if err := d.SetEnvironmentColor(ctx, id, e.Color); err != nil {
+				return err
+			}
+		}
+	}
+	for _, e := range current {
+		if !keep[e.ID] {
+			if err := d.DeleteEnvironment(ctx, e.ID); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}

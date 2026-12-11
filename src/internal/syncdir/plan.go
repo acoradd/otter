@@ -308,10 +308,12 @@ func MakePlan(in Input) Plan {
 	written := map[string]bool{}
 	for _, f := range p.Write {
 		written[f.Path] = true
+		written[strings.ToLower(f.Path)] = true
 	}
 	var remove []string
 	for _, r := range p.Remove {
-		if !written[r] {
+		// On macOS and Windows, "users.yml" and "Users.yml" are one file.
+		if !written[r] && !written[strings.ToLower(r)] {
 			remove = append(remove, r)
 		}
 	}

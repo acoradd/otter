@@ -49,6 +49,11 @@ export const RuntimeVarsChanged = "runtimeVars.changed";
 export const SettingsChanged = "settings.changed";
 
 /**
+ * Name of the custom event "sync.status".
+ */
+export const SyncStatus = "sync.status";
+
+/**
  * Name of the custom event "tree.changed".
  */
 export const TreeChanged = "tree.changed";

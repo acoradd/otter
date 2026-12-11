@@ -11,6 +11,7 @@ import * as SearchService from "./searchservice.js";
 import * as SecretsService from "./secretsservice.js";
 import * as SendService from "./sendservice.js";
 import * as SettingsService from "./settingsservice.js";
+import * as SyncService from "./syncservice.js";
 import * as TreeService from "./treeservice.js";
 import * as UpdateService from "./updateservice.js";
 import * as WorkspaceService from "./workspaceservice.js";
@@ -25,6 +26,7 @@ export {
     SecretsService,
     SendService,
     SettingsService,
+    SyncService,
     TreeService,
     UpdateService,
     WorkspaceService
@@ -71,6 +73,8 @@ export type {
     Session,
     SessionTab,
     Settings,
+    SyncFolderChoice,
+    SyncStatus,
     TreeChange,
     TreeNode,
     UpdateInfo,

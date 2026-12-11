@@ -125,9 +125,9 @@ func renderFolder(files []File, dir string, f store.CollectionFolder) []File {
 
 // Problem is a file that could not be read: it is left out, and reported.
 type Problem struct {
-	Path string
+	Path string `json:"path"`
 	// Code: CONFLICT_MARKERS, INVALID_FILE, OUTSIDE_FOLDER.
-	Code string
+	Code string `json:"code"`
 }
 
 // Problem codes.

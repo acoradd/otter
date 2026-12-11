@@ -13,6 +13,9 @@ import * as resolve$0 from "../../internal/resolve/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
 import * as script$0 from "../../internal/script/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as syncdir$0 from "../../internal/syncdir/models.js";
 
 /**
  * AppInfo describes the running app.
@@ -694,6 +697,67 @@ export interface Settings {
     "sidebarWidth": number;
     "codePanelWidth": number;
     "responseSplit": number;
+}
+
+/**
+ * SyncFolderChoice is a folder picked for a workspace, and what it holds.
+ */
+export interface SyncFolderChoice {
+    /**
+     * Path is "" when the user cancelled.
+     */
+    "path": string;
+
+    /**
+     * Kind: empty, collection (an Otter collection: it replaces the
+     * workspace's content), other (files, no collection: refused).
+     */
+    "kind": string;
+
+    /**
+     * Name of the collection, for kind collection.
+     */
+    "name": string;
+}
+
+/**
+ * SyncStatus is how a workspace stands with its synced folder.
+ */
+export interface SyncStatus {
+    "workspaceId": number;
+
+    /**
+     * Path is the folder, "" when the workspace is not synced.
+     */
+    "path": string;
+
+    /**
+     * Error is the code of the last failure, "" when the last sync worked.
+     */
+    "error": string;
+
+    /**
+     * Problems are files that cannot be read (conflict markers…).
+     */
+    "problems": syncdir$0.Problem[] | null;
+
+    /**
+     * Conflicts are files changed both in Otter and on disk: the disk won.
+     */
+    "conflicts": string[] | null;
+
+    /**
+     * What the last sync took from the disk.
+     */
+    "added": number;
+    "updated": number;
+    "moved": number;
+    "deleted": number;
+
+    /**
+     * At is when it last synced (Unix ms).
+     */
+    "at": number;
 }
 
 /**

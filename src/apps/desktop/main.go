@@ -44,6 +44,7 @@ func init() {
 	application.RegisterEvent[[]string](EventFilesDropped)
 	application.RegisterEvent[UpdateState](EventUpdateChanged)
 	application.RegisterEvent[BurstProgress](EventBurstProgress)
+	application.RegisterEvent[SyncStatus](EventSyncStatus)
 }
 
 func main() {
@@ -67,10 +68,16 @@ func main() {
 		}
 	}
 
-	emit := func(name string, data any) {
+	send := func(name string, data any) {
 		if app := application.Get(); app != nil {
 			app.Event.Emit(name, data)
 		}
+	}
+	// A workspace synced with a folder follows every change (ADR 0008).
+	syncer := NewSyncService(db, send, time.Now, nativeDialogs{})
+	emit := func(name string, data any) {
+		send(name, data)
+		syncer.Notify(name, data)
 	}
 
 	previews := NewPreviewService(db, runtime.GOOS)
@@ -94,6 +101,7 @@ func main() {
 			service(NewSearchService(db)),
 			service(NewSecretsService(vault)),
 			service(updates),
+			service(syncer),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
@@ -119,6 +127,8 @@ func main() {
 			updates.Start(context.Background())
 		}
 	}
+
+	syncer.Start(context.Background())
 
 	win := app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:      MainWindowName,

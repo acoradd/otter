@@ -302,14 +302,14 @@ func EncodeEnv(e store.CollectionEnv) []byte {
 // --- Reading -------------------------------------------------------------
 
 type kvDoc struct {
-	Key         string  `yaml:"key"`
-	Value       string  `yaml:"value"`
-	Enabled     *bool   `yaml:"enabled"`
-	Ignore      bool    `yaml:"ignore"`
-	File        bool    `yaml:"file"`
-	ContentType string  `yaml:"contentType"`
-	Secret      bool    `yaml:"secret"`
-	At          int     `yaml:"at"`
+	Key         string `yaml:"key"`
+	Value       string `yaml:"value"`
+	Enabled     *bool  `yaml:"enabled"`
+	Ignore      bool   `yaml:"ignore"`
+	File        bool   `yaml:"file"`
+	ContentType string `yaml:"contentType"`
+	Secret      bool   `yaml:"secret"`
+	At          int    `yaml:"at"`
 }
 
 func (k kvDoc) on() bool { return k.Enabled == nil || *k.Enabled }
