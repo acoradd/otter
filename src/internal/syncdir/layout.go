@@ -5,8 +5,8 @@ import (
 	"runtime"
 	"sort"
 	"strconv"
-	"sync"
 	"strings"
+	"sync"
 	"unicode/utf8"
 
 	"github.com/acoradd/otter/src/internal/store"
