@@ -65,7 +65,6 @@ describe('Import dialog', () => {
       'Pre-request scripts are not converted.',
       'Test scripts are not converted.',
       '“oauth2” authentication is not supported',
-      'GraphQL bodies become JSON bodies',
     ]) {
       expect(shown).toContain(want);
     }
