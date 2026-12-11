@@ -61,22 +61,23 @@ type param struct {
 }
 
 type request struct {
-	Name            string   `json:"name"`
-	Method          string   `json:"method"`
-	URL             string   `json:"url"`
-	DisabledParams  []param  `json:"disabledParams,omitempty"`
-	BodyType        string   `json:"bodyType"`
-	Body            string   `json:"body,omitempty"`
-	BodyFile        string   `json:"bodyFile,omitempty"`
-	BodyFields      []field  `json:"bodyFields,omitempty"`
-	Vars            []kv     `json:"vars,omitempty"`
-	Headers         []header `json:"headers,omitempty"`
-	PreScript       string   `json:"preScript,omitempty"`
-	PostScript      string   `json:"postScript,omitempty"`
-	EncodeURL       *bool    `json:"encodeUrl,omitempty"`
-	FollowRedirects *bool    `json:"followRedirects,omitempty"`
-	MaxRedirects    *int     `json:"maxRedirects,omitempty"`
-	TimeoutMS       *int     `json:"timeoutMs,omitempty"`
+	Name             string   `json:"name"`
+	Method           string   `json:"method"`
+	URL              string   `json:"url"`
+	DisabledParams   []param  `json:"disabledParams,omitempty"`
+	BodyType         string   `json:"bodyType"`
+	Body             string   `json:"body,omitempty"`
+	BodyFile         string   `json:"bodyFile,omitempty"`
+	BodyFields       []field  `json:"bodyFields,omitempty"`
+	Vars             []kv     `json:"vars,omitempty"`
+	Headers          []header `json:"headers,omitempty"`
+	GraphQLVariables string   `json:"graphqlVariables,omitempty"`
+	PreScript        string   `json:"preScript,omitempty"`
+	PostScript       string   `json:"postScript,omitempty"`
+	EncodeURL        *bool    `json:"encodeUrl,omitempty"`
+	FollowRedirects  *bool    `json:"followRedirects,omitempty"`
+	MaxRedirects     *int     `json:"maxRedirects,omitempty"`
+	TimeoutMS        *int     `json:"timeoutMs,omitempty"`
 }
 
 type environment struct {
@@ -151,7 +152,7 @@ func fromFolder(f store.CollectionFolder) folder {
 		q := request{
 			Name: r.Name, Method: e.Method, URL: e.URL, BodyType: e.BodyType, Body: e.Body, BodyFile: e.BodyFile,
 			Vars: fromVars(e.Vars), Headers: fromHeaders(e.Headers), PostScript: e.PostScript,
-			PreScript: e.PreScript,
+			PreScript: e.PreScript, GraphQLVariables: e.GraphQLVariables,
 		}
 		// Defaults are left out to keep the file short.
 		if !e.EncodeURL {
@@ -186,7 +187,7 @@ func toFolder(f folder) store.CollectionFolder {
 	for _, q := range f.Requests {
 		e := store.RequestEdit{
 			Method: q.Method, URL: q.URL, BodyType: q.BodyType, Body: q.Body, BodyFile: q.BodyFile,
-			PreScript: q.PreScript, PostScript: q.PostScript, EncodeURL: true, FollowRedirects: true, MaxRedirects: 10, TimeoutMS: 30000,
+			PreScript: q.PreScript, PostScript: q.PostScript, GraphQLVariables: q.GraphQLVariables, EncodeURL: true, FollowRedirects: true, MaxRedirects: 10, TimeoutMS: 30000,
 			Vars: toVars(q.Vars), Headers: toHeaders(q.Headers), BodyFields: []store.BodyField{},
 		}
 		if e.Method == "" {

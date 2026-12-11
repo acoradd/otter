@@ -33,11 +33,14 @@ const (
 	BodyForm       = "form-urlencoded"
 	BodyMultipart  = "multipart"
 	BodyBinaryFile = "binary"
+	// BodyGraphQL: Body is the query, GraphQLVariables its variables (JSON);
+	// sent as {"query", "variables"} (docs/adr/0009-request-kinds.md).
+	BodyGraphQL = "graphql"
 )
 
 var bodyTypes = map[string]bool{
 	BodyNone: true, BodyJSON: true, BodyXML: true, BodyText: true,
-	BodyForm: true, BodyMultipart: true, BodyBinaryFile: true,
+	BodyForm: true, BodyMultipart: true, BodyBinaryFile: true, BodyGraphQL: true,
 }
 
 const (
@@ -104,6 +107,8 @@ type RequestEdit struct {
 	DisabledParams []QueryParam `json:",omitempty"`
 	// PreScript runs before each send. Left out of RequestHash when empty.
 	PreScript string `json:",omitempty"`
+	// GraphQLVariables are the variables of a GraphQL body, as JSON.
+	GraphQLVariables string `json:",omitempty"`
 }
 
 // Request is a request with everything in it.
@@ -122,9 +127,9 @@ func (d *DB) LoadRequest(ctx context.Context, id int64) (Request, error) {
 	r := Request{Ref: ref}
 	e := &r.RequestEdit
 	err = d.db.QueryRowContext(ctx,
-		`SELECT method, url, body_type, body, body_file, post_script, encode_url, follow_redirects, max_redirects, timeout_ms, disabled_params, pre_script
+		`SELECT method, url, body_type, body, body_file, post_script, encode_url, follow_redirects, max_redirects, timeout_ms, disabled_params, pre_script, graphql_variables
 		 FROM request WHERE id = ?`, id).
-		Scan(&e.Method, &e.URL, &e.BodyType, &e.Body, &e.BodyFile, &e.PostScript, &e.EncodeURL, &e.FollowRedirects, &e.MaxRedirects, &e.TimeoutMS, paramsColumn{&e.DisabledParams}, &e.PreScript)
+		Scan(&e.Method, &e.URL, &e.BodyType, &e.Body, &e.BodyFile, &e.PostScript, &e.EncodeURL, &e.FollowRedirects, &e.MaxRedirects, &e.TimeoutMS, paramsColumn{&e.DisabledParams}, &e.PreScript, &e.GraphQLVariables)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Request{}, apperr.New(apperr.NotFound)
 	}
@@ -168,10 +173,10 @@ func (d *DB) SaveRequest(ctx context.Context, id int64, e RequestEdit) error {
 	return d.tx(ctx, func(tx *sql.Tx) error {
 		if err := mustAffect(tx.ExecContext(ctx,
 			`UPDATE request SET method = ?, url = ?, body_type = ?, body = ?, body_file = ?, post_script = ?,
-			   encode_url = ?, follow_redirects = ?, max_redirects = ?, timeout_ms = ?, disabled_params = ?, pre_script = ?
+			   encode_url = ?, follow_redirects = ?, max_redirects = ?, timeout_ms = ?, disabled_params = ?, pre_script = ?, graphql_variables = ?
 			 WHERE id = ?`,
 			e.Method, e.URL, e.BodyType, e.Body, e.BodyFile, e.PostScript,
-			e.EncodeURL, e.FollowRedirects, e.MaxRedirects, e.TimeoutMS, paramsJSON(e.DisabledParams), e.PreScript, id)); err != nil {
+			e.EncodeURL, e.FollowRedirects, e.MaxRedirects, e.TimeoutMS, paramsJSON(e.DisabledParams), e.PreScript, e.GraphQLVariables, id)); err != nil {
 			return err
 		}
 		if err := saveVars(ctx, tx, "request_var", "request_id", id, vars); err != nil {

@@ -39,6 +39,8 @@ func sampleTree() Tree {
 	up.BodyFields = []store.BodyField{{Key: "doc", File: true, Value: "/tmp/a b.pdf", ContentType: "application/pdf", Enabled: true}, {Key: "note", Value: "a: b", Enabled: false}}
 	bin := req("r3", "Raw", "PUT", "/raw")
 	bin.BodyType, bin.BodyFile = store.BodyBinaryFile, "C:\\data\\x.bin"
+	gql := req("r7", "Me", "POST", "/graphql")
+	gql.BodyType, gql.Body, gql.GraphQLVariables = store.BodyGraphQL, "query Me {\n  me { id }\n}", "{\"a\": 1}"
 	txt := req("r4", "trailing  ", "POST", "/t")
 	txt.BodyType, txt.Body = store.BodyText, "line with space \nnext"
 	users := folder("f1", "Users", []store.CollectionFolder{folder("f2", "Admin", nil, req("r5", "Ban", "DELETE", "/ban"))}, post, req("r6", "users", "GET", "/u"))
@@ -46,7 +48,7 @@ func sampleTree() Tree {
 	users.Headers = []store.Header{{Key: "Authorization", Value: "Bearer {{token}}", Enabled: true}}
 	return Tree{
 		Name: "Shop",
-		Root: store.CollectionFolder{Folders: []store.CollectionFolder{users, folder("f3", "Files: a/b", nil, up, bin, txt), folder("f4", "environments", nil)}},
+		Root: store.CollectionFolder{Folders: []store.CollectionFolder{users, folder("f3", "Files: a/b", nil, up, bin, txt, gql), folder("f4", "environments", nil)}},
 		Envs: []store.CollectionEnv{
 			{Name: "dev", Color: "green", Vars: []store.EnvVar{{Key: "baseUrl", Value: "http://localhost", Enabled: true}, {Key: "token", Secret: true, Enabled: true}}},
 			{Name: "prod/eu", Vars: []store.EnvVar{}},
@@ -66,7 +68,7 @@ func TestRenderThenBuild(t *testing.T) {
 	wantPaths := []string{
 		"otter.yml", "Users/folder.yml", "Users/POST -users--id.yml", "Users/users.yml",
 		"Users/Admin/folder.yml", "Users/Admin/Ban.yml",
-		"Files- a-b/folder.yml", "Files- a-b/Upload.yml", "Files- a-b/Raw.yml", "Files- a-b/trailing.yml",
+		"Files- a-b/folder.yml", "Files- a-b/Upload.yml", "Files- a-b/Raw.yml", "Files- a-b/trailing.yml", "Files- a-b/Me.yml",
 		"environments (2)/folder.yml", "environments/dev.yml", "environments/prod-eu.yml",
 	}
 	if !reflect.DeepEqual(paths, wantPaths) {

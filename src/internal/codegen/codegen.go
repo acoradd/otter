@@ -63,7 +63,7 @@ func FromPreview(p resolve.Preview, s Settings) Request {
 		r.Headers = append(r.Headers, Header{Key: h.Key, Value: h.Value})
 	}
 	switch p.BodyType {
-	case "json", "xml", "text":
+	case "json", "xml", "text", "graphql":
 		r.Body = p.Body
 	case "form-urlencoded":
 		r.Body = resolve.EncodeForm(p.BodyFields)
@@ -143,7 +143,7 @@ func (r Request) hasBody() bool { return r.BodyType != "none" && r.BodyType != "
 
 func (r Request) textBody() bool {
 	switch r.BodyType {
-	case "json", "xml", "text", "form-urlencoded":
+	case "json", "xml", "text", "graphql", "form-urlencoded":
 		return true
 	}
 	return false

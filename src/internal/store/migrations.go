@@ -245,4 +245,16 @@ var migrations = []migration{
 		  PRIMARY KEY (workspace_id, path)
 		)`,
 	),
+	// GraphQL bodies: their variables (the query is the body), and the
+	// schema last fetched by introspection, per request (a local cache,
+	// never synced).
+	allowBodyType("graphql"),
+	execAll(
+		`ALTER TABLE request ADD COLUMN graphql_variables TEXT NOT NULL DEFAULT ''`,
+		`CREATE TABLE graphql_schema (
+		  request_id INTEGER PRIMARY KEY REFERENCES request(id) ON DELETE CASCADE,
+		  fetched_at INTEGER NOT NULL,
+		  schema TEXT NOT NULL
+		)`,
+	),
 }

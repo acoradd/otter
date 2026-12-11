@@ -37,7 +37,6 @@ const (
 	WarnBasicAuthVars           = "BASIC_AUTH_VARIABLES"
 	WarnExamplesSkipped         = "EXAMPLES_SKIPPED" // saved examples (responses)
 	WarnDocsSkipped             = "DOCS_SKIPPED"
-	WarnGraphQLAsJSON           = "GRAPHQL_AS_JSON"
 	WarnRequestUnsupported      = "REQUEST_NOT_SUPPORTED" // type: grpc, ws…
 	WarnInvalidFile             = "FILE_SKIPPED"          // path: a file that does not parse
 	WarnIgnoredHeaderLost       = "IGNORED_HEADER_LOST"
@@ -519,14 +518,16 @@ func (p *parser) body(kind string, data any, e *store.RequestEdit) {
 		}
 	case "graphql":
 		m, _ := data.(map[string]any)
-		payload := map[string]any{"query": scalar(m["query"])}
-		var vars any
-		if s := scalar(m["variables"]); strings.TrimSpace(s) != "" && json.Unmarshal([]byte(s), &vars) == nil {
-			payload["variables"] = vars
+		e.BodyType, e.Body = store.BodyGraphQL, scalar(m["query"])
+		switch v := m["variables"].(type) {
+		case string:
+			e.GraphQLVariables = v
+		case nil:
+		default: // written as YAML: back to JSON
+			if out, err := json.MarshalIndent(v, "", "  "); err == nil {
+				e.GraphQLVariables = string(out)
+			}
 		}
-		out, _ := json.MarshalIndent(payload, "", "  ")
-		e.BodyType, e.Body = store.BodyJSON, string(out)
-		p.w.Add(WarnGraphQLAsJSON)
 	}
 }
 

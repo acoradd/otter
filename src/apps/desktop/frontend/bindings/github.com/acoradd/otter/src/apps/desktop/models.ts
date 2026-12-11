@@ -446,6 +446,11 @@ export interface RequestDraft {
     "body": string;
     "bodyFile": string;
     "preScript": string;
+
+    /**
+     * GraphQLVariables are the variables (JSON) of a GraphQL body.
+     */
+    "graphqlVariables": string;
     "postScript": string;
     "encodeUrl": boolean;
     "followRedirects": boolean;

@@ -237,6 +237,12 @@ func request(r store.CollectionRequest, seq int, w *importexport.Warnings) outRe
 	case store.BodyJSON, store.BodyXML, store.BodyText:
 		t := map[string]string{store.BodyJSON: "json", store.BodyXML: "xml", store.BodyText: "text"}[e.BodyType]
 		out.HTTP.Body = &outBody{Type: t, Data: e.Body}
+	case store.BodyGraphQL:
+		data := map[string]string{"query": e.Body}
+		if strings.TrimSpace(e.GraphQLVariables) != "" {
+			data["variables"] = e.GraphQLVariables
+		}
+		out.HTTP.Body = &outBody{Type: "graphql", Data: data}
 	case store.BodyForm, store.BodyMultipart:
 		if e.BodyType == store.BodyForm {
 			list := []outKV{}

@@ -587,7 +587,6 @@
       "AUTH_NOT_SUPPORTED": "L’authentification « {type} » n’est pas prise en charge : définissez son header à la main.",
       "BASIC_AUTH_VARIABLES": "Authentification Basic faite de variables : définissez une variable basicAuth égale au Base64 de utilisateur:mot de passe.",
       "SCRIPT_NOT_CONVERTED": "{kind, select, test {Les scripts de test ne sont pas convertis.} prerequest {Les scripts pre-request ne sont pas convertis.} folder {Les scripts de dossier et de collection ne sont pas convertis.} hooks {Les scripts de hooks ne sont pas convertis.} other {Les scripts post-request ne sont pas convertis.}}",
-      "GRAPHQL_AS_JSON": "Les bodies GraphQL deviennent des bodies JSON (query et variables).",
       "IGNORED_HEADER_LOST": "Les headers ignorés n’ont pas d’équivalent : laissés de côté.",
       "VARIABLES_LOST": "{level, select, folder {Les variables de dossier n’ont} other {Les variables de requête n’ont}} pas d’équivalent dans ce format.",
       "ENVIRONMENTS_LOST": "Les environnements ne sont pas écrits : une collection Postman n’en contient pas.",

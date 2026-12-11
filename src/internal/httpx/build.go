@@ -154,7 +154,7 @@ func escape(s string) string {
 // multipart, the Content-Type with its boundary.
 func (b *built) body(p resolve.Preview) (io.Reader, int64, string, error) {
 	switch p.BodyType {
-	case "json", "xml", "text":
+	case "json", "xml", "text", "graphql":
 		return strings.NewReader(p.Body), int64(len(p.Body)), "", nil
 	case "form-urlencoded":
 		form := resolve.EncodeForm(p.BodyFields)
@@ -263,7 +263,7 @@ func quote(s string) string { return quoteEscaper.Replace(s) }
 // form fields encoded; files are described by name and size instead.
 func BodyText(p resolve.Preview) string {
 	switch p.BodyType {
-	case "json", "xml", "text":
+	case "json", "xml", "text", "graphql":
 		return p.Body
 	case "form-urlencoded":
 		return resolve.EncodeForm(p.BodyFields)

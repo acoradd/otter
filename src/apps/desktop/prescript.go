@@ -44,7 +44,7 @@ func runPreScript(ctx context.Context, source string, in *resolve.Input, noRunti
 		}
 	}
 	switch p.BodyType {
-	case "json", "xml", "text":
+	case "json", "xml", "text", "graphql":
 		req.Body = p.Body
 	case "form-urlencoded":
 		req.Body = resolve.EncodeForm(p.BodyFields)

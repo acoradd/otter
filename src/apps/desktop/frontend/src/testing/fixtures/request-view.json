@@ -13,6 +13,7 @@
     "body": "{\n  \"name\": \"Ada Lovelace\",\n  \"email\": \"ada@example.test\"\n}",
     "bodyFile": "",
     "preScript": "",
+    "graphqlVariables": "",
     "postScript": "bru.setVar(\"customerId\", res.body.id);",
     "encodeUrl": true,
     "followRedirects": true,

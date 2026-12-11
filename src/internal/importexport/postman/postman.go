@@ -21,7 +21,6 @@ const (
 	WarnAuthNotSupported  = "AUTH_NOT_SUPPORTED"   // type
 	WarnBasicAuthVars     = "BASIC_AUTH_VARIABLES" // basic auth built from variables: set the header by hand
 	WarnScriptNotRun      = "SCRIPT_NOT_CONVERTED" // kind: test, prerequest
-	WarnGraphQLAsJSON     = "GRAPHQL_AS_JSON"
 	WarnIgnoredHeaderLost = "IGNORED_HEADER_LOST"
 	WarnVarsLost          = "VARIABLES_LOST" // level: request, folder
 	WarnEnvironmentsLost  = "ENVIRONMENTS_LOST"
@@ -431,14 +430,7 @@ func (p parser) body(b *body, e *store.RequestEdit) {
 		if b.GraphQL == nil {
 			return
 		}
-		payload := map[string]any{"query": b.GraphQL.Query}
-		var vars any
-		if strings.TrimSpace(b.GraphQL.Variables) != "" && json.Unmarshal([]byte(b.GraphQL.Variables), &vars) == nil {
-			payload["variables"] = vars
-		}
-		out, _ := json.MarshalIndent(payload, "", "  ")
-		e.BodyType, e.Body = store.BodyJSON, string(out)
-		p.w.Add(WarnGraphQLAsJSON)
+		e.BodyType, e.Body, e.GraphQLVariables = store.BodyGraphQL, b.GraphQL.Query, b.GraphQL.Variables
 	}
 }
 

@@ -95,7 +95,7 @@ func TestParseCollection(t *testing.T) {
 	}
 
 	graph := root.Requests[0]
-	if graph.BodyType != store.BodyJSON || graph.Body != "{\n  \"query\": \"{ me { id } }\",\n  \"variables\": {\n    \"a\": 1\n  }\n}" {
+	if graph.BodyType != store.BodyGraphQL || graph.Body != "{ me { id } }" || graph.GraphQLVariables != `{"a":1}` {
 		t.Errorf("graphql body = %q", graph.Body)
 	}
 
@@ -103,7 +103,6 @@ func TestParseCollection(t *testing.T) {
 		{Code: WarnScriptNotRun, Params: map[string]string{"kind": "prerequest"}, Count: 1},
 		{Code: WarnScriptNotRun, Params: map[string]string{"kind": "test"}, Count: 1},
 		{Code: WarnAuthNotSupported, Params: map[string]string{"type": "oauth2"}, Count: 1},
-		{Code: WarnGraphQLAsJSON, Count: 1},
 	}
 	if !reflect.DeepEqual(warnings, want) {
 		t.Errorf("warnings = %+v", warnings)

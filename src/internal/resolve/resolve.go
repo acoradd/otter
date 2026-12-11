@@ -1,6 +1,8 @@
 package resolve
 
 import (
+	"bytes"
+	"encoding/json"
 	"net/url"
 	"strings"
 )
@@ -67,6 +69,13 @@ func Resolve(in Input) Preview {
 		switch r.BodyType {
 		case "json", "xml", "text":
 			p.Body = use("body", r.Body).text
+		case "graphql":
+			query := use("body", r.Body).text
+			vars := use("body", r.GraphQLVariables)
+			p.Body = graphQLBody(query, vars.text)
+			if t := strings.TrimSpace(vars.text); t != "" && !vars.computed && len(Names(t)) == 0 && !json.Valid([]byte(t)) {
+				addWarning(&p, WarnGraphQLVariables, "", "")
+			}
 		case "binary":
 			p.BodyFile = use("file", r.BodyFile).text
 		case "form-urlencoded", "multipart":
@@ -184,6 +193,20 @@ func addExamples(p *Preview, in Input) {
 			v.Example = d.raw
 		}
 	}
+}
+
+// graphQLBody is what a GraphQL request sends: {"query": …, "variables": …}.
+// The variables are written as they are (their numbers keep their digits).
+func graphQLBody(query, vars string) string {
+	var q bytes.Buffer
+	enc := json.NewEncoder(&q)
+	enc.SetEscapeHTML(false)
+	_ = enc.Encode(query) // a string always encodes
+	body := `{"query":` + strings.TrimSuffix(q.String(), "\n")
+	if v := strings.TrimSpace(vars); v != "" {
+		body += `,"variables":` + v
+	}
+	return body + "}"
 }
 
 func addWarning(p *Preview, code, key, value string) {
@@ -417,7 +440,7 @@ func addComputedHeaders(p *Preview, s *headerState, bodyComputed bool) {
 	}
 	length, computed := "", false
 	switch p.BodyType {
-	case "json", "xml", "text":
+	case "json", "xml", "text", "graphql":
 		length, computed = itoa(len(p.Body)), bodyComputed
 	case "form-urlencoded":
 		length, computed = itoa(len(EncodeForm(p.BodyFields))), bodyComputed

@@ -102,7 +102,7 @@ func TestImportPostmanFiles(t *testing.T) {
 	s := importService(db, nil, e, false)
 	a := must(s.AnalyzeImport(ctx, ImportInput{Paths: []string{postmanDir + "shop.postman_collection.json", postmanDir + "dev.postman_environment.json"}}))
 	if a.Format != FormatPostman || a.Name != "Shop API" || a.Requests != 7 || a.Folders != 2 ||
-		!reflect.DeepEqual(a.Environments, []string{"Dev"}) || a.Secrets != 1 || !a.NoKeyring || len(a.Warnings) != 4 {
+		!reflect.DeepEqual(a.Environments, []string{"Dev"}) || a.Secrets != 1 || !a.NoKeyring || len(a.Warnings) != 3 { // GraphQL bodies are no longer a warning
 		t.Fatalf("analysis = %+v", a)
 	}
 	done := must(s.RunImport(ctx, a.Token, ImportDestination{}))

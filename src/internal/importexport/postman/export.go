@@ -106,6 +106,8 @@ func writeRequest(r store.CollectionRequest, inherited []store.Header, w *import
 		b := &body{Mode: "raw", Raw: e.Body, Options: &bodyOptions{}}
 		b.Options.Raw.Language = map[string]string{store.BodyJSON: "json", store.BodyXML: "xml", store.BodyText: "text"}[e.BodyType]
 		req.Body = b
+	case store.BodyGraphQL:
+		req.Body = &body{Mode: "graphql", GraphQL: &graphQL{Query: e.Body, Variables: e.GraphQLVariables}}
 	case store.BodyForm:
 		b := &body{Mode: "urlencoded", URLEncoded: []formField{}}
 		for _, f := range e.BodyFields {

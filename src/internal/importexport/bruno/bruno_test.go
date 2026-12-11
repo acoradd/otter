@@ -159,7 +159,7 @@ func TestParse(t *testing.T) {
 		t.Errorf("blob = %+v", blob.RequestEdit)
 	}
 	graph := find(t, files, "Graph")
-	if graph.BodyType != store.BodyJSON || graph.Body != "{\n  \"query\": \"{ me { id } }\",\n  \"variables\": {\n    \"a\": 1\n  }\n}" {
+	if graph.BodyType != store.BodyGraphQL || graph.Body != "{ me { id } }" || graph.GraphQLVariables != `{"a": 1}` {
 		t.Errorf("graph = %q", graph.Body)
 	}
 
@@ -178,7 +178,7 @@ func TestParse(t *testing.T) {
 	}
 	for _, k := range []string{
 		"SCRIPT_NOT_CONVERTED folder", "SCRIPT_NOT_CONVERTED test", "PRE_SCRIPT_CHANGES_REQUEST ", "ASSERTIONS_NOT_CONVERTED ",
-		"AUTH_NOT_SUPPORTED oauth2", "GRAPHQL_AS_JSON ", "REQUEST_NOT_SUPPORTED grpc",
+		"AUTH_NOT_SUPPORTED oauth2", "REQUEST_NOT_SUPPORTED grpc",
 		"FILE_SKIPPED files/broken.yml", "EXAMPLES_SKIPPED ", "DOCS_SKIPPED ",
 	} {
 		if codes[k] == 0 {

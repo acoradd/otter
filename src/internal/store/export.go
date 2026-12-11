@@ -141,7 +141,7 @@ func (d *DB) loadTree(ctx context.Context, ws int64) (*tree, error) {
 		q := CollectionRequest{}
 		e := &q.RequestEdit
 		if err := r.Scan(&id, &folder, &q.Name, &e.Method, &e.URL, &e.BodyType, &e.Body, &e.BodyFile, &e.PostScript,
-			&e.EncodeURL, &e.FollowRedirects, &e.MaxRedirects, &e.TimeoutMS, paramsColumn{&e.DisabledParams}, &e.PreScript, &q.UID); err != nil {
+			&e.EncodeURL, &e.FollowRedirects, &e.MaxRedirects, &e.TimeoutMS, paramsColumn{&e.DisabledParams}, &e.PreScript, &q.UID, &e.GraphQLVariables); err != nil {
 			return err
 		}
 		e.Vars, e.Headers, e.BodyFields = []Var{}, []Header{}, []BodyField{}
@@ -149,7 +149,7 @@ func (d *DB) loadTree(ctx context.Context, ws int64) (*tree, error) {
 		t.requests[folder] = append(t.requests[folder], q)
 		return nil
 	}, `SELECT r.id, r.folder_id, r.name, r.method, r.url, r.body_type, r.body, r.body_file, r.post_script,
-	    r.encode_url, r.follow_redirects, r.max_redirects, r.timeout_ms, r.disabled_params, r.pre_script, r.uid
+	    r.encode_url, r.follow_redirects, r.max_redirects, r.timeout_ms, r.disabled_params, r.pre_script, r.uid, r.graphql_variables
 	    FROM request r JOIN folder f ON f.id = r.folder_id WHERE f.workspace_id = ? ORDER BY r.seq, r.id`, ws)
 	if err != nil {
 		return nil, err
@@ -411,9 +411,9 @@ func replaceRequest(ctx context.Context, tx *sql.Tx, id int64, q CollectionReque
 	e := q.RequestEdit
 	if err := mustAffect(tx.ExecContext(ctx,
 		`UPDATE request SET name = ?, method = ?, url = ?, body_type = ?, body = ?, body_file = ?, post_script = ?,
-		   encode_url = ?, follow_redirects = ?, max_redirects = ?, timeout_ms = ?, disabled_params = ?, pre_script = ? WHERE id = ?`,
+		   encode_url = ?, follow_redirects = ?, max_redirects = ?, timeout_ms = ?, disabled_params = ?, pre_script = ?, graphql_variables = ? WHERE id = ?`,
 		q.Name, e.Method, e.URL, e.BodyType, e.Body, e.BodyFile, e.PostScript,
-		e.EncodeURL, e.FollowRedirects, e.MaxRedirects, e.TimeoutMS, paramsJSON(e.DisabledParams), e.PreScript, id)); err != nil {
+		e.EncodeURL, e.FollowRedirects, e.MaxRedirects, e.TimeoutMS, paramsJSON(e.DisabledParams), e.PreScript, e.GraphQLVariables, id)); err != nil {
 		return err
 	}
 	if err := saveVars(ctx, tx, "request_var", "request_id", id, e.Vars); err != nil {

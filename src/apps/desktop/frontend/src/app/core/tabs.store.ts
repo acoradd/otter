@@ -59,6 +59,7 @@ export const newDraft = (): RequestDraft => ({
   body: '',
   bodyFile: '',
   preScript: '',
+  graphqlVariables: '',
   postScript: '',
   encodeUrl: true,
   followRedirects: true,

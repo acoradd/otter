@@ -125,7 +125,8 @@ func (s *PreviewService) draftInput(ctx context.Context, workspaceID, folderID i
 	}
 	in.Request = &resolve.Request{
 		Method: d.Method, URL: d.URL, BodyType: d.BodyType, Body: d.Body, BodyFile: d.BodyFile, Fields: fields,
-		Vars: resolveVars(storeVars(d.Vars)), Headers: resolveHeaders(storeHeaders(d.Headers)),
+		GraphQLVariables: d.GraphQLVariables,
+		Vars:             resolveVars(storeVars(d.Vars)), Headers: resolveHeaders(storeHeaders(d.Headers)),
 	}
 	in.ScriptNames = script.SetNames(d.PreScript)
 	return in, nil

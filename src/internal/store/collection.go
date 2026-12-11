@@ -354,7 +354,7 @@ func newTreeWriter(ctx context.Context, tx *sql.Tx) *treeWriter {
 	w.folderVar = prep(`INSERT INTO folder_var (folder_id, seq, key, value, enabled) VALUES (?, ?, ?, ?, ?)`)
 	w.folderHeader = prep(`INSERT INTO folder_header (folder_id, seq, key, value, mode, enabled) VALUES (?, ?, ?, ?, ?, ?)`)
 	w.requestStmt = prep(`INSERT INTO request (folder_id, seq, name, method, url, body_type, body, body_file, post_script,
-	  encode_url, follow_redirects, max_redirects, timeout_ms, disabled_params, pre_script, uid) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+	  encode_url, follow_redirects, max_redirects, timeout_ms, disabled_params, pre_script, uid, graphql_variables) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
 	w.requestVar = prep(`INSERT INTO request_var (request_id, seq, key, value, enabled) VALUES (?, ?, ?, ?, ?)`)
 	w.requestHeader = prep(`INSERT INTO request_header (request_id, seq, key, value, mode, enabled) VALUES (?, ?, ?, ?, ?, ?)`)
 	w.requestField = prep(`INSERT INTO request_body_field (request_id, seq, key, kind, value, content_type, enabled) VALUES (?, ?, ?, ?, ?, ?, ?)`)
@@ -408,7 +408,7 @@ func (w *treeWriter) folder(ws, parentID int64, seq int, f CollectionFolder, key
 func (w *treeWriter) request(folderID int64, seq int, q CollectionRequest) (int64, error) {
 	e := q.RequestEdit
 	r, err := w.requestStmt.ExecContext(w.ctx, folderID, seq, q.Name, e.Method, e.URL, e.BodyType, e.Body, e.BodyFile, e.PostScript,
-		e.EncodeURL, e.FollowRedirects, e.MaxRedirects, e.TimeoutMS, paramsJSON(e.DisabledParams), e.PreScript, uidOr(q.UID))
+		e.EncodeURL, e.FollowRedirects, e.MaxRedirects, e.TimeoutMS, paramsJSON(e.DisabledParams), e.PreScript, uidOr(q.UID), e.GraphQLVariables)
 	if err != nil {
 		return 0, err
 	}

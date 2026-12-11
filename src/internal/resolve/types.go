@@ -37,14 +37,16 @@ type Field struct {
 
 // Request is the request layer: what the editor holds, saved or not.
 type Request struct {
-	Method   string
-	URL      string
-	BodyType string
-	Body     string
-	BodyFile string
-	Fields   []Field
-	Vars     []Var
-	Headers  []Header
+	Method string
+	// GraphQLVariables are the variables of a GraphQL body (JSON).
+	GraphQLVariables string
+	URL              string
+	BodyType         string
+	Body             string
+	BodyFile         string
+	Fields           []Field
+	Vars             []Var
+	Headers          []Header
 }
 
 // Folder is a folder of the chain, with its own variables and headers.
@@ -195,6 +197,9 @@ const (
 	WarnEmptyHeader   = "EMPTY_HEADER"   // name
 	WarnInvalidURL    = "INVALID_URL"    // url
 	WarnEmptyURL      = "EMPTY_URL"
+	// WarnGraphQLVariables: the variables of a GraphQL body are not JSON
+	// once their own variables are replaced. They are sent as they are.
+	WarnGraphQLVariables = "GRAPHQL_VARIABLES_INVALID"
 )
 
 // Preview is the request as it will be sent, with where every value comes

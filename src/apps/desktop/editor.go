@@ -53,18 +53,20 @@ type RequestDraft struct {
 	Method string `json:"method"`
 	URL    string `json:"url"`
 	// BodyType is none, json, xml, text, form-urlencoded, multipart or binary.
-	BodyType        string         `json:"bodyType"`
-	Body            string         `json:"body"`
-	BodyFile        string         `json:"bodyFile"`
-	PreScript       string         `json:"preScript"`
-	PostScript      string         `json:"postScript"`
-	EncodeURL       bool           `json:"encodeUrl"`
-	FollowRedirects bool           `json:"followRedirects"`
-	MaxRedirects    int            `json:"maxRedirects"`
-	TimeoutMS       int            `json:"timeoutMs"`
-	Vars            []VarRow       `json:"vars"`
-	Headers         []HeaderRow    `json:"headers"`
-	BodyFields      []BodyFieldRow `json:"bodyFields"`
+	BodyType  string `json:"bodyType"`
+	Body      string `json:"body"`
+	BodyFile  string `json:"bodyFile"`
+	PreScript string `json:"preScript"`
+	// GraphQLVariables are the variables (JSON) of a GraphQL body.
+	GraphQLVariables string         `json:"graphqlVariables"`
+	PostScript       string         `json:"postScript"`
+	EncodeURL        bool           `json:"encodeUrl"`
+	FollowRedirects  bool           `json:"followRedirects"`
+	MaxRedirects     int            `json:"maxRedirects"`
+	TimeoutMS        int            `json:"timeoutMs"`
+	Vars             []VarRow       `json:"vars"`
+	Headers          []HeaderRow    `json:"headers"`
+	BodyFields       []BodyFieldRow `json:"bodyFields"`
 	// DisabledParams are the query parameters turned off; the enabled ones
 	// are in URL.
 	DisabledParams []ParamRow `json:"disabledParams"`
@@ -141,7 +143,7 @@ func (s *EditorService) GetRequestView(ctx context.Context, id int64) (RequestVi
 func toDraft(e store.RequestEdit) RequestDraft {
 	d := RequestDraft{
 		Method: e.Method, URL: e.URL, BodyType: e.BodyType, Body: e.Body, BodyFile: e.BodyFile,
-		PreScript: e.PreScript, PostScript: e.PostScript, EncodeURL: e.EncodeURL, FollowRedirects: e.FollowRedirects,
+		PreScript: e.PreScript, PostScript: e.PostScript, GraphQLVariables: e.GraphQLVariables, EncodeURL: e.EncodeURL, FollowRedirects: e.FollowRedirects,
 		MaxRedirects: e.MaxRedirects, TimeoutMS: e.TimeoutMS,
 		Vars: varRows(e.Vars), Headers: headerRows(e.Headers), BodyFields: make([]BodyFieldRow, len(e.BodyFields)),
 		DisabledParams: make([]ParamRow, len(e.DisabledParams)),
@@ -163,7 +165,7 @@ func (s *EditorService) SaveRequest(ctx context.Context, id int64, d RequestDraf
 	}
 	e := store.RequestEdit{
 		Method: d.Method, URL: d.URL, BodyType: d.BodyType, Body: d.Body, BodyFile: d.BodyFile,
-		PreScript: d.PreScript, PostScript: d.PostScript, EncodeURL: d.EncodeURL, FollowRedirects: d.FollowRedirects,
+		PreScript: d.PreScript, PostScript: d.PostScript, GraphQLVariables: d.GraphQLVariables, EncodeURL: d.EncodeURL, FollowRedirects: d.FollowRedirects,
 		MaxRedirects: d.MaxRedirects, TimeoutMS: d.TimeoutMS,
 		Vars: storeVars(d.Vars), Headers: storeHeaders(d.Headers), BodyFields: make([]store.BodyField, len(d.BodyFields)),
 	}

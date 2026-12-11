@@ -244,6 +244,9 @@ func EncodeRequest(q store.CollectionRequest) []byte {
 			b.add("fields", list(rows))
 		case store.BodyBinaryFile:
 			b.str("file", e.BodyFile)
+		case store.BodyGraphQL:
+			b.str("query", e.Body)
+			b.strIf("variables", e.GraphQLVariables)
 		default:
 			b.str("text", e.Body)
 		}
@@ -392,10 +395,12 @@ func DecodeRequest(b []byte) (store.CollectionRequest, error) {
 		Vars           []kvDoc `yaml:"vars"`
 		Headers        []kvDoc `yaml:"headers"`
 		Body           *struct {
-			Type   string  `yaml:"type"`
-			Text   string  `yaml:"text"`
-			File   string  `yaml:"file"`
-			Fields []kvDoc `yaml:"fields"`
+			Type      string  `yaml:"type"`
+			Text      string  `yaml:"text"`
+			Query     string  `yaml:"query"`
+			Variables string  `yaml:"variables"`
+			File      string  `yaml:"file"`
+			Fields    []kvDoc `yaml:"fields"`
 		} `yaml:"body"`
 		Scripts struct {
 			Pre  string `yaml:"pre"`
@@ -426,6 +431,9 @@ func DecodeRequest(b []byte) (store.CollectionRequest, error) {
 	if d.Body != nil && d.Body.Type != "" {
 		e.BodyType = d.Body.Type
 		e.Body, e.BodyFile = d.Body.Text, d.Body.File
+		if e.BodyType == store.BodyGraphQL {
+			e.Body, e.GraphQLVariables = d.Body.Query, d.Body.Variables
+		}
 		for _, f := range d.Body.Fields {
 			e.BodyFields = append(e.BodyFields, store.BodyField{Key: f.Key, Value: f.Value, File: f.File, ContentType: f.ContentType, Enabled: f.on()})
 		}

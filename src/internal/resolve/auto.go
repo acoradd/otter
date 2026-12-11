@@ -78,7 +78,7 @@ func FileContentType(file string) string {
 // tells it is completed when sending (the multipart boundary).
 func bodyContentType(bodyType, file string) (value string, computed bool) {
 	switch bodyType {
-	case "json":
+	case "json", "graphql":
 		return "application/json", false
 	case "xml":
 		return "application/xml", false

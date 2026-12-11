@@ -30,10 +30,6 @@
         "type": "oauth2"
       },
       "count": 1
-    },
-    {
-      "code": "GRAPHQL_AS_JSON",
-      "count": 1
     }
   ],
   "resyncable": false

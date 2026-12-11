@@ -129,7 +129,7 @@ func TestPlanDiskChanges(t *testing.T) {
 		}
 	}
 	sort.Strings(names)
-	want := []string{"Files: a/b/Upload", "Files: a/b/Upload", "Files: a/b/trailing  ", "Hand made/X", "Users/New", "Users/POST /users/:id", "Users/Raw", "Users/users"}
+	want := []string{"Files: a/b/Me", "Files: a/b/Upload", "Files: a/b/Upload", "Files: a/b/trailing  ", "Hand made/X", "Users/New", "Users/POST /users/:id", "Users/Raw", "Users/users"}
 	if !reflect.DeepEqual(names, want) {
 		t.Errorf("tree %q", names)
 	}

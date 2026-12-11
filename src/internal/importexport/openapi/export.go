@@ -372,6 +372,17 @@ func (x *exporter) body(e store.RequestEdit) *bodyOut {
 			media = strings.TrimSpace(h.Value)
 		}
 	}
+	if e.BodyType == store.BodyGraphQL { // a JSON body: {"query", "variables"}
+		ex := map[string]any{"query": e.Body}
+		var vars any
+		if json.Unmarshal([]byte(e.GraphQLVariables), &vars) == nil {
+			ex["variables"] = vars
+		}
+		e.BodyType, e.Body = store.BodyJSON, ""
+		if b, err := json.Marshal(ex); err == nil {
+			e.Body = string(b)
+		}
+	}
 	switch e.BodyType {
 	case store.BodyNone:
 		return nil
