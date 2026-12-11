@@ -20,6 +20,7 @@ import { errorKey } from '../core/error-key';
 import { WorkspaceStore } from '../core/workspace.store';
 import { NameForm } from '../shared/name-form';
 import { WorkspaceSettingsPanel } from '../workspace-settings/workspace-settings';
+import { SyncSettings } from '../workspace-settings/sync-settings';
 import { RuntimeVars } from './runtime-vars';
 
 /** A variable being edited, with a stable identity for the list. */
@@ -29,7 +30,7 @@ interface Row extends EnvVarRow {
 
 type Mode = 'idle' | 'create' | 'rename' | 'delete';
 /** What the screen shows: an environment, or a workspace setting. */
-export type EnvSection = 'env' | 'network' | 'cookies';
+export type EnvSection = 'env' | 'network' | 'cookies' | 'sync';
 
 /** The colours of an environment's dot (store.EnvColors). */
 export const ENV_COLORS = [
@@ -58,7 +59,7 @@ const toVars = (rows: Row[]): EnvVarRow[] =>
  */
 @Component({
   selector: 'app-environments',
-  imports: [TranslocoDirective, NameForm, RuntimeVars, WorkspaceSettingsPanel],
+  imports: [TranslocoDirective, NameForm, RuntimeVars, WorkspaceSettingsPanel, SyncSettings],
   templateUrl: './environments.html',
   styleUrl: './environments.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

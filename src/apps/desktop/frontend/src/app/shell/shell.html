@@ -92,12 +92,12 @@
   <div class="body">
     @if (store.view() && panel() !== 'home') {
       <app-environments
-        [initial]="panel() === 'workspace' ? 'network' : 'env'"
+        [initial]="panel() === 'workspace' ? 'network' : panel() === 'sync' ? 'sync' : 'env'"
         (closed)="panel.set('home')"
       />
     } @else {
       <aside class="sidebar">
-        <app-sidebar (runtimeVars)="panel.set('environments')" />
+        <app-sidebar (runtimeVars)="panel.set('environments')" (syncSettings)="panel.set('sync')" />
       </aside>
       <div
         class="col-resizer"

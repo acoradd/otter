@@ -40,11 +40,17 @@ with the database.
 - **Reference state**: a `sync_file` table holds, per file, its path,
   modification time, size, SHA-256 of the content last written or read,
   and `uid`.
-- **Writes** follow each command, for the files it touches only, written
-  atomically (temporary file, then rename). The command records a
-  `sync_pending` row in its transaction, cleared once the file is
-  written; rows left by a crash are replayed at start if the file still
-  has its reference hash, otherwise the disk wins.
+- **One three-way comparison** does all the work. A sync renders the
+  database as files and compares, node by node (by `uid`; by path for
+  `otter.yml` and environments), the base, the disk and that rendering:
+  changed in the database only, it is written (atomically: a temporary
+  file, then a rename); changed on disk, it is applied, and the disk wins
+  a conflict. A sync runs shortly after each command (changes of a
+  moment grouped), when the folder changes, and at start. This replaces
+  the `sync_pending` table first planned: a change saved but not yet
+  written when Otter stopped is found by the same comparison at start
+  (changed in the database only), and so is what changed on disk while
+  Otter was closed.
 - **Reads**:
   - at start, a walk reads modification time and size only; only files
     where one changed are read and hashed;
@@ -58,8 +64,14 @@ with the database.
     version.
 - **Unsaved drafts** live in the database, so a pull or a branch switch
   never loses them. A tab whose request changed on disk asks "take the
-  disk's" or "keep mine"; a tab whose request was deleted offers to save
-  it again. The banner goes away if the disk comes back to where it was.
+  disk's" or "keep mine"; a tab whose request was deleted becomes a
+  request not saved yet, with its changes. The banner goes away if the
+  disk comes back to where it was.
+- **Linking** an empty folder writes the collection; a folder holding an
+  Otter collection replaces the workspace's content (asked first): the
+  database's rendering is taken as the base, so the disk wins every
+  file. Folders holding other files are refused: the scan reads every
+  `.yml` file as a request.
 
 ## Consequences
 

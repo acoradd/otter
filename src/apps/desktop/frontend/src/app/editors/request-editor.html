@@ -138,6 +138,37 @@
       </ul>
     }
 
+    @if (tab().outdatedFrom) {
+      <div class="elsewhere" role="alert">
+        <span>{{ t('editor.changedElsewhere') }}</span>
+        <button type="button" class="btn small" (click)="tabs.takeSaved(key())">
+          {{ t('editor.takeSaved') }}
+        </button>
+        <button type="button" class="btn small" (click)="tabs.keepMine(key())">
+          {{ t('editor.keepMine') }}
+        </button>
+      </div>
+    } @else if (tab().discarded) {
+      <div class="elsewhere taken" role="status">
+        <span>{{ t('editor.savedTaken') }}</span>
+        <button type="button" class="btn small" (click)="tabs.undoTake(key())">
+          {{ t('common.undo') }}
+        </button>
+      </div>
+    } @else if (tab().orphaned) {
+      <div class="elsewhere" role="status">
+        <span>{{ t('editor.deletedElsewhere') }}</span>
+        <button
+          type="button"
+          class="icon-btn"
+          [attr.aria-label]="t('common.close')"
+          (click)="tabs.dismissOrphan(key())"
+        >
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" /></svg>
+        </button>
+      </div>
+    }
+
     <nav class="subtabs" role="tablist">
       <button
         type="button"

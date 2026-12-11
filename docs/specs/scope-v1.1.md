@@ -108,8 +108,8 @@ Table `sync_file`, une ligne par fichier : chemin relatif, date de modification,
 
 ### Écriture
 
-- À chaque commande qui modifie la collection (enregistrer, créer, déplacer, renommer, supprimer), Otter réécrit les seuls fichiers concernés, de façon atomique (fichier temporaire puis renommage), et met à jour `sync_file`.
-- **Reprise après plantage** : la commande enregistre en base, dans la même transaction, une ligne « à écrire » (`sync_pending`). Elle est effacée une fois le fichier écrit. Au démarrage, les lignes restantes sont rejouées si le fichier sur disque a toujours son empreinte de référence ; sinon le disque l'emporte et c'est signalé.
+- Après chaque commande qui modifie la collection (enregistrer, créer, déplacer, renommer, supprimer, environnements), une synchronisation a lieu un instant après (les commandes rapprochées sont regroupées) : Otter réécrit les seuls fichiers qui changent, de façon atomique (fichier temporaire puis renommage), et met à jour `sync_file`.
+- **Comparaison à trois** : chaque synchronisation compare, par `uid` (par chemin pour `otter.yml` et les environnements), l'état de référence, le disque et la base rendue en fichiers. Changé seulement dans la base : écrit. Changé sur le disque : appliqué à la base (le disque l'emporte, conflit signalé si la base avait changé aussi). Ce mécanisme unique couvre aussi la reprise après plantage (une modification enregistrée mais pas encore écrite est écrite au démarrage) et ce qui a changé pendant qu'Otter était fermé : pas de table `sync_pending`.
 
 ### Lecture
 
@@ -128,7 +128,7 @@ Les onglets non enregistrés vivent dans la base (`workspace_session`), pas dans
 |---|---|
 | La requête n'a pas changé | Rien, le brouillon reste. |
 | La requête a changé | Bandeau sur l'onglet : « Prendre celle du disque » ou « Garder la mienne ». Rien n'est écrasé sans choix. Garder la sienne puis enregistrer réécrit le fichier (modification locale pour Git). |
-| La requête n'existe plus | Bandeau « Supprimée sur le disque » : enregistrer la recrée, ou fermer l'onglet. |
+| La requête n'existe plus | L'onglet devient une requête non enregistrée, avec ses modifications et un bandeau « Supprimée ailleurs » : l'enregistrer la recrée (choix du dossier), ou fermer l'onglet. |
 
 - Si le disque revient à l'état de départ (retour sur la branche d'origine) avant un choix, le bandeau disparaît.
 - « Prendre celle du disque » garde le brouillon écarté pendant la session : la notification propose « Annuler ».
@@ -136,10 +136,13 @@ Les onglets non enregistrés vivent dans la base (`workspace_session`), pas dans
 ### Liaison
 
 - Workspace › Réglages › **Dossier synchronisé** : choisir un dossier.
-  - Dossier vide : la collection y est écrite.
-  - Dossier contenant une collection Otter : elle remplace le contenu du workspace (après confirmation), ou crée un nouveau workspace (« Ouvrir un dossier » dans le sélecteur de workspaces).
+  - Dossier vide (les entrées cachées comme `.git` ne comptent pas) : la collection y est écrite.
+  - Dossier contenant une collection Otter (`otter.yml`) : elle remplace le contenu du workspace (après confirmation ; les valeurs secrètes sont gardées), ou crée un nouveau workspace (« Ouvrir un dossier… » dans le menu du workspace).
+  - Dossier contenant d'autres fichiers : refusé (`SYNC_FOLDER_NOT_EMPTY`) ; choisir un sous-dossier vide du dépôt.
 - Délier : le dossier reste tel quel, le workspace redevient local.
-- Indicateur dans la barre du bas : « Synchronisé avec <dossier> » ou l'erreur en cours.
+- Indicateur en bas de la barre latérale : « Synchronisé », « Fichiers à vérifier » ou « Non synchronisé » (dossier introuvable…), qui ouvre la page « Dossier synchronisé » : dossier, dernière synchronisation, fichiers illisibles, conflits, « Synchroniser maintenant », « Arrêter la synchronisation ».
+- Notification dans la barre latérale quand des changements viennent du disque (« Depuis le disque : 1 ajoutée, 1 modifiée… »).
+- Un dossier fait à la main sans `folder.yml` devient un dossier ; un fichier sans `uid` ou copié (même `uid`) en reçoit un ; un fichier est renommé d'après le nom qu'il contient.
 
 ---
 
@@ -183,7 +186,7 @@ Migrations ajoutées (append-only) :
 
 - `request.pre_script TEXT NOT NULL DEFAULT ''`
 - `request.kind TEXT NOT NULL DEFAULT 'http'` et les colonnes propres aux types (`graphql_variables`, `operation_name`, `ws_messages` en JSON, `grpc_target` en JSON…), précisées à l'étape correspondante.
-- `request.uid` et `folder.uid` (UUID v7, remplis pour l'existant), `workspace_sync` (`workspace_id`, `path`), `sync_file` (état de référence) et `sync_pending` (écritures à rejouer), pour le dossier synchronisé.
+- `request.uid` et `folder.uid` (UUID v7, remplis pour l'existant), `workspace_sync` (`workspace_id`, `path`), et `sync_file` (état de référence), pour le dossier synchronisé.
 
 Format natif d'export (`otter`) : version 2, qui ajoute ces champs ; la version 1 reste lue.
 

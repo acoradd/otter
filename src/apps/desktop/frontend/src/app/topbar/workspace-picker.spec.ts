@@ -41,6 +41,7 @@ describe('WorkspacePicker', () => {
       'Rename workspace',
       'Workspace settings',
       'Import…',
+      'Open a folder…',
       'Export…',
       'Delete workspace',
     ]);

@@ -41,28 +41,12 @@ export function LinkFolder(workspaceID: number, dir: string): $CancellablePromis
 }
 
 /**
- * Notify is told of every event Otter emits: a change to a synced
- * workspace is written to its folder, a moment later.
- */
-export function Notify(name: string, data: any): $CancellablePromise<void> {
-    return $Call.ByID(31722319, name, data);
-}
-
-/**
  * OpenFolder asks for a folder holding an Otter collection and opens it as
  * a new workspace synced with it. It returns the workspace's ID, 0 when the
  * user cancelled.
  */
 export function OpenFolder(): $CancellablePromise<number> {
     return $Call.ByID(2662748178);
-}
-
-/**
- * Start syncs every linked workspace and watches their folders. Changes
- * made while Otter was closed are taken in now.
- */
-export function Start(): $CancellablePromise<void> {
-    return $Call.ByID(141817178);
 }
 
 /**

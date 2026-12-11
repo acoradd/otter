@@ -53,6 +53,14 @@
       >
         <span class="name">{{ t('network.cookies') }}</span>
       </button>
+      <button
+        type="button"
+        class="nav-item"
+        [class.active]="section() === 'sync'"
+        (click)="show('sync')"
+      >
+        <span class="name">{{ t('sync.title') }}</span>
+      </button>
     </nav>
   </aside>
 
@@ -63,11 +71,23 @@
           <div class="page-title">
             <p class="crumbs">{{ store.view()?.name }}</p>
             <h1>
-              {{ t(section() === 'network' ? 'environments.network' : 'network.cookies') }}
+              {{
+                t(
+                  section() === 'network'
+                    ? 'environments.network'
+                    : section() === 'sync'
+                      ? 'sync.title'
+                      : 'network.cookies'
+                )
+              }}
             </h1>
           </div>
         </div>
-        <app-workspace-settings [part]="section() === 'network' ? 'network' : 'cookies'" />
+        @if (section() === 'sync') {
+          <app-sync-settings />
+        } @else {
+          <app-workspace-settings [part]="section() === 'network' ? 'network' : 'cookies'" />
+        }
       </div>
     } @else if (env(); as e) {
       <div class="page">

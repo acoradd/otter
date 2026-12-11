@@ -90,9 +90,9 @@ func NewSyncService(db *store.DB, emit func(string, any), now func() time.Time, 
 	}
 }
 
-// Start syncs every linked workspace and watches their folders. Changes
+// start syncs every linked workspace and watches their folders. Changes
 // made while Otter was closed are taken in now.
-func (s *SyncService) Start(ctx context.Context) {
+func (s *SyncService) start(ctx context.Context) {
 	linked, err := s.db.SyncedWorkspaces(ctx)
 	if err != nil {
 		slog.Error("synced folders", "err", err)
@@ -114,9 +114,9 @@ func (s *SyncService) Start(ctx context.Context) {
 	}
 }
 
-// Notify is told of every event Otter emits: a change to a synced
+// notify is told of every event Otter emits: a change to a synced
 // workspace is written to its folder, a moment later.
-func (s *SyncService) Notify(name string, data any) {
+func (s *SyncService) notify(name string, data any) {
 	ws := int64(0)
 	ctx := context.Background()
 	switch name {

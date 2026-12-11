@@ -77,7 +77,7 @@ func main() {
 	syncer := NewSyncService(db, send, time.Now, nativeDialogs{})
 	emit := func(name string, data any) {
 		send(name, data)
-		syncer.Notify(name, data)
+		syncer.notify(name, data)
 	}
 
 	previews := NewPreviewService(db, runtime.GOOS)
@@ -128,7 +128,7 @@ func main() {
 		}
 	}
 
-	syncer.Start(context.Background())
+	syncer.start(context.Background())
 
 	win := app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:      MainWindowName,

@@ -123,6 +123,7 @@ export class RequestEditor {
   private noticeTimer: ReturnType<typeof setTimeout> | undefined;
   protected readonly bodyTypes = BODY_TYPES;
   protected readonly draft = computed(() => this.tab().draft);
+  protected readonly key = computed(() => tabKey(this.tab()));
   protected readonly dirty = computed(() => isDirty(this.tab()));
   /** The standard methods, and the request's own when it is another one. */
   protected readonly methods = computed(() => {

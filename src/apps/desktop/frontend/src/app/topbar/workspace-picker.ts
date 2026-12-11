@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 
+import { SyncStore } from '../core/sync.store';
 import { WorkspaceStore } from '../core/workspace.store';
 import { NameForm } from '../shared/name-form';
 import { Transfer } from '../transfer/transfer';
@@ -28,6 +29,7 @@ type Mode = 'menu' | 'create' | 'rename' | 'delete';
 })
 export class WorkspacePicker {
   protected readonly store = inject(WorkspaceStore);
+  private readonly sync = inject(SyncStore);
   private readonly transfer = inject(Transfer);
   readonly workspaceSettings = output<void>();
 
@@ -62,7 +64,7 @@ export class WorkspacePicker {
     }
   }
 
-  protected action(action: 'settings' | 'import' | 'export'): void {
+  protected action(action: 'settings' | 'import' | 'export' | 'openFolder'): void {
     this.close();
     switch (action) {
       case 'settings':
@@ -70,6 +72,9 @@ export class WorkspacePicker {
         break;
       case 'import':
         this.transfer.startImport(this.store.currentId());
+        break;
+      case 'openFolder':
+        void this.sync.openFolder();
         break;
       case 'export':
         this.transfer.startExport(this.store.currentId(), 0, this.currentName());

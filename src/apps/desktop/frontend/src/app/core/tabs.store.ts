@@ -31,6 +31,16 @@ export interface Tab<D = RequestDraft | FolderDraft> {
   preview?: boolean;
   /** A folder's: how many folders and requests its variables and headers apply to. */
   scope?: { folders: number; requests: number };
+  /**
+   * The saved version changed elsewhere (a synced folder, a pull) under
+   * unsaved changes: the version they started from. Nothing is overwritten
+   * until the user picks one.
+   */
+  outdatedFrom?: D;
+  /** The unsaved changes dropped by "take the saved version", for an undo. */
+  discarded?: D;
+  /** Deleted elsewhere with unsaved changes: kept as a request not saved yet. */
+  orphaned?: boolean;
 }
 
 export type RequestTab = Tab<RequestDraft>;
@@ -62,6 +72,8 @@ export const newDraft = (): RequestDraft => ({
 
 let nextNewId = -1;
 export const isDirty = (t: Tab): boolean => JSON.stringify(t.draft) !== JSON.stringify(t.saved);
+
+const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
 /**
  * The editors open in tabs, per workspace. Drafts live here until saved
@@ -225,7 +237,9 @@ export class TabsStore {
   edit<D extends RequestDraft | FolderDraft>(key: string, change: (draft: D) => D): void {
     this.all.update((tabs) =>
       tabs.map((t) =>
-        tabKey(t) === key ? { ...t, draft: change(t.draft as D), error: null, preview: false } : t,
+        tabKey(t) === key
+          ? { ...t, draft: change(t.draft as D), error: null, preview: false, discarded: undefined }
+          : t,
       ),
     );
   }
@@ -283,16 +297,65 @@ export class TabsStore {
     }
     const fresh = await this.load(kind, id, true);
     if (fresh === 'gone') {
+      const t = this.all().find((x) => tabKey(x) === key);
+      if (t && t.kind === 'request' && isDirty(t)) {
+        // Deleted elsewhere: its unsaved changes become a request not saved yet.
+        const wasActive = this.activeKey() === key;
+        const orphan = this.restoreNew(t.name, t.draft as RequestDraft);
+        this.setTab(orphan, (o) => ({ ...o, orphaned: true }));
+        this.close(key);
+        if (wasActive) {
+          this.activate(orphan);
+        }
+        return;
+      }
       this.close(key);
       return;
     }
     if (fresh) {
-      this.setTab(key, (t) =>
-        isDirty(t)
-          ? { ...t, name: fresh.name, path: fresh.path, saved: fresh.saved }
-          : { ...fresh, error: t.error, preview: t.preview },
-      );
+      this.setTab(key, (t) => {
+        if (!isDirty(t)) {
+          return { ...fresh, error: t.error, preview: t.preview };
+        }
+        const moved = { ...t, name: fresh.name, path: fresh.path };
+        if (same(t.saved, fresh.saved)) {
+          return moved;
+        }
+        // Changed elsewhere under unsaved changes; back where they started
+        // from (a branch switched back): nothing to choose any more.
+        const from = t.outdatedFrom ?? t.saved;
+        return {
+          ...moved,
+          saved: fresh.saved,
+          outdatedFrom: same(from, fresh.saved) ? undefined : from,
+        };
+      });
     }
+  }
+
+  /** Changed elsewhere: drops the unsaved changes for the saved version (undoable). */
+  takeSaved(key: string): void {
+    this.setTab(key, (t) => ({
+      ...t,
+      discarded: t.draft,
+      draft: t.saved,
+      outdatedFrom: undefined,
+    }));
+  }
+
+  /** Changed elsewhere: keeps the unsaved changes; saving writes them over. */
+  keepMine(key: string): void {
+    this.setTab(key, (t) => ({ ...t, outdatedFrom: undefined }));
+  }
+
+  /** Brings back the unsaved changes "take the saved version" dropped. */
+  undoTake(key: string): void {
+    this.setTab(key, (t) => (t.discarded ? { ...t, draft: t.discarded, discarded: undefined } : t));
+  }
+
+  /** Hides the note of a tab whose request was deleted elsewhere. */
+  dismissOrphan(key: string): void {
+    this.setTab(key, (t) => ({ ...t, orphaned: false }));
   }
 
   private async load(kind: TabKind, id: number): Promise<Tab | null>;

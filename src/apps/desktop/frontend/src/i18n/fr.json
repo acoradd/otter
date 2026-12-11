@@ -12,7 +12,8 @@
     "revert": "Annuler les modifications",
     "unsaved": "Modifications non enregistrées",
     "actions": "Actions",
-    "dismiss": "Fermer"
+    "dismiss": "Fermer",
+    "undo": "Annuler"
   },
   "window": {
     "minimise": "Réduire",
@@ -69,7 +70,8 @@
     "deleteConfirm": "Supprimer « {name} » et tout son contenu ? Cette action est définitive.",
     "settings": "Réglages de l’espace de travail",
     "import": "Importer…",
-    "export": "Exporter…"
+    "export": "Exporter…",
+    "openFolder": "Ouvrir un dossier…"
   },
   "environments": {
     "title": "Environnements",
@@ -171,7 +173,11 @@
     "UPDATE_INSTALL_FAILED": "La mise à jour n’a pas pu être installée. Otter reste tel quel.",
     "UPDATE_NOT_INSTALLABLE": "Cette mise à jour ne peut pas être installée depuis Otter.",
     "UPDATE_DEV_BUILD": "Une version de développement ne se met pas à jour.",
-    "PRE_SCRIPT_ERROR": "Le pré-script a échoué : rien n’a été envoyé."
+    "PRE_SCRIPT_ERROR": "Le pré-script a échoué : rien n’a été envoyé.",
+    "SYNC_FOLDER_NOT_EMPTY": "Ce dossier contient déjà d’autres fichiers. Choisissez un dossier vide (un nouveau dans votre dépôt, par exemple) ou un dossier qui contient une collection Otter.",
+    "SYNC_NOT_A_COLLECTION": "Ce dossier ne contient pas de collection Otter (pas de otter.yml).",
+    "SYNC_FOLDER_MISSING": "Le dossier synchronisé est introuvable : il a été déplacé ou supprimé, ou son disque n’est pas là.",
+    "SYNC_FAILED": "Le dossier synchronisé n’a pas pu être lu ou écrit."
   },
   "tree": {
     "title": "Collection",
@@ -317,7 +323,12 @@
     "preScriptHint": "S’exécute avant chaque envoi. req contient la requête résolue (lecture seule) ; bru.setVar(nom, valeur) pose une variable pour cet envoi, à utiliser en {example} dans l’URL, les headers ou le body ; uuid() génère un UUID.",
     "preScriptPill": "pré-script",
     "scriptSetsOnSend": "Posée par le pré-script à l’envoi",
-    "runPreScriptHint": "Exécuter le script seul, sans envoyer : le résultat s’affiche dans le panneau de réponse."
+    "runPreScriptHint": "Exécuter le script seul, sans envoyer : le résultat s’affiche dans le panneau de réponse.",
+    "changedElsewhere": "Cette requête a changé ailleurs (sur le disque, après un pull par exemple) pendant que vous la modifiiez.",
+    "takeSaved": "Prendre cette version",
+    "keepMine": "Garder la mienne",
+    "savedTaken": "L’autre version a été prise ; vos modifications ont été écartées.",
+    "deletedElsewhere": "Cette requête a été supprimée ailleurs (sur le disque, après un pull par exemple). Vos modifications sont gardées ici : enregistrez-la pour la recréer."
   },
   "source": {
     "here": "Défini ici",
@@ -680,5 +691,32 @@
     "notChecked": "pas encore vérifiée",
     "auto": "Rechercher les mises à jour automatiquement",
     "checkNow": "Rechercher maintenant"
+  },
+  "sync": {
+    "title": "Dossier synchronisé",
+    "folder": "Dossier",
+    "linkedHint": "Otter y écrit ce workspace en fichiers texte, et reprend ce qui change sur le disque (un pull, un changement de branche). Commit et push restent dans vos outils Git habituels.",
+    "upToDate": "À jour avec le dossier. Dernière synchronisation {when}.",
+    "problems": "Ces fichiers ne peuvent pas être lus et sont laissés tels quels (Otter garde sa dernière version) :",
+    "problem": {
+      "CONFLICT_MARKERS": "marqueurs de conflit Git : résolvez le conflit",
+      "INVALID_FILE": "YAML non valide",
+      "OUTSIDE_FOLDER": "une requête hors d’un dossier"
+    },
+    "conflicts": "Modifiés à la fois dans Otter et sur le disque : la version du disque a été gardée.",
+    "unlink": "Arrêter la synchronisation",
+    "now": "Synchroniser maintenant",
+    "replaceWarning": "Ce dossier contient la collection « {name} » : elle va remplacer le contenu de ce workspace (environnements compris ; les valeurs secrètes sont gardées).",
+    "replace": "Remplacer et synchroniser",
+    "intro": "Gardez ce workspace dans un dossier, par exemple dans un dépôt Git à côté de votre code, pour le partager et le relire comme du code.",
+    "pointWrite": "Chaque modification faite dans Otter est écrite aussitôt dans le dossier : un fichier YAML lisible par requête.",
+    "pointRead": "Ce qui change sur le disque (un pull, un changement de branche, une modification) est repris automatiquement. Vos onglets non enregistrés ne sont jamais perdus.",
+    "pointSecrets": "Les valeurs secrètes n’arrivent jamais dans le dossier : chacun les saisit une fois.",
+    "choose": "Choisir un dossier…",
+    "fromDisk": "Depuis le disque : {added} ajoutée(s), {updated} modifiée(s), {moved} déplacée(s), {deleted} supprimée(s).",
+    "syncedWith": "Synchronisé avec {path}",
+    "stateOk": "Synchronisé",
+    "stateProblems": "Fichiers à vérifier",
+    "stateError": "Non synchronisé"
   }
 }

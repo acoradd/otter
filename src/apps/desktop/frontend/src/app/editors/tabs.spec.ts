@@ -214,6 +214,55 @@ describe('Tabs', () => {
     expect(tabNames(fixture)).toEqual(['customers']);
   });
 
+  it('never drops unsaved changes when the request changes or goes elsewhere', async () => {
+    const backend = demoBackend();
+    const fixture = await renderShell();
+    const tabs = TestBed.inject(TabsStore);
+    await tabs.open('request', 2);
+    await settle(fixture);
+    const key = 'request:2';
+    tabs.edit<RequestDraft>(key, (d) => ({ ...d, url: 'https://mine.test' }));
+    await settle(fixture);
+
+    // Changed on disk (a pull): the choice is offered, nothing is overwritten.
+    const theirs = {
+      ...fixtures.requestView(),
+      draft: { ...fixtures.requestView().draft, url: 'https://theirs.test' },
+    };
+    backend.on('EditorService.GetRequestView', theirs);
+    backend.emit('request.changed', 2);
+    await settle(fixture);
+    expect(text(fixture)).toContain('This request changed elsewhere');
+    expect(tabs.active()!.draft).toMatchObject({ url: 'https://mine.test' });
+
+    await click(fixture, 'Take that version');
+    expect(tabs.active()!.draft).toMatchObject({ url: 'https://theirs.test' });
+    await click(fixture, 'Undo');
+    expect(tabs.active()!.draft).toMatchObject({ url: 'https://mine.test' });
+
+    // Changed again, then back to the version the changes started from
+    // (a branch switched back): nothing to choose any more.
+    backend.on('EditorService.GetRequestView', fixtures.requestView());
+    backend.emit('request.changed', 2);
+    await settle(fixture);
+    expect(text(fixture)).toContain('This request changed elsewhere');
+    backend.on('EditorService.GetRequestView', theirs);
+    backend.emit('request.changed', 2);
+    await settle(fixture);
+    expect(text(fixture)).not.toContain('This request changed elsewhere');
+    expect(tabs.active()!.draft).toMatchObject({ url: 'https://mine.test' });
+
+    // Deleted elsewhere: the changes stay, as a request not saved yet.
+    backend.on('EditorService.GetRequestView', () => {
+      throw backendFailure('NOT_FOUND');
+    });
+    backend.emit('tree.changed', { workspaceId: 1, folderIds: [1] });
+    await settle(fixture);
+    expect(tabs.active()!.id).toBeLessThan(0);
+    expect(tabs.active()!.draft).toMatchObject({ url: 'https://mine.test' });
+    expect(text(fixture)).toContain('This request was deleted elsewhere');
+  });
+
   it('keeps the tabs of each workspace apart', async () => {
     const backend = demoBackend();
     const fixture = await renderShell();

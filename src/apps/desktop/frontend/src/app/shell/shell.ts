@@ -89,7 +89,7 @@ export class Shell {
   protected readonly maximised = signal(false);
   protected readonly version = signal('');
   /** What the content shows next to the sidebar. */
-  protected readonly panel = signal<'home' | 'environments' | 'workspace'>('home');
+  protected readonly panel = signal<'home' | 'environments' | 'workspace' | 'sync'>('home');
   protected readonly creating = signal(false);
   private readonly requestEditor = viewChild(RequestEditor);
   protected readonly searchFocus = inject(SearchFocus);

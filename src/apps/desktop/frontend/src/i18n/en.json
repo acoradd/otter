@@ -12,7 +12,8 @@
     "revert": "Revert",
     "unsaved": "Unsaved changes",
     "actions": "Actions",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "undo": "Undo"
   },
   "window": {
     "minimise": "Minimise",
@@ -69,7 +70,8 @@
     "deleteConfirm": "Delete “{name}” and everything in it? This cannot be undone.",
     "settings": "Workspace settings",
     "import": "Import…",
-    "export": "Export…"
+    "export": "Export…",
+    "openFolder": "Open a folder…"
   },
   "environments": {
     "title": "Environments",
@@ -171,7 +173,11 @@
     "UPDATE_INSTALL_FAILED": "The update could not be installed. Otter stays as it is.",
     "UPDATE_NOT_INSTALLABLE": "This update cannot be installed from Otter.",
     "UPDATE_DEV_BUILD": "A development version does not update.",
-    "PRE_SCRIPT_ERROR": "The pre-request script failed: nothing was sent."
+    "PRE_SCRIPT_ERROR": "The pre-request script failed: nothing was sent.",
+    "SYNC_FOLDER_NOT_EMPTY": "This folder already holds other files. Choose an empty folder (a new one in your repository, for instance) or a folder that holds an Otter collection.",
+    "SYNC_NOT_A_COLLECTION": "This folder holds no Otter collection (no otter.yml).",
+    "SYNC_FOLDER_MISSING": "The synced folder cannot be found: it was moved or removed, or its drive is not there.",
+    "SYNC_FAILED": "The synced folder could not be read or written."
   },
   "tree": {
     "title": "Collection",
@@ -317,7 +323,12 @@
     "preScriptHint": "Runs before each send. req holds the request as resolved (read only); bru.setVar(name, value) sets a variable for this send, to use as {example} in the URL, headers or body; uuid() makes a UUID.",
     "preScriptPill": "pre-script",
     "scriptSetsOnSend": "Set by the pre-request script when sending",
-    "runPreScriptHint": "Run the script alone, without sending: its result shows in the response panel."
+    "runPreScriptHint": "Run the script alone, without sending: its result shows in the response panel.",
+    "changedElsewhere": "This request changed elsewhere (on disk, after a pull for instance) while you were editing it.",
+    "takeSaved": "Take that version",
+    "keepMine": "Keep mine",
+    "savedTaken": "The other version was taken; your changes were dropped.",
+    "deletedElsewhere": "This request was deleted elsewhere (on disk, after a pull for instance). Your changes are kept here: save it to create it again."
   },
   "source": {
     "here": "Defined here",
@@ -680,5 +691,32 @@
     "notChecked": "not checked yet",
     "auto": "Check for updates automatically",
     "checkNow": "Check now"
+  },
+  "sync": {
+    "title": "Synced folder",
+    "folder": "Folder",
+    "linkedHint": "Otter writes this workspace there as text files, and takes in what changes on disk (a pull, a branch switch). Commit and push with your usual Git tools.",
+    "upToDate": "In step with the folder. Last synced {when}.",
+    "problems": "These files cannot be read and are left as they are (Otter keeps its last version):",
+    "problem": {
+      "CONFLICT_MARKERS": "Git conflict markers: solve the conflict",
+      "INVALID_FILE": "not valid YAML",
+      "OUTSIDE_FOLDER": "a request outside a folder"
+    },
+    "conflicts": "Changed both in Otter and on disk: the version on disk was kept.",
+    "unlink": "Stop syncing",
+    "now": "Sync now",
+    "replaceWarning": "This folder holds the collection “{name}”: it will replace the content of this workspace (environments included; secret values are kept).",
+    "replace": "Replace and sync",
+    "intro": "Keep this workspace in a folder, for instance in a Git repository next to your code, to share and review it like code.",
+    "pointWrite": "Every change made in Otter is written to the folder at once: one readable YAML file per request.",
+    "pointRead": "Changes made on disk (a pull, a branch switch, an edit) are taken in automatically. Your unsaved tabs are never lost.",
+    "pointSecrets": "Secret values never reach the folder: each person enters them once.",
+    "choose": "Choose a folder…",
+    "fromDisk": "From the disk: {added} added, {updated} updated, {moved} moved, {deleted} deleted.",
+    "syncedWith": "Synced with {path}",
+    "stateOk": "Synced",
+    "stateProblems": "Files to check",
+    "stateError": "Not synced"
   }
 }
