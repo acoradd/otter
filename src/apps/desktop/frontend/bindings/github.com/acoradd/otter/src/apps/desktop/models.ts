@@ -273,6 +273,11 @@ export interface FolderView {
      * Path is the names of the folders from the root down to this one.
      */
     "path": string[] | null;
+
+    /**
+     * PathIDs are their IDs, this folder's last.
+     */
+    "pathIds": number[] | null;
     "draft": FolderDraft;
 
     /**
@@ -496,6 +501,11 @@ export interface RequestView {
      * Path is the names of the folders from the root down to the request's.
      */
     "path": string[] | null;
+
+    /**
+     * PathIDs are their IDs: what the tree opens to show the request.
+     */
+    "pathIds": number[] | null;
     "draft": RequestDraft;
 }
 

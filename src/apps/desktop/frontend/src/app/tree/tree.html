@@ -24,6 +24,19 @@
     <button
       type="button"
       class="icon-btn"
+      [disabled]="!activeNode()"
+      [attr.aria-label]="t('tree.locate')"
+      [attr.title]="t('tree.locate')"
+      (click)="locateActive()"
+    >
+      <svg viewBox="0 0 12 12" aria-hidden="true">
+        <circle cx="6" cy="6" r="3.2" />
+        <path d="M6 .8v2.2M6 9v2.2M.8 6H3M9 6h2.2" />
+      </svg>
+    </button>
+    <button
+      type="button"
+      class="icon-btn"
       [disabled]="!store.expanded().size"
       [attr.aria-label]="t('tree.collapseAll')"
       [attr.title]="t('tree.collapseAll')"
@@ -52,6 +65,7 @@
       [attr.aria-expanded]="isFolder(row.node) ? row.expanded : null"
       [attr.aria-selected]="same(store.selected(), row.node)"
       [class.selected]="same(store.selected(), row.node)"
+      [class.active]="same(activeNode(), row.node)"
       [class.menu-open]="menuKey() === key(row.node)"
       [class]="dropClass(i)"
       [style.padding-left.px]="8 + row.depth * 14"

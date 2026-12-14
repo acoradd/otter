@@ -72,6 +72,20 @@
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 
+  &.locate {
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--color-accent);
+      text-decoration: underline;
+    }
+  }
+
   .sep {
     margin: 0 var(--space-1);
   }

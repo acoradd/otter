@@ -204,7 +204,8 @@
     "collapseAll": "Tout replier",
     "expand": "Déplier",
     "collapse": "Replier",
-    "move": "Déplacer"
+    "move": "Déplacer",
+    "locate": "Localiser la requête ouverte dans l’arbre"
   },
   "tabs": {
     "close": "Fermer {name}",
@@ -213,7 +214,8 @@
     "unsavedTitle": "Modifications non enregistrées",
     "unsavedConfirm": "Enregistrer les modifications de « {name} » avant de fermer ?",
     "discard": "Ne pas enregistrer",
-    "placeTitle": "Enregistrer la requête"
+    "placeTitle": "Enregistrer la requête",
+    "saveAsTitle": "Enregistrer comme une autre requête"
   },
   "editor": {
     "method": "Méthode",
@@ -330,7 +332,9 @@
     "takeSaved": "Prendre cette version",
     "keepMine": "Garder la mienne",
     "savedTaken": "L’autre version a été prise ; vos modifications ont été écartées.",
-    "deletedElsewhere": "Cette requête a été supprimée ailleurs (sur le disque, après un pull par exemple). Vos modifications sont gardées ici : enregistrez-la pour la recréer."
+    "deletedElsewhere": "Cette requête a été supprimée ailleurs (sur le disque, après un pull par exemple). Vos modifications sont gardées ici : enregistrez-la pour la recréer.",
+    "saveAs": "Enregistrer sous…",
+    "saveAsHint": "Enregistrer comme une autre requête ({key})"
   },
   "source": {
     "here": "Défini ici",

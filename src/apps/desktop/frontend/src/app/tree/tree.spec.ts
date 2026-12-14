@@ -71,6 +71,37 @@ describe('Tree', () => {
     expect(row(fixture, 'folder:1').getAttribute('aria-expanded')).toBe('true');
   });
 
+  it('highlights the active tab, and locates it: folders opened, focus in the tree', async () => {
+    demoBackend();
+    const fixture = await renderTree();
+    const locate = find(
+      fixture,
+      'button[title="Locate the open request in the tree"]',
+    ) as HTMLButtonElement;
+    expect(locate.disabled).toBe(true); // no tab open
+
+    await TestBed.inject(TabsStore).open('request', 2);
+    await settle(fixture);
+    expect(locate.disabled).toBe(false);
+    expect(buttons(fixture, '[data-row="request:2"]').length).toBe(0); // its folder is closed
+
+    locate.click();
+    await settle(fixture);
+    await new Promise((r) => setTimeout(r));
+    await settle(fixture);
+    expect(row(fixture, 'folder:1').getAttribute('aria-expanded')).toBe('true');
+    expect(row(fixture, 'request:2').classList).toContain('active');
+    expect(row(fixture, 'request:2').classList).toContain('selected');
+    expect(buttons(fixture, '.row.active').length).toBe(1);
+    expect(document.activeElement?.getAttribute('role')).toBe('tree');
+
+    // Selecting another row leaves the active tab's highlighted.
+    row(fixture, 'folder:2').click();
+    await settle(fixture);
+    expect(row(fixture, 'request:2').classList).toContain('active');
+    expect(row(fixture, 'request:2').classList).not.toContain('selected');
+  });
+
   it('refetches only the loaded folders Go says changed', async () => {
     const backend = demoBackend();
     const fixture = await renderTree();

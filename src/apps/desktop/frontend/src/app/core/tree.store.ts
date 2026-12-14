@@ -45,6 +45,8 @@ export class TreeStore {
   readonly renaming = signal<NodeRef | null>(null);
   /** A node to scroll into view, once its row exists. */
   readonly scrollTarget = signal<NodeRef | null>(null);
+  /** Bumped when the tree should take the keyboard focus (after locate). */
+  readonly focusRequests = signal(0);
 
   readonly workspaceId = this.workspaces.currentId;
 
@@ -197,6 +199,15 @@ export class TreeStore {
     }
     this.selected.set(node);
     this.scrollTarget.set(node);
+  }
+
+  /**
+   * Locates a node, as IntelliJ's "Select Opened File": reveals it, then
+   * gives the tree the keyboard focus so the arrows go on from there.
+   */
+  async locate(pathIds: number[], node: NodeRef): Promise<void> {
+    await this.reveal(pathIds, node);
+    this.focusRequests.update((n) => n + 1);
   }
 
   async createFolder(parentId: number, name: string): Promise<void> {

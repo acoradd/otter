@@ -16,6 +16,7 @@ import {
   RequestDraft,
   VarRow,
   ImportService,
+  NodeKind,
 } from '@bindings/apps/desktop';
 import { SourceKind } from '@bindings/internal/resolve';
 import { System } from '@wailsio/runtime';
@@ -30,6 +31,7 @@ import { errorKey } from '../core/error-key';
 import { PreviewStore, varMap } from '../core/preview.store';
 import { RequestTab, TabsStore, isDirty, isNew, tabKey } from '../core/tabs.store';
 import { WorkspaceStore } from '../core/workspace.store';
+import { TreeStore } from '../core/tree.store';
 import { AppSettings } from '../core/settings.store';
 import { dragResize } from '../core/resize';
 import { VarInput } from '../shared/var-input';
@@ -127,6 +129,13 @@ export class RequestEditor {
   protected readonly bodyTypes = BODY_TYPES;
   protected readonly draft = computed(() => this.tab().draft);
   protected readonly key = computed(() => tabKey(this.tab()));
+  private readonly tree = inject(TreeStore);
+
+  /** Shows the request in the tree, and gives the tree the focus. */
+  protected locate(): void {
+    const t = this.tab();
+    void this.tree.locate(t.pathIds ?? [], { kind: NodeKind.NodeRequest, id: t.id });
+  }
   protected readonly dirty = computed(() => isDirty(this.tab()));
   /** The standard methods, and the request's own when it is another one. */
   protected readonly methods = computed(() => {

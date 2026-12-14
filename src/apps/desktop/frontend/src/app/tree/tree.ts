@@ -93,6 +93,23 @@ export class Tree {
   protected readonly key = nodeKey;
   protected readonly same = sameNode;
 
+  /** The node of the active tab: highlighted in the tree, as in IntelliJ. */
+  protected readonly activeNode = computed<NodeRef | null>(() => {
+    const t = this.tabs.active();
+    return t && t.id > 0
+      ? { kind: t.kind === 'request' ? NodeKind.NodeRequest : NodeKind.NodeFolder, id: t.id }
+      : null;
+  });
+
+  /** Locates the active tab's request (or folder) in the tree. */
+  protected locateActive(): void {
+    const t = this.tabs.active();
+    const node = this.activeNode();
+    if (t && node) {
+      void this.store.locate(t.pathIds ?? [], node);
+    }
+  }
+
   /** The click that ends a drag must not also select. */
   private justDragged = false;
 
@@ -107,6 +124,16 @@ export class Tree {
           viewport.scrollToIndex(Math.max(0, index - 3));
           this.store.scrollTarget.set(null);
         });
+      }
+    });
+    // Locate: the tree takes the keyboard focus once the row is shown.
+    effect(() => {
+      if (this.store.focusRequests() > 0) {
+        untracked(() =>
+          setTimeout(() =>
+            this.viewport()?.elementRef.nativeElement.focus({ preventScroll: true }),
+          ),
+        );
       }
     });
     const move = (e: PointerEvent) => this.onPointerMove(e);

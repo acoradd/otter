@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { System, Window } from '@wailsio/runtime';
-import { AppService } from '@bindings/apps/desktop';
+import { AppService, NodeKind } from '@bindings/apps/desktop';
 
 import { MONACO_LOADER } from '../code-editor/code-editor';
 
@@ -101,13 +101,34 @@ export class Shell {
   protected readonly placing = computed(() => {
     const key = this.tabs.placing();
     const tab = key ? this.tabs.tabs().find((t) => tabKey(t) === key) : undefined;
-    return key && tab
-      ? { key, workspaceId: tab.workspaceId, name: tab.name, error: tab.error }
-      : null;
+    if (!key || !tab) {
+      return null;
+    }
+    const copy = this.tabs.placingCopy();
+    return {
+      key,
+      copy,
+      workspaceId: tab.workspaceId,
+      name: tab.name,
+      error: tab.error,
+      // A copy starts in the request's folder; a new request, by the selection.
+      folder: copy
+        ? (tab.pathIds?.at(-1) ?? this.tree.selectedFolder())
+        : this.tree.selectedFolder(),
+    };
   });
 
-  protected async place(key: string, answer: FolderAnswer): Promise<void> {
-    await this.tabs.place(key, answer.folderId, answer.name);
+  protected async place(key: string, copy: boolean, answer: FolderAnswer): Promise<void> {
+    if (!copy) {
+      await this.tabs.place(key, answer.folderId, answer.name);
+      return;
+    }
+    const saved = await this.tabs.saveAs(key, answer.folderId, answer.name);
+    const tab = saved ? this.tabs.tabs().find((t) => tabKey(t) === saved) : undefined;
+    if (tab) {
+      // Shown in the tree, where it was saved.
+      void this.tree.reveal(tab.pathIds ?? [], { kind: NodeKind.NodeRequest, id: tab.id });
+    }
   }
   private readonly settings = inject(AppSettings);
   /** The sidebar's width while dragging its edge; else the remembered one. */
@@ -160,14 +181,17 @@ export class Shell {
     if (!(event.ctrlKey || event.metaKey) || event.altKey) {
       return;
     }
+    const active = this.tabs.active();
     if (event.shiftKey) {
       if (key === 'f') {
         event.preventDefault();
         this.searchFocus.focus();
+      } else if (key === 's' && active?.kind === 'request') {
+        event.preventDefault();
+        this.tabs.askSaveAs(tabKey(active));
       }
       return;
     }
-    const active = this.tabs.active();
     if (key === 'enter') {
       event.preventDefault();
       this.requestEditor()?.send();

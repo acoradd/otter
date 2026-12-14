@@ -1,26 +1,52 @@
 <ng-container *transloco="let t">
   <div class="request-part">
     <div class="head-row">
-      <div class="crumbs" [attr.title]="crumbs().join(' › ')">
-        @for (p of crumbs(); track $index; let last = $last) {
-          <span>{{ p }}</span>
-          @if (!last) {
-            <span class="sep">›</span>
+      @if (isNew()) {
+        <div class="crumbs" [attr.title]="crumbs().join(' › ')">
+          @for (p of crumbs(); track $index; let last = $last) {
+            <span>{{ p }}</span>
+            @if (!last) {
+              <span class="sep">›</span>
+            }
           }
-        }
-      </div>
+        </div>
+      } @else {
+        <button
+          type="button"
+          class="crumbs locate"
+          [attr.title]="t('tree.locate')"
+          (click)="locate()"
+        >
+          @for (p of crumbs(); track $index; let last = $last) {
+            <span>{{ p }}</span>
+            @if (!last) {
+              <span class="sep">›</span>
+            }
+          }
+        </button>
+      }
       @if (isNew()) {
         <span class="unsaved">{{ t('editor.newHint', { key: mod + ' S' }) }}</span>
         <button type="button" class="btn small primary" (click)="save()">
           {{ t('common.save') }}
         </button>
-      } @else if (dirty()) {
-        <span class="unsaved">{{ t('editor.unsavedHint', { key: mod + ' S' }) }}</span>
-        <button type="button" class="btn small" (click)="revert()">
-          {{ t('common.revert') }}
-        </button>
-        <button type="button" class="btn small primary" (click)="save()">
-          {{ t('common.save') }}
+      } @else {
+        @if (dirty()) {
+          <span class="unsaved">{{ t('editor.unsavedHint', { key: mod + ' S' }) }}</span>
+          <button type="button" class="btn small" (click)="revert()">
+            {{ t('common.revert') }}
+          </button>
+          <button type="button" class="btn small primary" (click)="save()">
+            {{ t('common.save') }}
+          </button>
+        }
+        <button
+          type="button"
+          class="btn small"
+          [attr.title]="t('editor.saveAsHint', { key: mod + ' ⇧ S' })"
+          (click)="tabs.askSaveAs(key())"
+        >
+          {{ t('editor.saveAs') }}
         </button>
       }
     </div>

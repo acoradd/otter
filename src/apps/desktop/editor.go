@@ -79,8 +79,10 @@ type RequestView struct {
 	FolderID    int64  `json:"folderId"`
 	Name        string `json:"name"`
 	// Path is the names of the folders from the root down to the request's.
-	Path  []string     `json:"path"`
-	Draft RequestDraft `json:"draft"`
+	Path []string `json:"path"`
+	// PathIDs are their IDs: what the tree opens to show the request.
+	PathIDs []int64      `json:"pathIds"`
+	Draft   RequestDraft `json:"draft"`
 }
 
 // FolderDraft is what the folder editor saves.
@@ -95,8 +97,10 @@ type FolderView struct {
 	WorkspaceID int64  `json:"workspaceId"`
 	Name        string `json:"name"`
 	// Path is the names of the folders from the root down to this one.
-	Path  []string    `json:"path"`
-	Draft FolderDraft `json:"draft"`
+	Path []string `json:"path"`
+	// PathIDs are their IDs, this folder's last.
+	PathIDs []int64     `json:"pathIds"`
+	Draft   FolderDraft `json:"draft"`
 	// Folders and Requests are how many there are under it, at any depth:
 	// what its variables and headers apply to.
 	Folders  int `json:"folders"`
@@ -136,7 +140,14 @@ func (s *EditorService) GetRequestView(ctx context.Context, id int64) (RequestVi
 	if err != nil {
 		return RequestView{}, err
 	}
-	return RequestView{ID: id, WorkspaceID: r.Ref.WorkspaceID, FolderID: r.Ref.FolderID, Name: r.Ref.Name, Path: path, Draft: toDraft(r.RequestEdit)}, nil
+	ids, err := s.db.FolderPathIDs(ctx, r.Ref.FolderID)
+	if err != nil {
+		return RequestView{}, err
+	}
+	return RequestView{
+		ID: id, WorkspaceID: r.Ref.WorkspaceID, FolderID: r.Ref.FolderID, Name: r.Ref.Name,
+		Path: path, PathIDs: ids, Draft: toDraft(r.RequestEdit),
+	}, nil
 }
 
 // toDraft turns a stored request into what its editor shows.
@@ -204,8 +215,12 @@ func (s *EditorService) GetFolderView(ctx context.Context, id int64) (FolderView
 	if err != nil {
 		return FolderView{}, err
 	}
+	ids, err := s.db.FolderPathIDs(ctx, id)
+	if err != nil {
+		return FolderView{}, err
+	}
 	return FolderView{
-		ID: id, WorkspaceID: f.WorkspaceID, Name: f.Name, Path: path,
+		ID: id, WorkspaceID: f.WorkspaceID, Name: f.Name, Path: path, PathIDs: ids,
 		Draft:   FolderDraft{Vars: varRows(e.Vars), Headers: headerRows(e.Headers)},
 		Folders: folders, Requests: requests,
 	}, nil

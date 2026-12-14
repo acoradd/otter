@@ -69,6 +69,37 @@ describe('Tabs', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('app-folder-dialog')).toBeNull();
   });
 
+  it('saves a request as another one: the tab becomes the copy, the original stays', async () => {
+    const backend = demoBackend().on('TreeService.CreateRequest', 9);
+    const fixture = await renderShell();
+    const store = TestBed.inject(TabsStore);
+    await store.open('request', 2);
+    await settle(fixture);
+    store.edit<RequestDraft>('request:2', (d) => ({ ...d, url: 'https://api.test/copy' }));
+    await settle(fixture);
+
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'S', ctrlKey: true, shiftKey: true, bubbles: true }),
+    );
+    await settle(fixture);
+    expect(find(fixture, 'app-folder-dialog h2').textContent).toBe('Save as another request');
+    // Starts in the request's own folder, with its name.
+    expect(find(fixture, 'app-folder-dialog .btn.primary')).toHaveProperty('disabled', false);
+    backend.on('EditorService.GetRequestView', {
+      ...fixtures.requestView(),
+      id: 9,
+      draft: { ...fixtures.requestView().draft, url: 'https://api.test/copy' },
+    });
+    await click(fixture, 'Save', 'app-folder-dialog button');
+
+    expect(backend.argsOf('TreeService.CreateRequest')).toEqual([[1, 'Create customer']]);
+    expect(backend.argsOf('EditorService.SaveRequest')).toEqual([
+      [9, expect.objectContaining({ url: 'https://api.test/copy' })],
+    ]);
+    expect(store.tabs().map((t) => t.id)).toEqual([9]);
+    expect(store.active()!.draft).toMatchObject({ url: 'https://api.test/copy' });
+  });
+
   it('previews a request on a click, replaced by the next one; a double click or an edit keeps it', async () => {
     demoBackend();
     const fixture = await renderShell();

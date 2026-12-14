@@ -21,6 +21,8 @@ export interface Tab<D = RequestDraft | FolderDraft> {
   name: string;
   /** Folders from the root down to the request's folder, or to the folder itself. */
   path: string[];
+  /** Their IDs: what the tree opens to locate the tab's node. */
+  pathIds?: number[];
   saved: D;
   draft: D;
   error: BackendError | null;
@@ -93,6 +95,8 @@ export class TabsStore {
   );
   /** The new request waiting for a folder to be saved in (Ctrl+S), as a tab key. */
   readonly placing = signal<string | null>(null);
+  /** The request being placed is saved as a copy ("Save as…"), not for the first time. */
+  readonly placingCopy = signal(false);
 
   readonly activeKey = computed(() => this.activeKeys().get(this.workspaces.currentId()) ?? '');
   readonly active = computed(() => this.tabs().find((t) => tabKey(t) === this.activeKey()) ?? null);
@@ -159,6 +163,53 @@ export class TabsStore {
    * Saves a new request in a folder, under a name: it becomes a request
    * like any other, in the same tab place.
    */
+  /** Asks where to save a request as another one ("Save as…"). */
+  askSaveAs(key: string): void {
+    const tab = this.all().find((t) => tabKey(t) === key);
+    if (tab?.kind === 'request') {
+      this.placingCopy.set(!isNew(tab));
+      this.placing.set(key);
+    }
+  }
+
+  /** The placing dialog was cancelled. */
+  cancelPlacing(): void {
+    this.placing.set(null);
+    this.placingCopy.set(false);
+  }
+
+  /**
+   * Saves a request, as it is edited, as a new request in a folder ("Save
+   * as…"). The tab becomes the new request; the original stays as it was
+   * saved. A request not saved yet is simply placed. Returns the new key.
+   */
+  async saveAs(key: string, folderId: number, name: string): Promise<string | null> {
+    const tab = this.all().find((t) => tabKey(t) === key);
+    if (!tab || tab.kind !== 'request') {
+      return null;
+    }
+    if (isNew(tab)) {
+      return (await this.place(key, folderId, name)) ? this.activeKey() || null : null;
+    }
+    try {
+      const id = await TreeService.CreateRequest(folderId, name);
+      await EditorService.SaveRequest(id, tab.draft as RequestDraft);
+      const fresh = await this.load('request', id);
+      if (!fresh) {
+        return null;
+      }
+      this.all.update((tabs) => tabs.map((t) => (tabKey(t) === key ? fresh : t)));
+      if (this.activeKey() === key) {
+        this.activate(tabKey(fresh));
+      }
+      this.cancelPlacing();
+      return tabKey(fresh);
+    } catch (err) {
+      this.setTab(key, (t) => ({ ...t, error: backendError(err) }));
+      return null;
+    }
+  }
+
   async place(key: string, folderId: number, name: string): Promise<boolean> {
     const tab = this.all().find((t) => tabKey(t) === key);
     if (!tab || !isNew(tab)) {
@@ -318,7 +369,7 @@ export class TabsStore {
         if (!isDirty(t)) {
           return { ...fresh, error: t.error, preview: t.preview };
         }
-        const moved = { ...t, name: fresh.name, path: fresh.path };
+        const moved = { ...t, name: fresh.name, path: fresh.path, pathIds: fresh.pathIds };
         if (same(t.saved, fresh.saved)) {
           return moved;
         }
@@ -373,6 +424,7 @@ export class TabsStore {
         workspaceId: view.workspaceId,
         name: view.name,
         path: view.path ?? [],
+        pathIds: view.pathIds ?? [],
         saved: view.draft,
         draft: view.draft,
         error: null,

@@ -153,13 +153,13 @@
   @if (placing(); as p) {
     <app-folder-dialog
       [workspaceId]="p.workspaceId"
-      [title]="t('tabs.placeTitle')"
+      [title]="t(p.copy ? 'tabs.saveAsTitle' : 'tabs.placeTitle')"
       [submitLabel]="t('common.save')"
       [initialName]="p.name"
-      [initialFolder]="tree.selectedFolder()"
+      [initialFolder]="p.folder"
       [error]="p.error ? t(errorKey(p.error.code), p.error.params ?? {}) : null"
-      (answered)="place(p.key, $event)"
-      (cancelled)="tabs.placing.set(null)"
+      (answered)="place(p.key, p.copy, $event)"
+      (cancelled)="tabs.cancelPlacing()"
     />
   }
   @if (updates.open()) {

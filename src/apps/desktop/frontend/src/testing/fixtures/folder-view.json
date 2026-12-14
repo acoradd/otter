@@ -5,6 +5,9 @@
   "path": [
     "customers"
   ],
+  "pathIds": [
+    1
+  ],
   "draft": {
     "vars": [
       {

@@ -122,7 +122,7 @@ func TestEditorFolder(t *testing.T) {
 		t.Fatalf("events = %+v", rec.events)
 	}
 	view := must(s.GetFolderView(ctx, folder))
-	want := FolderView{ID: folder, WorkspaceID: ws, Name: "auth", Path: []string{"auth"}, Draft: d}
+	want := FolderView{ID: folder, WorkspaceID: ws, Name: "auth", Path: []string{"auth"}, PathIDs: []int64{folder}, Draft: d}
 	if !reflect.DeepEqual(view, want) {
 		t.Fatalf("view = %+v, want %+v", view, want)
 	}

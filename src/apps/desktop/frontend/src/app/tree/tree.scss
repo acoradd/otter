@@ -51,6 +51,17 @@
     background: var(--color-surface-2);
   }
 
+  // The active tab's node, as IntelliJ shows the opened file: a tint and a
+  // bar at the start, whether or not it is the selection.
+  &.active {
+    background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+    box-shadow: inset 2px 0 0 var(--color-accent);
+
+    .name {
+      font-weight: 600;
+    }
+  }
+
   &.drop-inside {
     background: color-mix(in srgb, var(--color-accent) 22%, transparent);
   }

@@ -204,7 +204,8 @@
     "collapseAll": "Collapse all",
     "expand": "Expand",
     "collapse": "Collapse",
-    "move": "Move"
+    "move": "Move",
+    "locate": "Locate the open request in the tree"
   },
   "tabs": {
     "close": "Close {name}",
@@ -213,7 +214,8 @@
     "unsavedTitle": "Unsaved changes",
     "unsavedConfirm": "Save the changes to “{name}” before closing?",
     "discard": "Don’t save",
-    "placeTitle": "Save the request"
+    "placeTitle": "Save the request",
+    "saveAsTitle": "Save as another request"
   },
   "editor": {
     "method": "Method",
@@ -330,7 +332,9 @@
     "takeSaved": "Take that version",
     "keepMine": "Keep mine",
     "savedTaken": "The other version was taken; your changes were dropped.",
-    "deletedElsewhere": "This request was deleted elsewhere (on disk, after a pull for instance). Your changes are kept here: save it to create it again."
+    "deletedElsewhere": "This request was deleted elsewhere (on disk, after a pull for instance). Your changes are kept here: save it to create it again.",
+    "saveAs": "Save as…",
+    "saveAsHint": "Save as another request ({key})"
   },
   "source": {
     "here": "Defined here",

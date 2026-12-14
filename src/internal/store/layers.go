@@ -173,3 +173,18 @@ func (d *DB) ClearRuntimeVars(ctx context.Context, workspaceID, envID int64) err
 	_, err := d.db.ExecContext(ctx, `DELETE FROM runtime_var WHERE workspace_id = ? AND environment_id = ?`, workspaceID, envID)
 	return err
 }
+
+// FolderPathIDs returns the IDs of the folders from the root down to a
+// folder, itself included: what the tree opens to show a node.
+func (d *DB) FolderPathIDs(ctx context.Context, folderID int64) ([]int64, error) {
+	ids := []int64{}
+	err := each(ctx, d.db, func(r *sql.Rows) error {
+		var id int64
+		if err := r.Scan(&id); err != nil {
+			return err
+		}
+		ids = append(ids, id)
+		return nil
+	}, chainCTE+`SELECT c.id FROM chain c ORDER BY c.depth DESC`, folderID)
+	return ids, err
+}
