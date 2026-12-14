@@ -50,6 +50,7 @@ type RequestRef struct {
 	WorkspaceID int64
 	Name        string
 	Method      string
+	URL         string
 }
 
 // FolderPath is a folder with the names from the root down to it.
@@ -132,8 +133,8 @@ func (d *DB) Request(ctx context.Context, id int64) (RequestRef, error) {
 func requestRow(ctx context.Context, q rowQuerier, id int64) (RequestRef, error) {
 	r := RequestRef{ID: id}
 	err := q.QueryRowContext(ctx,
-		`SELECT r.folder_id, f.workspace_id, r.name, r.method FROM request r JOIN folder f ON f.id = r.folder_id WHERE r.id = ?`, id).
-		Scan(&r.FolderID, &r.WorkspaceID, &r.Name, &r.Method)
+		`SELECT r.folder_id, f.workspace_id, r.name, r.method, r.url FROM request r JOIN folder f ON f.id = r.folder_id WHERE r.id = ?`, id).
+		Scan(&r.FolderID, &r.WorkspaceID, &r.Name, &r.Method, &r.URL)
 	if errors.Is(err, sql.ErrNoRows) {
 		return RequestRef{}, apperr.New(apperr.NotFound)
 	}

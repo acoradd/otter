@@ -85,12 +85,23 @@ func TestEditorRequest(t *testing.T) {
 		t.Fatalf("draft = %+v\nwant  %+v", got, want)
 	}
 
-	// Saving again without changing the method leaves the tree alone.
+	// Saving again without changing the method or the URL leaves the tree alone.
 	rec.events = nil
 	if err := s.SaveRequest(ctx, id, want); err != nil {
 		t.Fatal(err)
 	}
 	if !reflect.DeepEqual(rec.names(), []string{EventRequestChanged}) {
+		t.Fatalf("events = %v", rec.names())
+	}
+
+	// The tree shows the URL in URL mode: changing it refreshes the folder.
+	rec.events = nil
+	moved := want
+	moved.URL = want.URL + "/v2"
+	if err := s.SaveRequest(ctx, id, moved); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(rec.names(), []string{EventRequestChanged, EventTreeChanged}) {
 		t.Fatalf("events = %v", rec.names())
 	}
 

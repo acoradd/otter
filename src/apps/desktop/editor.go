@@ -190,8 +190,8 @@ func (s *EditorService) SaveRequest(ctx context.Context, id int64, d RequestDraf
 		return err
 	}
 	s.emit(EventRequestChanged, id)
-	if after, err := s.db.Request(ctx, id); err == nil && after.Method != before.Method {
-		// The tree shows the method.
+	if after, err := s.db.Request(ctx, id); err == nil && (after.Method != before.Method || after.URL != before.URL) {
+		// The tree shows the method, and the URL in URL mode.
 		s.emit(EventTreeChanged, TreeChange{WorkspaceID: before.WorkspaceID, FolderIDs: []int64{before.FolderID}})
 	}
 	return nil
