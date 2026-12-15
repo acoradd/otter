@@ -263,6 +263,13 @@ export class CodeEditor {
       }
     });
     this.editor.addCommand(m.KeyMod.CtrlCmd | m.KeyCode.KeyB, () => this.formatRequested.emit());
+    // Monaco takes Ctrl+Enter (insert a line below): hand it to the app's
+    // shortcuts instead, which send the request.
+    this.editor.addCommand(m.KeyMod.CtrlCmd | m.KeyCode.Enter, () =>
+      this.host().nativeElement.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true }),
+      ),
+    );
     this.decorations = this.editor.createDecorationsCollection();
     hovers.set(this.editor.getModel()!.uri.toString(), (name) =>
       describeVar(this.transloco, name, this.vars()?.get(name)),
