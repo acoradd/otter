@@ -412,6 +412,8 @@ input[type='checkbox'] {
   inset: var(--backdrop-top, 0) 0 0;
   z-index: 20;
   background: rgb(0 0 0 / 35%);
+  // A menu opened from the top bar would inherit its drag area.
+  --wails-draggable: no-drag;
 
   &.clear {
     inset: 0;
@@ -423,6 +425,7 @@ input[type='checkbox'] {
 .menu {
   position: fixed;
   z-index: 21;
+  --wails-draggable: no-drag;
   display: flex;
   flex-direction: column;
   min-width: 180px;
@@ -464,6 +467,7 @@ input[type='checkbox'] {
   top: 20%;
   left: 50%;
   z-index: 21;
+  --wails-draggable: no-drag;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);

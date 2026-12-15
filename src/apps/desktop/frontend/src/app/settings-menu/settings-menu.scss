@@ -13,10 +13,10 @@
 }
 
 .settings {
-  top: 10%;
-  width: 720px;
-  max-width: calc(100vw - 32px);
-  height: min(520px, 80vh);
+  top: calc(var(--topbar-height) + 24px);
+  width: min(720px, calc(100vw - 48px));
+  max-width: none;
+  height: min(560px, calc(100vh - var(--topbar-height) - 48px));
   gap: 0;
   padding: 0;
   --wails-draggable: no-drag;
