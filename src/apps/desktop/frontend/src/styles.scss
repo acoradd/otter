@@ -404,13 +404,17 @@ input[type='checkbox'] {
 }
 
 // Behind a menu or a dialog: catches the click that closes it.
+// A dialog's backdrop starts below the main window's top bar
+// (--backdrop-top), which stays usable: the window controls and the drag
+// area are there on Windows and Linux.
 .backdrop {
   position: fixed;
-  inset: 0;
+  inset: var(--backdrop-top, 0) 0 0;
   z-index: 20;
   background: rgb(0 0 0 / 35%);
 
   &.clear {
+    inset: 0;
     background: transparent;
   }
 }
@@ -693,7 +697,9 @@ input[type='checkbox'].switch {
     height: 12px;
     border-radius: 50%;
     background: var(--color-text-muted);
-    transition: transform 0.15s, background 0.15s;
+    transition:
+      transform 0.15s,
+      background 0.15s;
   }
 
   &:checked {

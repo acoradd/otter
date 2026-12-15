@@ -77,7 +77,11 @@ import { readNotes } from './notes';
   `,
   styles: `
     .update {
-      width: 520px;
+      top: calc(var(--topbar-height) + 24px);
+      bottom: auto;
+      width: min(760px, calc(100vw - 48px));
+      max-width: none;
+      max-height: calc(100vh - var(--topbar-height) - 48px);
     }
     h2 {
       margin: 0;
@@ -90,7 +94,9 @@ import { readNotes } from './notes';
       color: var(--color-text-muted);
     }
     .notes {
-      max-height: 260px;
+      flex: 1 1 auto;
+      min-height: 120px;
+      max-height: 60vh;
       margin: 0;
       padding: var(--space-3);
       overflow: auto;

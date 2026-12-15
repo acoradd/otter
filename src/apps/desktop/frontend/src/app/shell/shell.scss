@@ -1,6 +1,7 @@
 @use 'mixins' as *;
 
 :host {
+  --backdrop-top: var(--topbar-height);
   display: flex;
   flex-direction: column;
   height: 100vh;
